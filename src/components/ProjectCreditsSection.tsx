@@ -594,23 +594,24 @@ const HangingBotanicalCard: React.FC<HangingCardProps> = ({
 export const ProjectCreditsSection: React.FC = () => {
   const { isUrdu } = useLanguage();
   const [flippedCards, setFlippedCards] = useState<Record<string, boolean>>({});
-  const lastHoverRef = useRef<{ id: string; at: number } | null>(null);
+  const lastEmittedRef = useRef<{ id: string; at: number } | null>(null);
 
   const supervisor = TEAM_MEMBERS.find((m) => m.isSupervisor)!;
   const members = TEAM_MEMBERS.filter((m) => !m.isSupervisor);
   const allFlipped = TEAM_MEMBERS.every((m) => Boolean(flippedCards[m.id]));
 
-  const emitCreditCardIntro = (member: TeamMember, force = false) => {
+  const emitCreditCardIntro = (member: TeamMember) => {
     const now = performance.now();
-    if (!force && lastHoverRef.current?.id === member.id && now - lastHoverRef.current.at < 2200) {
+    // Keep ONE steady message while user is reading this card (~12s lock unless switching cards)
+    if (lastEmittedRef.current?.id === member.id && now - lastEmittedRef.current.at < 12000) {
       return;
     }
-    lastHoverRef.current = { id: member.id, at: now };
+    lastEmittedRef.current = { id: member.id, at: now };
 
     emitMascotEvent({
       mood: 'sarcastic',
       priority: 'high',
-      durationMs: 9200,
+      durationMs: 14500,
       en: `${member.name} — ${member.role}`,
       ur: `${member.urduName} — ${member.urduRole}`,
       creditCard: {
@@ -632,7 +633,7 @@ export const ProjectCreditsSection: React.FC = () => {
     }));
     if (nextFlipped) {
       const target = TEAM_MEMBERS.find((m) => m.id === id);
-      if (target) emitCreditCardIntro(target, true);
+      if (target) emitCreditCardIntro(target);
     }
   };
 
@@ -645,6 +646,7 @@ export const ProjectCreditsSection: React.FC = () => {
     setFlippedCards(updated);
 
     if (nextState) {
+      lastEmittedRef.current = null;
       emitMascotEvent({
         mood: 'tongue',
         pointDirection: 'left',
@@ -652,14 +654,14 @@ export const ProjectCreditsSection: React.FC = () => {
         jiggle: true,
         sound: 'giggle',
         burstTags: ['SAB FLIP?!', '😜', '🃏'],
-        en: "Sab cards ek saath palat diye?! Kisi ne AI code banaya, kisi ne mathaan mathaan nazar rakhi — ek ek par hover karke haal dekh lo! 😂🃏",
-        ur: 'سب کارڈ ایک ساتھ پلٹ دیے؟! کسی نے اے آئی کوڈ بنایا، کسی نے اوپر سے نظر رکھی — ایک ایک پر ہوور کر کے حال دیکھ لو! 😂🃏',
+        en: "Sab cards ek saath palat diye?! Kisi ne code likha, kisi ne testing aur kisi ne research — ab ek ek card pe hover karke sab ka haal dekh lo! 😂🃏",
+        ur: 'سب کارڈ ایک ساتھ پلٹ دیے؟! کسی نے کوڈ لکھا، کسی نے ٹیسٹنگ اور کسی نے تحقیق — اب ایک ایک کارڈ پر ہوور کر کے سب کا حال دیکھ لو! 😂🃏',
         helpful: {
           mood: 'happy',
           en: 'All team cards flipped! Hover or tap any individual card to hear about each contributor. 🎓✨',
           ur: 'تمام ٹیم کارڈز پلٹ دیے گئے! ہر فرد کا تعارف جاننے کے لیے کسی بھی کارڈ پر ہوور یا کلک کریں۔ 🎓✨',
         },
-        durationMs: 9000,
+        durationMs: 12000,
       });
     }
   };

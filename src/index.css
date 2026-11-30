@@ -1885,6 +1885,60 @@ img,
   animation: mascot-tongue-wiggle 0.48s ease-in-out infinite;
 }
 
+@keyframes mascot-stretch {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1, 1) rotate(0deg);
+  }
+  30% {
+    transform: translate3d(0, -8px, 0) scale(0.93, 1.11) rotate(-4deg);
+  }
+  65% {
+    transform: translate3d(0, -6px, 0) scale(0.94, 1.09) rotate(5deg);
+  }
+}
+
+.mascot-anim-stretch {
+  animation: mascot-stretch 2.6s ease-in-out infinite;
+}
+
+@keyframes mascot-confused-look {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  25% {
+    transform: translate3d(-4px, -2px, 0) rotate(-7deg);
+  }
+  55% {
+    transform: translate3d(4px, -2px, 0) rotate(7deg);
+  }
+  80% {
+    transform: translate3d(0, -3px, 0) rotate(-3deg);
+  }
+}
+
+.mascot-anim-confused {
+  animation: mascot-confused-look 2.4s ease-in-out infinite;
+}
+
+@keyframes mascot-confused-pupils {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  25% {
+    transform: translate3d(-4px, -1px, 0);
+  }
+  55% {
+    transform: translate3d(4px, -1px, 0);
+  }
+  80% {
+    transform: translate3d(1px, -3px, 0);
+  }
+}
+
+.mascot-confused-pupils {
+  animation: mascot-confused-pupils 2.4s ease-in-out infinite;
+}
+
 @keyframes mascot-jelly-jiggle {
   0% {
     transform: scale(1, 1) rotate(0deg);
@@ -2079,6 +2133,9 @@ img,
 .calm-mode .mascot-anim-tease,
 .calm-mode .mascot-anim-tongue,
 .calm-mode .mascot-tongue-wiggle,
+.calm-mode .mascot-anim-stretch,
+.calm-mode .mascot-anim-confused,
+.calm-mode .mascot-confused-pupils,
 .calm-mode .mascot-anim-happy,
 .calm-mode .mascot-anim-laugh,
 .calm-mode .mascot-anim-sarcastic,
@@ -2110,6 +2167,9 @@ img,
   .mascot-anim-tease,
   .mascot-anim-tongue,
   .mascot-tongue-wiggle,
+  .mascot-anim-stretch,
+  .mascot-anim-confused,
+  .mascot-confused-pupils,
   .mascot-anim-happy,
   .mascot-anim-laugh,
   .mascot-anim-sarcastic,
