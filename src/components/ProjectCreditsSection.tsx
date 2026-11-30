@@ -602,8 +602,8 @@ export const ProjectCreditsSection: React.FC = () => {
 
   const emitCreditCardIntro = (member: TeamMember) => {
     const now = performance.now();
-    // Keep ONE steady message while user is reading this card (~12s lock unless switching cards)
-    if (lastEmittedRef.current?.id === member.id && now - lastEmittedRef.current.at < 12000) {
+    // Keep ONE steady message while user is reading this card (~5s lock unless switching cards)
+    if (lastEmittedRef.current?.id === member.id && now - lastEmittedRef.current.at < 5000) {
       return;
     }
     lastEmittedRef.current = { id: member.id, at: now };
@@ -611,7 +611,7 @@ export const ProjectCreditsSection: React.FC = () => {
     emitMascotEvent({
       mood: 'sarcastic',
       priority: 'high',
-      durationMs: 14500,
+      durationMs: 6000,
       en: `${member.name} — ${member.role}`,
       ur: `${member.urduName} — ${member.urduRole}`,
       creditCard: {
@@ -661,7 +661,7 @@ export const ProjectCreditsSection: React.FC = () => {
           en: 'All team cards flipped! Hover or tap any individual card to hear about each contributor. 🎓✨',
           ur: 'تمام ٹیم کارڈز پلٹ دیے گئے! ہر فرد کا تعارف جاننے کے لیے کسی بھی کارڈ پر ہوور یا کلک کریں۔ 🎓✨',
         },
-        durationMs: 12000,
+        durationMs: 5600,
       });
     }
   };

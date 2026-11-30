@@ -386,32 +386,32 @@ interface IdleFunnyLine {
 const IDLE_FUNNY_LINES: IdleFunnyLine[] = [
   {
     action: 'stretch',
-    en: "Ufff... 30 second se ziyada ho gaye bhai! Angraiyan le le ke kamar thak gayi — koi zinda bhi hai ya sab bhaag gaye?! 🥱🍅",
-    ur: 'اففف... 30 سیکنڈ سے زیادہ ہو گئے بھائی! انگڑائیاں لے لے کر کمر تھک گئی — کوئی زندہ بھی ہے یا سب بھاگ گئے؟! 🥱🍅',
+    en: "Ufff... itni der ho gayi bhai! So so ke aur angraiyan le ke kamar thak gayi — koi zinda bhi hai ya sab bhaag gaye?! 🥱🍅",
+    ur: 'اففف... اتنی دیر ہو گئی بھائی! سو سو کر اور انگڑائیاں لے کر کمر تھک گئی — کوئی زندہ بھی ہے یا سب بھاگ گئے؟! 🥱🍅',
     helpfulEn: "Taking a quick stretch! Scroll down or tap Scan anytime to inspect a tomato leaf. 🌱🍅",
     helpfulUr: 'ذرا اسٹریچنگ کر رہا ہوں! جب تیار ہوں تو اسکرول کریں یا پتے کا اسکین بٹن دبائیں۔ 🌱🍅',
     tags: ['YAWN~', 'STRETCH!', '🥱'],
   },
   {
     action: 'confused',
-    en: "Idhar dekh raha hoon, udhar dekh raha hoon... 30 second se koi hila hi nahi! Kya sab chai peene ja ke waapis hi nahi aaye?! 👀🤷‍♂️",
-    ur: 'ادھر دیکھ رہا ہوں، ادھر دیکھ رہا ہوں... 30 سیکنڈ سے کوئی ہلا ہی نہیں! کیا سب چائے پینے جا کر واپس ہی نہیں آئے؟! 👀🤷‍♂️',
+    en: "Idhar dekh raha hoon, udhar dekh raha hoon... kab se koi hila hi nahi! Kya sab chai peene ja ke waapis hi nahi aaye?! 👀🤷‍♂️",
+    ur: 'ادھر دیکھ رہا ہوں، ادھر دیکھ رہا ہوں... کب سے کوئی ہلا ہی نہیں! کیا سب چائے پینے جا کر واپس ہی نہیں آئے؟! 👀🤷‍♂️',
     helpfulEn: 'Looking around—let me know if you need help navigating AgroVision AI or scanning a leaf! 👀🌿',
     helpfulUr: 'ادھر ادھر دیکھ رہا ہوں — اگر ایگرو وژن اے آئی یا اسکینر میں مدد چاہیے تو بتائیں! 👀🌿',
     tags: ['???', 'KIDHAR?', '👀'],
   },
   {
     action: 'stretch',
-    en: "Bhai 30 second se khali screen ko ghoor rahe ho... main yahan stretching kar raha hoon, tum bhi ek patta scan kar lo warna zang lag jaega! 💪😂",
-    ur: 'بھائی 30 سیکنڈ سے خالی اسکرین کو گھور رہے ہو... میں یہاں اسٹریچنگ کر رہا ہوں، تم بھی ایک پتہ اسکین کر لو ورنہ زنگ لگ جائے گا! 💪😂',
+    en: "Bhai itni der se khali screen ko ghoor rahe ho... main neend se uth ke stretching kar raha hoon, tum bhi ek patta scan kar lo! 💪😂",
+    ur: 'بھائی اتنی دیر سے خالی اسکرین کو گھور رہے ہو... میں نیند سے اٹھ کر اسٹریچنگ کر رہا ہوں، تم بھی ایک پتہ اسکین کر لو! 💪😂',
     helpfulEn: 'Stretching my leaf arms! Tap any sample leaf or upload a photo whenever you are ready. 💪🌿',
     helpfulUr: 'ذرا پتے کے بازو سیدھے کر رہا ہوں! جب تیار ہوں تو کوئی نمونہ یا تصویر منتخب کریں۔ 💪🌿',
     tags: ['STRETCH!', '💪', '🍅'],
   },
   {
     action: 'confused',
-    en: "Arey bhai kidhar gaye sab?! 30 second se akele khara hoon — lagta hai sirf website khol ke bhool gaye ho! 🤔🌿",
-    ur: 'ارے بھائی کدھر گئے سب؟! 30 سیکنڈ سے اکیلا کھڑا ہوں — لگتا ہے صرف ویب سائٹ کھول کر بھول گئے ہو! 🤔🌿',
+    en: "Arey bhai kidhar gaye sab?! Itni der se akele khara hoon — lagta hai website khol ke bhool hi gaye ho! 🤔🌿",
+    ur: 'ارے بھائی کدھر گئے سب؟! اتنی دیر سے اکیلا کھڑا ہوں — لگتا ہے ویب سائٹ کھول کر بھول ہی گئے ہو! 🤔🌿',
     helpfulEn: 'Still here whenever you are ready! Try the live camera or a sample tomato leaf in the scanner. 🤔🍅',
     helpfulUr: 'میں یہیں ہوں! جب تیار ہوں تو اسکینر میں لائیو کیمرہ یا نمونہ آزمائیں۔ 🤔🍅',
     tags: ['???', 'HELLO?', '🤔'],
@@ -495,6 +495,7 @@ export const BotanicalMascot: React.FC = () => {
   const particleIdRef = useRef(1);
   const burstIdRef = useRef(1);
   const prevPosRef = useRef<{ left: number; top: number } | null>(null);
+  const prevStageIdxRef = useRef(0);
   const lastScrollSpawnRef = useRef(0);
   const prevScrollYRef = useRef(0);
   const dragAnchorScrollRef = useRef(0);
@@ -662,14 +663,14 @@ export const BotanicalMascot: React.FC = () => {
         ur: string;
         pointDirection?: 'left' | 'right' | 'wave';
       },
-      durationMs = 9500,
+      durationMs = 5500,
       priority: 'high' | 'passive' = 'high'
     ): boolean => {
       const now = performance.now();
       const elapsed = now - lastReactionTimeRef.current;
 
-      // Protect active high-priority / recent message from passive hover/scroll interruption
-      const protectWindow = lastReactionPriorityRef.current === 'high' ? 12000 : 5500;
+      // Protect active high-priority / recent message briefly from passive hover/scroll interruption
+      const protectWindow = lastReactionPriorityRef.current === 'high' ? 4000 : 2500;
       if (priority === 'passive' && elapsed < protectWindow) {
         return false;
       }
@@ -748,7 +749,7 @@ export const BotanicalMascot: React.FC = () => {
         ur: line.ur,
         pointDirection: 'wave',
       },
-      11000,
+      5200,
       'high'
     );
   }, [calmMode, spawnWhiteAirTrail, triggerJiggle, triggerReaction]);
@@ -907,8 +908,8 @@ export const BotanicalMascot: React.FC = () => {
       const currentY = getScrollTop();
       setScrollYPos(currentY);
 
-      // If user dragged Tomy aside and then scrolls far away (> 520px), smoothly rejoin the tour
-      if (Math.abs(currentY - dragAnchorScrollRef.current) > 520) {
+      // If user dragged/fled aside and scrolls away (> 360px), smoothly rejoin the tour
+      if (Math.abs(currentY - dragAnchorScrollRef.current) > 360) {
         setDragPos((prev) => (prev ? null : prev));
       }
 
@@ -935,9 +936,22 @@ export const BotanicalMascot: React.FC = () => {
         matchedIdx = TOUR_STAGES.length - 1;
       }
 
+      const now = performance.now();
+      if (matchedIdx !== prevStageIdxRef.current) {
+        prevStageIdxRef.current = matchedIdx;
+        // When scrolling into a new section, release older reaction overrides so Tomy updates smoothly down the page
+        if (now - lastReactionTimeRef.current > 1100) {
+          if (overrideTimerRef.current) {
+            window.clearTimeout(overrideTimerRef.current);
+            overrideTimerRef.current = null;
+          }
+          setReactionOverride((prev) => (prev ? null : prev));
+          lastReactionPriorityRef.current = 'passive';
+        }
+      }
+
       setActiveStageIdx(matchedIdx);
 
-      const now = performance.now();
       const scrollDelta = currentY - prevScrollYRef.current;
       prevScrollYRef.current = currentY;
 
@@ -954,7 +968,7 @@ export const BotanicalMascot: React.FC = () => {
               ? 'تیز اسکرولنگ! اگر آپ چاہیں تو سیدھے پتے کے اسکینر سیکشن پر جا سکتے ہیں! 💨🍅'
               : 'اوئے! آرام سے سکرول کرو بھائی — ہوا میں اڑ کر گر جاؤں گا! کیا ٹرین چھوٹ رہی ہے؟! 💨😲',
           },
-          5500,
+          4000,
           'passive'
         );
       }
@@ -1072,7 +1086,7 @@ export const BotanicalMascot: React.FC = () => {
       const resolvedUr = isH && effectiveHelpful?.ur ? effectiveHelpful.ur : effectiveUr;
 
       const priority = payload.priority ?? 'high';
-      const duration = Math.max(payload.durationMs ?? 9000, priority === 'high' ? 8500 : 7000);
+      const duration = Math.min(Math.max(payload.durationMs ?? 5400, 4800), 6000);
 
       const shown = triggerReaction(
         {
@@ -1149,7 +1163,7 @@ export const BotanicalMascot: React.FC = () => {
               : 'بھائی اسکین بٹن شرما رہا ہے کیا؟ ایک بار دبا کر دیکھ لے! 😜🍅',
             pointDirection: 'left',
           },
-          8500,
+          5200,
           'passive'
         );
 
@@ -1158,14 +1172,14 @@ export const BotanicalMascot: React.FC = () => {
           triggerJiggle(isH ? ['SCAN!', '🍅'] : ['SCAN KAR!', '😜', '🍅'], tauntMood);
           if (!calmMode) playMascotSound('boop');
         }
-      }, 9000);
+      }, 12000);
     };
 
     const scheduleSleep = () => {
       if (idleTimerRef.current) window.clearTimeout(idleTimerRef.current);
       idleTimerRef.current = window.setTimeout(() => {
         if (hasModalOpen || idleFunnyStateRef.current) return;
-        // Enter peaceful sleepy mode cleanly with closed eyes & Zzz
+        // Enter peaceful sleepy mode cleanly after 50s (45s–1m sweet spot) of inactivity
         if (overrideTimerRef.current) {
           window.clearTimeout(overrideTimerRef.current);
           overrideTimerRef.current = null;
@@ -1173,11 +1187,12 @@ export const BotanicalMascot: React.FC = () => {
         setReactionOverride(null);
         setIsSleepy(true);
         setSleepyIdx((prev) => prev + 1);
-      }, 20000);
+      }, 50000);
     };
 
     const scheduleIdleFunny = () => {
       if (idleFunnyTimerRef.current) window.clearTimeout(idleFunnyTimerRef.current);
+      // 35s AFTER falling asleep (50s + 35s = 85s), naturally stretch or look around confused
       idleFunnyTimerRef.current = window.setTimeout(() => {
         if (hasModalOpen) return;
         if (overrideTimerRef.current) {
@@ -1190,7 +1205,7 @@ export const BotanicalMascot: React.FC = () => {
         const chosen = IDLE_FUNNY_LINES[lineIdx];
         setIdleFunnyState({ action: chosen.action, lineIdx });
         triggerJiggle(chosen.tags, 'idle-funny');
-      }, 31000);
+      }, 85000);
     };
 
     const handlePageActivity = (e: Event) => {
@@ -1234,16 +1249,16 @@ export const BotanicalMascot: React.FC = () => {
     };
   }, [hasModalOpen, calmMode, triggerReaction, triggerJiggle]);
 
-  // Keep muttering funny sleepy lines periodically while Tomy stays asleep
+  // Keep muttering funny sleepy lines calmly while Tomy stays asleep
   useEffect(() => {
     if (!isSleepy || hasModalOpen) return;
     const sleepTalkInterval = window.setInterval(() => {
       setSleepyIdx((prev) => prev + 1);
-    }, 12000);
+    }, 18000);
     return () => window.clearInterval(sleepTalkInterval);
   }, [isSleepy, hasModalOpen]);
 
-  // While in >30s idle-funny mode, unpredictably switch between stretching and confused looking
+  // While deeply idle, naturally transition every 35s between stretching and confused looking
   useEffect(() => {
     if (!idleFunnyState || hasModalOpen) return;
     const switchTimer = window.setInterval(() => {
@@ -1258,7 +1273,7 @@ export const BotanicalMascot: React.FC = () => {
         };
         return { action: pick.item.action, lineIdx: pick.idx };
       });
-    }, 15000);
+    }, 35000);
     return () => window.clearInterval(switchTimer);
   }, [idleFunnyState !== null, hasModalOpen]);
 
@@ -1285,7 +1300,7 @@ export const BotanicalMascot: React.FC = () => {
           pokeResetTimerRef.current = window.setTimeout(() => {
             pokeCountRef.current = 0;
             angryTouchCountRef.current = 0;
-          }, 18000);
+          }, 10000);
         }
 
         if (personaModeRef.current !== 'helpful' && pokeCountRef.current >= 4) {
@@ -1305,7 +1320,7 @@ export const BotanicalMascot: React.FC = () => {
                   ur: 'بس کرو یار!! ہٹا ہٹا کر لال کر دیا مجھے! اب ہاتھ مت لگانا ورنہ بھاگ جاؤں گا! 😤🔥',
                   pointDirection: 'wave',
                 },
-            10500,
+            5200,
             'high'
           );
         } else {
@@ -1322,7 +1337,7 @@ export const BotanicalMascot: React.FC = () => {
               ur: line.ur,
               pointDirection: 'wave',
             },
-            8500,
+            4800,
             'high'
           );
         }
@@ -1416,7 +1431,7 @@ export const BotanicalMascot: React.FC = () => {
       pokeResetTimerRef.current = window.setTimeout(() => {
         pokeCountRef.current = 0;
         angryTouchCountRef.current = 0;
-      }, 18000);
+      }, 10000);
 
       if (angryTouchCountRef.current >= 2 || pokeCountRef.current >= 6) {
         fleeAwayFromUser();
@@ -1454,7 +1469,7 @@ export const BotanicalMascot: React.FC = () => {
         en: line.en,
         ur: line.ur,
       },
-      9500,
+      5200,
       'passive'
     );
     if (shown && line.mood === 'tongue' && !calmMode) {
@@ -1489,7 +1504,7 @@ export const BotanicalMascot: React.FC = () => {
               en: "AAH!! Oye darra diya!! Main yahan exercise aur patrol kar raha tha — aakhir waapis aa hi gaye?! ☕😲",
               ur: 'آہ!! اوئے ڈرا دیا!! میں یہاں ایکسرسائز اور پہرہ دے رہا تھا — آخر واپس آ ہی گئے؟! ☕😲',
             },
-        9500,
+        5200,
         'high'
       );
       return;
@@ -1500,7 +1515,7 @@ export const BotanicalMascot: React.FC = () => {
     pokeResetTimerRef.current = window.setTimeout(() => {
       pokeCountRef.current = 0;
       angryTouchCountRef.current = 0;
-    }, 18000);
+    }, 10000);
 
     if (el) {
       const rect = el.getBoundingClientRect();
@@ -1517,7 +1532,7 @@ export const BotanicalMascot: React.FC = () => {
           en: line.en,
           ur: line.ur,
         },
-        9500,
+        5000,
         'high'
       );
       return;
@@ -1533,7 +1548,7 @@ export const BotanicalMascot: React.FC = () => {
           en: "BAS KARO YAAR!! Itna chheda ke mera BP 200 cross kar gaya! Ab main hertaaal pe hoon — khud hi scan kar lo apna tamatar! 😤🔥",
           ur: 'بس کرو یار!! اتنا چھیڑا کہ میرا بی پی 200 پار کر گیا! اب میں ہڑتال پر ہوں — خود ہی اسکین کر لو اپنا ٹماٹر! 😤🔥',
         },
-        10500,
+        5500,
         'high'
       );
     } else if (pokeCountRef.current === 5) {
@@ -1545,7 +1560,7 @@ export const BotanicalMascot: React.FC = () => {
           en: "OHHH BHAI MAARO MUJHE MAARO!! 🤦‍♂️🍅 Nahi chahiye tumhari dosti, jao apni sookhi tulsi ke paas! Itna kaun chhedta hai bhai?! 😤💢",
           ur: 'اوہ بھائی مارو مجھے مارو!! 🤦‍♂️🍅 نہیں چاہیے تمہاری دوستی، جاؤ اپنے سوکھے پودے کے پاس! اتنا کون چھیڑتا ہے بھائی؟! 😤💢',
         },
-        10500,
+        5500,
         'high'
       );
     } else if (pokeCountRef.current >= 6) {
@@ -1563,7 +1578,7 @@ export const BotanicalMascot: React.FC = () => {
           en: line.en,
           ur: line.ur,
         },
-        9500,
+        5200,
         'high'
       );
     }
@@ -1601,7 +1616,7 @@ export const BotanicalMascot: React.FC = () => {
               en: 'Acha ab yaad aayi? Chal ab kaam bhi kar le! 😏🍅',
               ur: 'اچھا اب یاد آئی؟ چل اب کام بھی کر لے! 😏🍅',
             },
-        9500,
+        4800,
         'high'
       );
       return;
@@ -1616,7 +1631,7 @@ export const BotanicalMascot: React.FC = () => {
           en: 'Weeeee! 360° greenhouse spin! Scroll to the Diagnostic Studio anytime to scan a leaf! 🌀🍅',
           ur: 'وِیییی! 360 ڈگری چکر! پتے کا معائنہ کرنے کے لیے اسکینر سیکشن پر جائیں! 🌀🍅',
         },
-        9000,
+        5000,
         'high'
       );
     } else {
@@ -1626,7 +1641,7 @@ export const BotanicalMascot: React.FC = () => {
           en: "Weeeee!! 360 spin — bilkul uss ceiling fan ki tarah jo tum greenhouse mein lagana bhool gaye bestie! Hahaha ab scan bhi kar lo! 🌀🤣",
           ur: 'وِیییی!! 360 چکر — بالکل اس پنکھے کی طرح جو تم گرین ہاؤس میں لگانا بھول گئے بھائی! ہاہاہا اب اسکین بھی کر لو! 🌀🤣',
         },
-        9500,
+        5200,
         'high'
       );
     }
