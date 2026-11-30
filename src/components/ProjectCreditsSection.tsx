@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { RotateCw } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import abdulRazakPhoto from '../assets/images/team_abdul_razak_1794752488742.webp';
@@ -9,6 +9,7 @@ import bilalPhoto from '../assets/images/team_bilal_khan_1794752491144.webp';
 import khalilPhoto from '../assets/images/team_khalil_rehman_new.webp';
 import { ScrollReveal, WordReveal } from './ScrollReveal';
 import { BotanicalBranchesOverlay } from './BotanicalBranchesOverlay';
+import { emitMascotEvent } from '../utils/mascotEvents';
 
 interface TeamMember {
   id: string;
@@ -312,6 +313,7 @@ interface HangingCardProps {
   isFlipped: boolean;
   isUrdu: boolean;
   onToggleFlip: (id: string) => void;
+  onCardHover: (member: TeamMember) => void;
   showMobileRackPeg?: boolean;
 }
 
@@ -320,6 +322,7 @@ const HangingBotanicalCard: React.FC<HangingCardProps> = ({
   isFlipped,
   isUrdu,
   onToggleFlip,
+  onCardHover,
   showMobileRackPeg = false
 }) => {
   const [imgFailed, setImgFailed] = useState(false);
@@ -402,6 +405,7 @@ const HangingBotanicalCard: React.FC<HangingCardProps> = ({
           className={`perspective-container w-full cursor-pointer select-none ${
             isFlipped ? 'is-flipped' : ''
           }`}
+          onMouseEnter={() => onCardHover(member)}
           onClick={() => {
             if (typeof window !== 'undefined' && window.matchMedia('(hover: hover)').matches) {
               return;
@@ -590,16 +594,46 @@ const HangingBotanicalCard: React.FC<HangingCardProps> = ({
 export const ProjectCreditsSection: React.FC = () => {
   const { isUrdu } = useLanguage();
   const [flippedCards, setFlippedCards] = useState<Record<string, boolean>>({});
+  const lastHoverRef = useRef<{ id: string; at: number } | null>(null);
 
   const supervisor = TEAM_MEMBERS.find((m) => m.isSupervisor)!;
   const members = TEAM_MEMBERS.filter((m) => !m.isSupervisor);
   const allFlipped = TEAM_MEMBERS.every((m) => Boolean(flippedCards[m.id]));
 
+  const emitCreditCardIntro = (member: TeamMember, force = false) => {
+    const now = performance.now();
+    if (!force && lastHoverRef.current?.id === member.id && now - lastHoverRef.current.at < 2200) {
+      return;
+    }
+    lastHoverRef.current = { id: member.id, at: now };
+
+    emitMascotEvent({
+      mood: 'sarcastic',
+      priority: 'high',
+      durationMs: 9200,
+      en: `${member.name} — ${member.role}`,
+      ur: `${member.urduName} — ${member.urduRole}`,
+      creditCard: {
+        id: member.id,
+        name: member.name,
+        urduName: member.urduName,
+        role: member.role,
+        urduRole: member.urduRole,
+        isSupervisor: member.isSupervisor,
+      },
+    });
+  };
+
   const handleToggleFlip = (id: string) => {
+    const nextFlipped = !flippedCards[id];
     setFlippedCards((prev) => ({
       ...prev,
       [id]: !prev[id]
     }));
+    if (nextFlipped) {
+      const target = TEAM_MEMBERS.find((m) => m.id === id);
+      if (target) emitCreditCardIntro(target, true);
+    }
   };
 
   const handleFlipAll = () => {
@@ -609,6 +643,25 @@ export const ProjectCreditsSection: React.FC = () => {
       updated[m.id] = nextState;
     });
     setFlippedCards(updated);
+
+    if (nextState) {
+      emitMascotEvent({
+        mood: 'tongue',
+        pointDirection: 'left',
+        priority: 'high',
+        jiggle: true,
+        sound: 'giggle',
+        burstTags: ['SAB FLIP?!', '😜', '🃏'],
+        en: "Sab cards ek saath palat diye?! Kisi ne AI code banaya, kisi ne mathaan mathaan nazar rakhi — ek ek par hover karke haal dekh lo! 😂🃏",
+        ur: 'سب کارڈ ایک ساتھ پلٹ دیے؟! کسی نے اے آئی کوڈ بنایا، کسی نے اوپر سے نظر رکھی — ایک ایک پر ہوور کر کے حال دیکھ لو! 😂🃏',
+        helpful: {
+          mood: 'happy',
+          en: 'All team cards flipped! Hover or tap any individual card to hear about each contributor. 🎓✨',
+          ur: 'تمام ٹیم کارڈز پلٹ دیے گئے! ہر فرد کا تعارف جاننے کے لیے کسی بھی کارڈ پر ہوور یا کلک کریں۔ 🎓✨',
+        },
+        durationMs: 9000,
+      });
+    }
   };
 
   return (
@@ -700,6 +753,7 @@ export const ProjectCreditsSection: React.FC = () => {
                 isFlipped={Boolean(flippedCards[supervisor.id])}
                 isUrdu={isUrdu}
                 onToggleFlip={handleToggleFlip}
+                onCardHover={(m) => emitCreditCardIntro(m)}
                 showMobileRackPeg={false}
               />
             </ScrollReveal>
@@ -751,6 +805,7 @@ export const ProjectCreditsSection: React.FC = () => {
                   isFlipped={Boolean(flippedCards[member.id])}
                   isUrdu={isUrdu}
                   onToggleFlip={handleToggleFlip}
+                  onCardHover={(m) => emitCreditCardIntro(m)}
                   showMobileRackPeg={true}
                 />
               </ScrollReveal>

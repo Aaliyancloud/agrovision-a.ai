@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useLanguage } from '../context/LanguageContext';
 import { useMotion } from '../context/MotionContext';
 import {
+  composeCreditCardReaction,
   getMascotPersona,
   MascotMood,
   MascotPersonaMode,
@@ -169,9 +170,9 @@ const TOUR_STAGES: TourStageConfig[] = [
     side: 'left',
     verticalRatio: 0.56,
     point: 'right',
-    mood: 'happy',
-    en: "Milo hamare boss Sir Abdul Razak aur genius team se! Inhon ne din raat mehnat ki — aur tum bas screen ghoor rahe ho? Card pe touch toh karo! 🎓🔥",
-    ur: 'ملو ہمارے باس سر عبدالرزاق اور جینئس ٹیم سے! انہوں نے دن رات محنت کی — کارڈ پر ٹچ کر کے بائیو تو پڑھو! 🎓🔥',
+    mood: 'sarcastic',
+    en: "Milo AgroVision team aur boss Sir Abdul Razak Bhutto se! Kisi ne AI code banaya, kisi ne mathaan mathaan nazar rakhi — card pe hover ya flip karke khud dekh lo! 🎓😏",
+    ur: 'ملو ایگرو وژن ٹیم اور باس سر عبدالرزاق بھٹو سے! کسی نے اے آئی کوڈ بنایا، کسی نے اوپر سے نظر رکھی — کارڈ پر ہوور یا فلپ کر کے خود دیکھ لو! 🎓😏',
     helpfulMood: 'happy',
     helpfulEn: 'Meet the AgroVision AI research & engineering team. Hover or tap any card to flip and read their role. 🎓✨',
     helpfulUr: 'ایگرو وژن اے آئی کی تحقیقی اور انجینئرنگ ٹیم سے ملیے—تفصیل جاننے کے لیے کسی بھی کارڈ پر کلک کریں۔ 🎓✨',
@@ -418,6 +419,7 @@ export const BotanicalMascot: React.FC = () => {
   const touchCountRef = useRef(0);
   const touchIdxRef = useRef(0);
   const dragIdxRef = useRef(0);
+  const creditSeedRef = useRef<Record<string, number>>({});
   const lastTouchReactRef = useRef(0);
   const pokeResetTimerRef = useRef<number | null>(null);
   const particleIdRef = useRef(1);
@@ -889,15 +891,39 @@ export const BotanicalMascot: React.FC = () => {
       }
 
       const isH = personaModeRef.current === 'helpful';
-      const resolvedMood: MascotMood =
-        isH && payload.helpful?.mood
-          ? payload.helpful.mood
-          : isH && (payload.mood === 'sarcastic' || payload.mood === 'angry' || payload.mood === 'tongue')
-          ? 'guide'
-          : payload.mood;
+      let effectiveMood = payload.mood;
+      let effectiveEn = payload.en;
+      let effectiveUr = payload.ur;
+      let effectiveHelpful = payload.helpful;
+      let effectivePoint = payload.pointDirection;
+      let effectiveBurstTags = payload.burstTags;
+      let effectiveSound = payload.sound;
+      let effectiveJiggle = payload.jiggle;
 
-      const resolvedEn = isH && payload.helpful?.en ? payload.helpful.en : payload.en;
-      const resolvedUr = isH && payload.helpful?.ur ? payload.helpful.ur : payload.ur;
+      if (payload.creditCard) {
+        const cardId = payload.creditCard.id;
+        const nextSeed = (creditSeedRef.current[cardId] ?? 0) + 1;
+        creditSeedRef.current[cardId] = nextSeed;
+        const dynamic = composeCreditCardReaction(payload.creditCard, nextSeed - 1);
+        effectiveMood = dynamic.mood;
+        effectiveEn = dynamic.en;
+        effectiveUr = dynamic.ur;
+        effectiveHelpful = dynamic.helpful;
+        effectivePoint = dynamic.pointDirection;
+        effectiveBurstTags = dynamic.burstTags;
+        effectiveSound = dynamic.sound;
+        effectiveJiggle = true;
+      }
+
+      const resolvedMood: MascotMood =
+        isH && effectiveHelpful?.mood
+          ? effectiveHelpful.mood
+          : isH && (effectiveMood === 'sarcastic' || effectiveMood === 'angry' || effectiveMood === 'tongue')
+          ? 'guide'
+          : effectiveMood;
+
+      const resolvedEn = isH && effectiveHelpful?.en ? effectiveHelpful.en : effectiveEn;
+      const resolvedUr = isH && effectiveHelpful?.ur ? effectiveHelpful.ur : effectiveUr;
 
       const priority = payload.priority ?? 'high';
       const duration = Math.max(payload.durationMs ?? 9000, priority === 'high' ? 8500 : 7000);
@@ -907,7 +933,7 @@ export const BotanicalMascot: React.FC = () => {
           mood: resolvedMood,
           en: resolvedEn,
           ur: resolvedUr,
-          pointDirection: payload.pointDirection,
+          pointDirection: effectivePoint,
         },
         duration,
         priority
@@ -915,7 +941,7 @@ export const BotanicalMascot: React.FC = () => {
 
       if (
         shown &&
-        (payload.jiggle ||
+        (effectiveJiggle ||
           resolvedMood === 'laugh' ||
           resolvedMood === 'angry' ||
           resolvedMood === 'sarcastic' ||
@@ -929,11 +955,11 @@ export const BotanicalMascot: React.FC = () => {
             : resolvedMood === 'sarcastic'
             ? ['BRUH...', '🙄', '🍅']
             : ['HEHE!', 'HIHI!', '✨'];
-        triggerJiggle(payload.burstTags ?? defaultTags, resolvedMood);
+        triggerJiggle(effectiveBurstTags ?? defaultTags, resolvedMood);
       }
 
-      if (shown && payload.sound && !calmMode) {
-        playMascotSound(payload.sound);
+      if (shown && effectiveSound && !calmMode) {
+        playMascotSound(effectiveSound);
       }
     });
   }, [triggerReaction, triggerJiggle, calmMode]);
