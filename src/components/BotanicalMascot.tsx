@@ -220,15 +220,21 @@ const TOUCH_SARCASTIC_LINES: PersonaLine[] = [
   },
   {
     mood: 'sarcastic',
-    en: "Wah 'Plant Parent of the Year'! Subah shaam balti bhar paani daal ke kehte ho 'pata nahi roots kyun sadh gayin' — hadh hoti hai! 🙄💧",
-    ur: 'واہ پلانٹ پیرنٹ آف دی ایئر! صبح شام بالٹی بھر پانی ڈال کر کہتے ہو پتا نہیں جڑیں کیوں گل گئیں — حد ہوتی ہے! 🙄💧',
-    tags: ['BRUH...', '🙄', '💧'],
+    en: "Chin Tapak Dam Dam! 🪄🍅 Kya lagta hai chhedne se tamatar khud theek ho jaega? Ja ke patta scan karo — warna ye bhi chala jaega jaise woh chali gayi thi! 💔🤣",
+    ur: 'چن ٹپک ڈم ڈم! 🪄🍅 کیا لگتا ہے چھیڑنے سے ٹماٹر خود ٹھیک ہو جائے گا؟ جا کر اسکین کرو — ورنہ یہ بھی چلا جائے گا جیسے وہ چلی گئی تھی! 💔🤣',
+    tags: ['CHIN TAPAK!', '💔', '🍅'],
   },
   {
     mood: 'sarcastic',
-    en: "Bhai tumhein dekh ke lagta hai cactus bhi tumhare ghar mein pyaas ya flooding se mar jaega! Jao Scan button dabao chup chap! 🌵😏",
-    ur: 'بھائی تمہیں دیکھ کر لگتا ہے کیکٹس بھی تمہارے گھر میں مر جائے گا! جاؤ چپ چاپ اسکین بٹن دباؤ! 🌵😏',
-    tags: ['TAANA!', '🌵', '😏'],
+    en: "Wah 'Plant Parent of the Year'! Subah shaam balti bhar paani daal ke kehte ho 'pata nahi roots kyun sadh gayin' — Moye Moye ho gaya tumhara! 🙄💧",
+    ur: 'واہ پلانٹ پیرنٹ آف دی ایئر! صبح شام بالٹی بھر پانی ڈال کر کہتے ہو پتا نہیں جڑیں کیوں گل گئیں — موئے موئے ہو گیا تمہارا! 🙄💧',
+    tags: ['MOYE MOYE', '🙄', '💧'],
+  },
+  {
+    mood: 'sarcastic',
+    en: "Bhai tumhein dekh ke lagta hai plastic ka paudha bhi tumhare ghar mein sookh jaega! Zero skill, full confidence — Scan button dabao chup chap! 🌵😏",
+    ur: 'بھائی تمہیں دیکھ کر لگتا ہے پلاسٹک کا پودا بھی تمہارے گھر میں سوکھ جائے گا! جاؤ چپ چاپ اسکین بٹن دباؤ! 🌵😏',
+    tags: ['BE-IZZATI!', '🌵', '😏'],
   },
   {
     mood: 'laugh',
@@ -238,23 +244,23 @@ const TOUCH_SARCASTIC_LINES: PersonaLine[] = [
   },
   {
     mood: 'sarcastic',
-    en: "Tomato plant drama level: 1000. Aur tumhara gardening talent level: 'Google pe why is leaf yellow search karna'! Classic bestie! 🎭😒",
-    ur: 'ٹماٹر کا ڈرامہ لیول 1000، اور تمہارا گارڈننگ ٹیلنٹ: گوگل پر پتے پیلے ہونے کی وجہ ڈھونڈنا! کمال ہے یار! 🎭😒',
-    tags: ['DRAMA!', '🎭', '😒'],
+    en: "Tomato plant drama level: 1000. Aur tumhara gardening talent level: 'Google pe why is leaf yellow search karna'! Khatam Tata Bye-Bye! 🎭😒",
+    ur: 'ٹماٹر کا ڈرامہ لیول 1000، اور تمہارا گارڈننگ ٹیلنٹ: گوگل پر پتے پیلے ہونے کی وجہ ڈھونڈنا! ختم ٹاٹا بائے بائے! 🎭😒',
+    tags: ['TATA BYE!', '🎭', '😒'],
   },
   {
     mood: 'sarcastic',
-    en: "Ek din paani bhool ke agle din poora swimming pool daalne ko 'care' nahi kehte bhai! Thoda sharminda ho lo aur soil sensor dekho! 🪣🙈",
-    ur: 'ایک دن پانی بھول کر اگلے دن پورا سوئمنگ پول ڈالنے کو دیکھ بھال نہیں کہتے بھائی! جا کر سینسر چیک کرو! 🪣🙈',
-    tags: ['SERIOUSLY?!', '🪣', '🙈'],
+    en: "Ek din paani bhool ke agle din poora swimming pool daalne ko 'care' nahi kehte bhai! Itni laaparwahi mein toh tamatar bhi block karke chala jaega! 🪣💔",
+    ur: 'ایک دن پانی بھول کر اگلے دن پورا سوئمنگ پول ڈالنے کو دیکھ بھال نہیں کہتے بھائی! اتنی لاپرواہی میں تو ٹماٹر بھی بلاک کر کے چلا جائے گا! 🪣💔',
+    tags: ['BLOCKED!', '🪣', '💔'],
   },
 ];
 
 const TOUCH_HELPFUL_LINES: PersonaLine[] = [
   {
     mood: 'happy',
-    en: "Hi there! I'm Tomy, your AgroVision guide. Tap 'Scan a Tomato Leaf' or try the soil sensors below anytime! 🌱😊",
-    ur: 'سلام! میں ٹومی ہوں، آپ کا ایگرو وژن گائیڈ۔ پتے کی جانچ کے لیے اسکین بٹن یا نیچے مٹی کے سینسرز آزمائیں! 🌱😊',
+    en: "Hi there! I'm Tomy, your AgroVision guide. Drag me aside anytime if I'm in your way, or tap Scan to inspect a leaf! 🌱😊",
+    ur: 'سلام! میں ٹومی ہوں، آپ کا ایگرو وژن گائیڈ۔ اگر میں سامنے آؤں تو مجھے ڈریگ کر کے سائیڈ پر کر دیں یا اسکین دبائیں! 🌱😊',
     tags: ['HELLO!', '🌱', '✨'],
   },
   {
@@ -280,14 +286,14 @@ const POKE_SARCASTIC_LINES: PersonaLine[] = [
   },
   {
     mood: 'sarcastic',
-    en: "Oye phir ungli ki?! Kaam dhandha nahi hai kya bhai? Poora din Tamatar ko hi dabate rahoge ya scan bhi karoge kuch?! 😏🍅",
-    ur: 'اوئے پھر انگلی کی؟! کوئی کام دھندہ نہیں ہے کیا بھائی؟ سارا دن ٹماٹر کو ہی دباتے رہو گے یا اسکین بھی کرو گے کچھ؟! 😏🍅',
-    tags: ['OYE!', 'TAANA!', '😏'],
+    en: "Oye phir ungli ki?! Itna chhedoge toh main bhi chala jaunga jaise woh chali gayi thi — phir akele baithe rona! Moye Moye! 💔😏",
+    ur: 'اوئے پھر انگلی کی؟! اتنا چھیڑو گے تو میں بھی چلا جاؤں گا جیسے وہ چلی گئی تھی — پھر اکیلے بیٹھے رونا! موئے موئے! 💔😏',
+    tags: ['MOYE MOYE', '💔', '😏'],
   },
   {
     mood: 'sarcastic',
-    en: "Yaar kya karoon main tumhara?! Itni besharmi se dabaye ja rahe ho — ek baar aur chheda na toh mera meter ghoom jaega! Warning de raha hoon! 😒🔥",
-    ur: 'یار کیا کروں میں تمہارا؟! اتنی بے شرمی سے دبائے جا رہے ہو — ایک بار اور چھیڑا نا تو میرا میٹر گھوم جائے گا! وارننگ دے رہا ہوں! 😒🔥',
+    en: "Yaar kya karoon main tumhara?! Kaam dhandha nahi hai kya? Poora din Tamatar ko dabate rahoge ya koi patta bhi scan karoge?! 😒🔥",
+    ur: 'یار کیا کروں میں تمہارا؟! کوئی کام دھندہ نہیں ہے کیا؟ سارا دن ٹماٹر کو دباتے رہو گے یا کوئی پتہ بھی اسکین کرو گے؟! 😒🔥',
     tags: ['LAST CHANCE!', '😒', '🔥'],
   },
 ];
@@ -301,40 +307,69 @@ const POKE_HELPFUL_LINES: PersonaLine[] = [
   },
   {
     mood: 'guide',
-    en: 'Did you know? Toggle Moisture or pH sensors below to see how root stress updates your disease confidence score! 🧪💧',
-    ur: 'کیا آپ جانتے ہیں؟ نیچے نمی اور پی ایچ سینسر تبدیل کر کے دیکھیں کہ جڑوں کی حالت تشخیص کو کیسے متاثر کرتی ہے! 🧪💧',
-    tags: ['TIP!', '🧪', '💧'],
+    en: 'Did you know? You can drag me anywhere on the screen, or double-click me to watch a 360° greenhouse spin! 🧪🌀',
+    ur: 'کیا آپ جانتے ہیں؟ آپ مجھے ڈریگ کر کے کہیں بھی سائیڈ پر کر سکتے ہیں، یا ڈبل کلک کر کے 360 ڈگری اسپن دیکھیں! 🧪🌀',
+    tags: ['TIP!', '🧪', '🌀'],
   },
 ];
 
-const IDLE_SARCASTIC_LINES: Array<{ mood: MascotMood; en: string; ur: string }> = [
+const SLEEPY_SARCASTIC_LINES: Array<{ en: string; ur: string }> = [
   {
-    mood: 'tease',
-    en: "Oye hello?! Chai peene chale gaye kya? Ek tamatar ka patta toh scan karo — ya darr lag raha hai ke tumhari galti pakdi jaegi? 😏☕🍅",
-    ur: 'اوئے ہیلو؟! چائے پینے چلے گئے کیا؟ ایک ٹماٹر کا پتہ تو اسکین کرو — یا ڈر لگ رہا ہے کہ تمہاری غلطی پکڑی جائے گی؟ 😏☕🍅',
+    en: "Zzz... Bhai tum toh gaye chai peene, toh lo main bhi sone laga hoon! Jab patta scan karna ho toh hila ke jaga dena... ☕😴💤",
+    ur: 'Zzz... بھائی تم تو گئے چائے پینے، تو لو میں بھی سونے لگا ہوں! جب پتہ اسکین کرنا ہو تو ہلا کر جگا دینا... ☕😴💤',
   },
   {
-    mood: 'sarcastic',
-    en: "Main yahin khara bore ho raha hoon yaar... koi Mango ya ajeeb photo hi daal ke dekh lo mera drama! Khali screen kya ghoor rahe ho?! 🙄📸",
-    ur: 'میں یہیں کھڑا بور ہو رہا ہوں یار... کوئی آم یا عجیب فوٹو ہی ڈال کر دیکھ لو میرا ڈرامہ! خالی اسکرین کیا گھور رہے ہو؟! 🙄📸',
+    en: "Kharrate mode ON... Tum website khol ke ghayab ho gaye, main bhi chala sone — bilkul jaise woh akela chhod ke chali gayi thi... 😴💔🌙",
+    ur: 'خراٹے موڈ آن... تم ویب سائٹ کھول کر غائب ہو گئے، میں بھی چلا سونے — بالکل جیسے وہ اکیلا چھوڑ کر چلی گئی تھی... 😴💔🌙',
+  },
+  {
+    en: "Zzz... Hello?! Sunaai nahi de raha kya? Sab chai-samosa khane chale gaye aur mujhe yahan khara chhod diya! Main sone laga hoon bye... 🛌☕",
+    ur: 'Zzz... ہیلو؟! سنائی نہیں دے رہا کیا؟ سب چائے سموسے کھانے چلے گئے اور مجھے یہیں چھوڑ دیا! میں سونے لگا ہوں بائے... 🛌☕',
+  },
+  {
+    en: "Zzz... Agar abhi bhi koi button nahi dabaya toh subah tak kharrate hi sunoge! Ek cutie tamatar hi scan kar do neend khulegi... 😴🍅💤",
+    ur: 'Zzz... اگر ابھی بھی کوئی بٹن نہیں دبایا تو صبح تک خراٹے ہی سنو گے! ایک پیارا سا ٹماٹر ہی اسکین کر دو نیند کھلے گی... 😴🍅💤',
+  },
+];
+
+const SLEEPY_HELPFUL_LINES: Array<{ en: string; ur: string }> = [
+  {
+    en: 'Zzz... Taking a quick greenhouse nap while you read. Tap me or scroll anytime to wake me right back up! 😴🌱',
+    ur: 'Zzz... جب تک آپ پڑھ رہے ہیں میں ذرا آرام کر لوں۔ دوبارہ جگانے کے لیے مجھے ٹچ کریں یا اسکرول کریں! 😴🌱',
+  },
+  {
+    en: 'Zzz... Resting my eyes in the shade. Ready whenever you want to scan a tomato leaf! 😴🍅',
+    ur: 'Zzz... چھاؤں میں ذرا آنکھیں بند کی ہیں۔ جب آپ ٹماٹر کا پتہ اسکین کرنا چاہیں مجھے جگا دیں! 😴🍅',
+  },
+];
+
+const DRAG_SARCASTIC_LINES: PersonaLine[] = [
+  {
+    mood: 'shocked',
+    en: "Oye kahan ghaseet ke le ja rahe ho bhai?! Main koi sabzi mandi ki trolley hoon kya?! Aaram se rakhna yaar! 🛒😲",
+    ur: 'اوئے کہاں گھسیٹ کر لے جا رہے ہو بھائی؟! میں کوئی سبزی منڈی کی ٹرالی ہوں کیا؟! آرام سے رکھنا یار! 🛒😲',
+    tags: ['OYE!!', 'CHHODO!', '🛒'],
   },
   {
     mood: 'laugh',
-    en: "Psst! Mujhe double-click karke toh dekho, ya 'Scan' button dabao — warna main yahin khara ghoorta rahunga hahahaha! 🤭👀",
-    ur: 'اوئے سنو! مجھے ڈبل کلک کر کے تو دیکھو، یا اسکین بٹن دباؤ — ورنہ میں یہیں کھڑا گھورتا رہوں گا ہاہاہا! 🤭👀',
+    en: "Weeeee!! Hawa mein udane ka shauk hai kya?! Sahi jagah pe bithao warna wahin se taane maarta rahoonga hahaha! 🪁🤣",
+    ur: 'وِیییی!! ہوا میں اڑانے کا شوق ہے کیا؟! صحیح جگہ بٹھاؤ ورنہ وہیں سے طعنے مارتا رہوں گا ہاہاہا! 🪁🤣',
+    tags: ['WEEEE!', 'HAHA!', '🪁'],
+  },
+  {
+    mood: 'sarcastic',
+    en: "Achha theek hai bhai, hata ke side kar do — meri shakal itni buri lag rahi hai kya?! Chup chap ab scan bhi kar lena! 🙄🍅",
+    ur: 'اچھا ٹھیک ہے بھائی، ہٹا کر سائیڈ کر دو — میری شکل اتنی بری لگ رہی ہے کیا؟! چپ چاپ اب اسکین بھی کر لینا! 🙄🍅',
+    tags: ['SIDE PE!', '🙄', '🍅'],
   },
 ];
 
-const IDLE_HELPFUL_LINES: Array<{ mood: MascotMood; en: string; ur: string }> = [
+const DRAG_HELPFUL_LINES: PersonaLine[] = [
   {
     mood: 'happy',
-    en: 'Ready whenever you are! Tap "Scan a Tomato Leaf" or pick a test sample in the Diagnostic Studio to see AI results. 🌱✨',
-    ur: 'جب چاہیں شروع کریں! اے آئی نتائج دیکھنے کے لیے اسکین بٹن دبائیں یا کوئی نمونہ منتخب کریں۔ 🌱✨',
-  },
-  {
-    mood: 'guide',
-    en: 'You can switch between English and Urdu anytime from the top navbar, or click Listen above to hear my guidance! 🔊🌿',
-    ur: 'آپ اوپر نیویگیشن بار سے اردو یا انگریزی منتخب کر سکتے ہیں، یا میری آواز سننے کے لیے اوپر Listen دبائیں! 🔊🌿',
+    en: 'Parking neatly out of your way! Double-click me or keep scrolling whenever you want me back on the guided tour. 😊📌',
+    ur: 'آپ کی سہولت کے لیے سائیڈ پر بیٹھ رہا ہوں! واپس ٹور پر لانے کے لیے مجھے ڈبل کلک کریں یا نیچے اسکرول کریں۔ 😊📌',
+    tags: ['PARKED!', '📌', '😊'],
   },
 ];
 
@@ -358,6 +393,10 @@ export const BotanicalMascot: React.FC = () => {
     pointDirection?: 'left' | 'right' | 'wave';
   } | null>(null);
   const [isGliding, setIsGliding] = useState(false);
+  const [isSleepy, setIsSleepy] = useState(false);
+  const [sleepyIdx, setSleepyIdx] = useState(0);
+  const [dragPos, setDragPos] = useState<{ left: number; top: number } | null>(null);
+  const [isDragging, setIsDragging] = useState(false);
   const [airParticles, setAirParticles] = useState<AirParticle[]>([]);
   const [giggleBursts, setGiggleBursts] = useState<GiggleBurst[]>([]);
 
@@ -374,7 +413,7 @@ export const BotanicalMascot: React.FC = () => {
   const lastReactionPriorityRef = useRef<'high' | 'passive'>('passive');
   const pokeCountRef = useRef(0);
   const touchIdxRef = useRef(0);
-  const idleIdxRef = useRef(0);
+  const dragIdxRef = useRef(0);
   const lastTouchReactRef = useRef(0);
   const pokeResetTimerRef = useRef<number | null>(null);
   const particleIdRef = useRef(1);
@@ -382,6 +421,18 @@ export const BotanicalMascot: React.FC = () => {
   const prevPosRef = useRef<{ left: number; top: number } | null>(null);
   const lastScrollSpawnRef = useRef(0);
   const prevScrollYRef = useRef(0);
+  const dragAnchorScrollRef = useRef(0);
+  const lastDragAirRef = useRef(0);
+  const wasDraggedRef = useRef(false);
+  const dragStartRef = useRef<{
+    pointerX: number;
+    pointerY: number;
+    startLeft: number;
+    startTop: number;
+    hasMoved: boolean;
+  } | null>(null);
+  const isSleepyRef = useRef(isSleepy);
+  isSleepyRef.current = isSleepy;
   const personaModeRef = useRef<MascotPersonaMode>(personaMode);
   personaModeRef.current = personaMode;
 
@@ -563,15 +614,22 @@ export const BotanicalMascot: React.FC = () => {
   // Compute current scroll-choreographed position
   const stage = TOUR_STAGES[activeStageIdx] ?? TOUR_STAGES[0];
   const isHelpful = personaMode === 'helpful';
+  const sleepyPool = isHelpful ? SLEEPY_HELPFUL_LINES : SLEEPY_SARCASTIC_LINES;
+  const activeSleepyLine = sleepyPool[sleepyIdx % sleepyPool.length];
 
   const activeMood: MascotMood =
-    reactionOverride?.mood ?? (isHelpful ? stage.helpfulMood : stage.mood);
+    reactionOverride?.mood ??
+    (isSleepy ? 'sleepy' : isHelpful ? stage.helpfulMood : stage.mood);
   const activePoint: 'left' | 'right' | 'wave' =
     reactionOverride?.pointDirection ?? stage.point;
   const bubbleText = reactionOverride
     ? isUrdu
       ? reactionOverride.ur
       : reactionOverride.en
+    : isSleepy
+    ? isUrdu
+      ? activeSleepyLine.ur
+      : activeSleepyLine.en
     : isHelpful
     ? isUrdu
       ? stage.helpfulUr
@@ -589,6 +647,26 @@ export const BotanicalMascot: React.FC = () => {
     const charH = isMobile ? 114 : 136;
     const bubbleW = isMobile ? 248 : 300;
     const totalH = isMobile ? 236 : 268;
+
+    const minTop = 88;
+
+    // If user manually dragged Tomy aside, honor dragged position (safely clamped to viewport)
+    if (dragPos) {
+      const clampedLeft = Math.round(Math.max(10, Math.min(vw - bubbleW - 10, dragPos.left)));
+      const clampedTop = Math.round(Math.max(minTop, Math.min(vh - totalH - 16, dragPos.top)));
+      const alignSide: 'left' | 'right' =
+        clampedLeft + bubbleW / 2 < vw / 2 ? 'left' : 'right';
+
+      return {
+        left: clampedLeft,
+        top: clampedTop,
+        bubbleW,
+        charW,
+        charH,
+        totalH,
+        alignSide,
+      };
+    }
 
     // Gentle scroll-linked horizontal wander so it never sits static
     const wanderX = isMobile
@@ -614,7 +692,6 @@ export const BotanicalMascot: React.FC = () => {
     targetLeft = Math.max(10, Math.min(vw - bubbleW - 10, targetLeft));
 
     // Strict vertical bounds: never overlap Navbar (76px -> clamp >= 88px)
-    const minTop = 88;
     const isRightCornerZone = targetLeft + bubbleW > vw - 140;
     const bottomSafePadding = scrollYPos > 200 && isRightCornerZone ? 114 : 18;
     const maxTop = Math.max(minTop + 10, vh - totalH - bottomSafePadding);
@@ -629,7 +706,7 @@ export const BotanicalMascot: React.FC = () => {
       totalH,
       alignSide: stage.side === 'left' || stage.side === 'center-left' ? ('left' as const) : ('right' as const),
     };
-  }, [viewport, stage.side, stage.verticalRatio, scrollYPos]);
+  }, [viewport, stage.side, stage.verticalRatio, scrollYPos, dragPos]);
 
   positionRef.current = position;
 
@@ -676,6 +753,11 @@ export const BotanicalMascot: React.FC = () => {
     const handleScroll = () => {
       const currentY = getScrollTop();
       setScrollYPos(currentY);
+
+      // If user dragged Tomy aside and then scrolls far away (> 520px), smoothly rejoin the tour
+      if (Math.abs(currentY - dragAnchorScrollRef.current) > 520) {
+        setDragPos((prev) => (prev ? null : prev));
+      }
 
       const midY = window.innerHeight * 0.48;
       let matchedIdx = 0;
@@ -793,6 +875,7 @@ export const BotanicalMascot: React.FC = () => {
   // Subscribe to organic app events (respects personaMode + reading protection!)
   useEffect(() => {
     return subscribeMascotEvents((payload) => {
+      setIsSleepy(false);
       const isH = personaModeRef.current === 'helpful';
       const resolvedMood: MascotMood =
         isH && payload.helpful?.mood
@@ -834,47 +917,145 @@ export const BotanicalMascot: React.FC = () => {
     });
   }, [triggerReaction, triggerJiggle, calmMode]);
 
-  // Idle provocation timer: fires only after 24s of zero interaction, lasts 9.5s so you can read cleanly!
+  // Sleepy inactivity watcher: if user sits idle without scrolling/clicking/touching for 15s, Tomy closes his eyes & snoozes!
   useEffect(() => {
-    const resetIdleTimer = () => {
+    if (hasModalOpen) {
+      setIsSleepy(false);
+      if (idleTimerRef.current) window.clearTimeout(idleTimerRef.current);
+      return;
+    }
+
+    const scheduleSleep = () => {
       if (idleTimerRef.current) window.clearTimeout(idleTimerRef.current);
       idleTimerRef.current = window.setTimeout(() => {
-        if (hasModalOpen || reactionOverride) return;
-        const pool = personaModeRef.current === 'helpful' ? IDLE_HELPFUL_LINES : IDLE_SARCASTIC_LINES;
-        const line = pool[idleIdxRef.current % pool.length];
-        idleIdxRef.current += 1;
+        if (hasModalOpen) return;
+        // Enter peaceful sleepy mode cleanly with closed eyes & Zzz
+        if (overrideTimerRef.current) {
+          window.clearTimeout(overrideTimerRef.current);
+          overrideTimerRef.current = null;
+        }
+        setReactionOverride(null);
+        setIsSleepy(true);
+        setSleepyIdx((prev) => prev + 1);
+      }, 15000);
+    };
 
-        const shown = triggerReaction(
+    const handlePageActivity = (e: Event) => {
+      // Let direct touches/pokes/drags on Tomy wake him up with his startled comedy reaction
+      if (
+        e.type === 'pointerdown' &&
+        wrapperRef.current &&
+        e.target instanceof Node &&
+        wrapperRef.current.contains(e.target)
+      ) {
+        scheduleSleep();
+        return;
+      }
+
+      if (isSleepyRef.current) {
+        setIsSleepy(false);
+      }
+      scheduleSleep();
+    };
+
+    scheduleSleep();
+    window.addEventListener('scroll', handlePageActivity, { passive: true });
+    window.addEventListener('pointerdown', handlePageActivity, { passive: true });
+    window.addEventListener('keydown', handlePageActivity, { passive: true });
+
+    return () => {
+      if (idleTimerRef.current) window.clearTimeout(idleTimerRef.current);
+      window.removeEventListener('scroll', handlePageActivity);
+      window.removeEventListener('pointerdown', handlePageActivity);
+      window.removeEventListener('keydown', handlePageActivity);
+    };
+  }, [hasModalOpen]);
+
+  // Keep muttering funny sleepy lines periodically while Tomy stays asleep
+  useEffect(() => {
+    if (!isSleepy || hasModalOpen) return;
+    const sleepTalkInterval = window.setInterval(() => {
+      setSleepyIdx((prev) => prev + 1);
+    }, 12000);
+    return () => window.clearInterval(sleepTalkInterval);
+  }, [isSleepy, hasModalOpen]);
+
+  // Smooth 60fps Drag-Aside Pointer Tracking so user can move Tomy anywhere out of the way
+  useEffect(() => {
+    const handlePointerMove = (e: PointerEvent) => {
+      const start = dragStartRef.current;
+      if (!start) return;
+
+      const dx = e.clientX - start.pointerX;
+      const dy = e.clientY - start.pointerY;
+
+      if (!start.hasMoved && Math.hypot(dx, dy) > 8) {
+        start.hasMoved = true;
+        wasDraggedRef.current = true;
+        setIsDragging(true);
+        setIsSleepy(false);
+        dragAnchorScrollRef.current = prevScrollYRef.current;
+
+        const pool = personaModeRef.current === 'helpful' ? DRAG_HELPFUL_LINES : DRAG_SARCASTIC_LINES;
+        const line = pool[dragIdxRef.current % pool.length];
+        dragIdxRef.current += 1;
+
+        if (!calmMode) playMascotSound('boop');
+        triggerJiggle(line.tags, line.mood);
+        triggerReaction(
           {
             mood: line.mood,
             en: line.en,
             ur: line.ur,
             pointDirection: 'wave',
           },
-          9500,
-          'passive'
+          8500,
+          'high'
         );
-        if (shown) {
-          triggerJiggle(
-            personaModeRef.current === 'helpful' ? ['TIP!', '🌱'] : ['PSST!', 'OYE!', '👀'],
-            line.mood
-          );
+      }
+
+      if (start.hasMoved) {
+        const pos = positionRef.current;
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        const nextLeft = Math.max(10, Math.min(vw - pos.bubbleW - 10, start.startLeft + dx));
+        const nextTop = Math.max(88, Math.min(vh - pos.totalH - 16, start.startTop + dy));
+        setDragPos({ left: Math.round(nextLeft), top: Math.round(nextTop) });
+
+        const now = performance.now();
+        if (now - lastDragAirRef.current > 80) {
+          lastDragAirRef.current = now;
+          const charCenterX =
+            nextLeft + (nextLeft + pos.bubbleW / 2 < vw / 2 ? pos.charW * 0.5 : pos.bubbleW - pos.charW * 0.5);
+          const charCenterY = nextTop + pos.totalH - pos.charH * 0.45;
+          spawnWhiteAirTrail(charCenterX, charCenterY, dx, dy, 2);
         }
-      }, 24000);
+      }
     };
 
-    resetIdleTimer();
-    window.addEventListener('scroll', resetIdleTimer, { passive: true });
-    window.addEventListener('pointerdown', resetIdleTimer, { passive: true });
-    window.addEventListener('keydown', resetIdleTimer, { passive: true });
+    const handlePointerUp = () => {
+      const start = dragStartRef.current;
+      if (!start) return;
+      const moved = start.hasMoved;
+      dragStartRef.current = null;
+      setIsDragging(false);
 
+      if (moved) {
+        window.setTimeout(() => {
+          wasDraggedRef.current = false;
+        }, 160);
+      }
+    };
+
+    window.addEventListener('pointermove', handlePointerMove, { passive: true });
+    window.addEventListener('pointerup', handlePointerUp);
+    window.addEventListener('pointercancel', handlePointerUp);
     return () => {
-      if (idleTimerRef.current) window.clearTimeout(idleTimerRef.current);
-      window.removeEventListener('scroll', resetIdleTimer);
-      window.removeEventListener('pointerdown', resetIdleTimer);
-      window.removeEventListener('keydown', resetIdleTimer);
+      window.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener('pointerup', handlePointerUp);
+      window.removeEventListener('pointercancel', handlePointerUp);
     };
-  }, [hasModalOpen, reactionOverride, triggerReaction, triggerJiggle]);
+  }, [calmMode, spawnWhiteAirTrail, triggerJiggle, triggerReaction]);
 
   useEffect(() => {
     return () => {
@@ -889,13 +1070,24 @@ export const BotanicalMascot: React.FC = () => {
     };
   }, []);
 
-  // Touching / Hovering Tomy triggers squishy jiggles & bursts, and updates text only after comfortable 4.5s cooldown!
+  const handleMascotPointerDown = (e: React.PointerEvent<HTMLButtonElement>) => {
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    dragStartRef.current = {
+      pointerX: e.clientX,
+      pointerY: e.clientY,
+      startLeft: positionRef.current.left,
+      startTop: positionRef.current.top,
+      hasMoved: false,
+    };
+  };
+
+  // Touching / Hovering Tomy triggers squishy jiggles & bursts, and updates text only after comfortable cooldown!
   const handleMascotTouch = () => {
+    if (isDragging || isSleepy) return;
     const now = performance.now();
     const el = wrapperRef.current;
 
     if (now - lastTouchReactRef.current < 4500) {
-      // Still jiggle & giggle playfully on touch without wiping out text you're reading!
       triggerJiggle(['HEHE!', '🤭'], activeMood);
       return;
     }
@@ -922,15 +1114,43 @@ export const BotanicalMascot: React.FC = () => {
     triggerJiggle(shown ? line.tags : ['HEHE!', '🤭'], line.mood);
   };
 
-  // Tapping / Poking Tomy escalates teasing -> taunts -> FULL TOMATO-RED ANGER!
+  // Tapping / Poking Tomy wakes him from sleep OR escalates teasing -> taunts -> FULL TOMATO-RED ANGER!
   const handleMascotPoke = () => {
+    if (wasDraggedRef.current) return;
+
+    const el = wrapperRef.current;
+    if (isSleepy) {
+      setIsSleepy(false);
+      if (!calmMode) playMascotSound('boop');
+      triggerJiggle(['AAH!!', 'JAAG GAYA!', '☕', '😲'], 'shocked');
+      if (el) {
+        const rect = el.getBoundingClientRect();
+        spawnWhiteAirTrail(rect.left + rect.width / 2, rect.bottom - 36, 0, -45, 5);
+      }
+      triggerReaction(
+        isHelpful
+          ? {
+              mood: 'happy',
+              en: "I'm awake! 😊 Let me know whenever you want to scan a tomato leaf!",
+              ur: 'جی میں جاگ گیا! 😊 جب چاہیں ٹماٹر کا پتہ اسکین کر لیں!',
+            }
+          : {
+              mood: 'shocked',
+              en: "AAH!! Oye darra diya neend mein!! Main soo nahi raha tha — aankhon mein WiFi signal check kar raha tha! Chai le aaye kya?! ☕😲",
+              ur: 'آہ!! اوئے ڈرا دیا نیند میں!! میں سو نہیں رہا تھا — آنکھوں میں وائی فائی سگنل چیک کر رہا تھا! چائے لے آئے کیا؟! ☕😲',
+            },
+        9500,
+        'high'
+      );
+      return;
+    }
+
     pokeCountRef.current += 1;
     if (pokeResetTimerRef.current) window.clearTimeout(pokeResetTimerRef.current);
     pokeResetTimerRef.current = window.setTimeout(() => {
       pokeCountRef.current = 0;
     }, 14000);
 
-    const el = wrapperRef.current;
     if (el) {
       const rect = el.getBoundingClientRect();
       spawnWhiteAirTrail(rect.left + rect.width / 2, rect.bottom - 36, 40, -30, 5);
@@ -994,8 +1214,10 @@ export const BotanicalMascot: React.FC = () => {
     }
   };
 
-  // Double clicking Tomy makes him spin 360 degrees with giggle trill + funny roast
+  // Double clicking Tomy makes him spin 360 degrees (and re-docks if he was dragged aside!)
   const handleMascotDoubleClick = () => {
+    setIsSleepy(false);
+    setDragPos(null);
     setIsSpinning(true);
     if (spinTimerRef.current) window.clearTimeout(spinTimerRef.current);
     spinTimerRef.current = window.setTimeout(() => setIsSpinning(false), 750);
@@ -1013,8 +1235,8 @@ export const BotanicalMascot: React.FC = () => {
       triggerReaction(
         {
           mood: 'laugh',
-          en: 'Weeeee! 360° greenhouse spin! Now scroll to the Diagnostic Studio to scan your tomato leaf! 🌀🍅',
-          ur: 'وِیییی! 360 ڈگری چکر! اب ٹماٹر کے پتے کا معائنہ کرنے کے لیے اسکینر پر جائیں! 🌀🍅',
+          en: 'Weeeee! 360° greenhouse spin! Back on guided tour — scroll to the Diagnostic Studio anytime to scan a leaf! 🌀🍅',
+          ur: 'وِیییی! 360 ڈگری چکر! پتے کا معائنہ کرنے کے لیے اسکینر سیکشن پر جائیں! 🌀🍅',
         },
         9000,
         'high'
@@ -1099,6 +1321,19 @@ export const BotanicalMascot: React.FC = () => {
         bubbleText: '#13281c',
       };
     }
+    if (activeMood === 'sleepy') {
+      return {
+        bodyMain: '#15803d',
+        bodyDark: '#14532d',
+        leafLeft: '#86efac',
+        leafRight: '#4ade80',
+        calyx: '#13281c',
+        scarf: '#a5b4fc',
+        bubbleBorder: '#4f46e5',
+        bubbleBg: '#eef2ff',
+        bubbleText: '#1e1b4b',
+      };
+    }
     if (activeMood === 'tease') {
       return {
         bodyMain: '#15803d',
@@ -1135,6 +1370,8 @@ export const BotanicalMascot: React.FC = () => {
       ? 'mascot-anim-sarcastic'
       : activeMood === 'shocked'
       ? 'mascot-anim-shocked'
+      : activeMood === 'sleepy'
+      ? 'mascot-anim-sleepy'
       : activeMood === 'happy'
       ? 'mascot-anim-happy'
       : activeMood === 'tease'
@@ -1253,8 +1490,9 @@ export const BotanicalMascot: React.FC = () => {
           left: `${position.left}px`,
           top: `${position.top}px`,
           width: `${position.bubbleW}px`,
-          transition:
-            'left 0.85s cubic-bezier(0.22, 1, 0.36, 1), top 0.85s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease',
+          transition: isDragging
+            ? 'opacity 0.28s ease'
+            : 'left 0.85s cubic-bezier(0.22, 1, 0.36, 1), top 0.85s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease',
         }}
         className={`fixed z-[55] flex flex-col select-none pointer-events-none ${
           alignRight ? 'items-end' : 'items-start'
@@ -1290,21 +1528,24 @@ export const BotanicalMascot: React.FC = () => {
         {/* Original AgroVision Heirloom Tomato-Leaf Companion SVG */}
         <button
           type="button"
+          onPointerDown={handleMascotPointerDown}
           onMouseEnter={handleMascotTouch}
           onTouchStart={handleMascotTouch}
           onClick={handleMascotPoke}
           onDoubleClick={handleMascotDoubleClick}
           aria-label={
             isUrdu
-              ? 'ٹومی ایگرو وژن گائیڈ'
-              : 'Tomy AgroVision Companion — touch or click for funny reactions'
+              ? 'ٹومی ایگرو وژن گائیڈ — گھسیٹ کر سائیڈ پر کریں یا ٹچ کریں'
+              : 'Tomy AgroVision Companion — drag aside, touch, or double-click'
           }
-          title={isUrdu ? 'مجھے ٹچ مت کرو ہاہاہا!' : "Touch me — Don't tease me!"}
+          title={isUrdu ? 'مجھے گھسیٹ کر سائیڈ پر کر سکتے ہیں!' : 'Drag me aside, touch, or double-click!'}
           style={{
             width: `${position.charW}px`,
             height: `${position.charH}px`,
             transform: isSpinning
               ? 'rotate(360deg) scale(1.12)'
+              : isDragging
+              ? 'rotate(-4deg) scale(1.06)'
               : isGliding
               ? `rotate(${alignRight ? '-6deg' : '6deg'}) scale(1.04)`
               : 'rotate(0deg) scale(1)',
@@ -1312,7 +1553,9 @@ export const BotanicalMascot: React.FC = () => {
               ? 'transform 0.72s cubic-bezier(0.22, 1, 0.36, 1)'
               : 'transform 0.45s cubic-bezier(0.22, 1, 0.36, 1)',
           }}
-          className={`pointer-events-auto relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#166534] rounded-full cursor-pointer drop-shadow-[0_12px_18px_rgba(19,40,28,0.22)] ${bodyAnimClass}`}
+          className={`pointer-events-auto touch-none relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#166534] rounded-full drop-shadow-[0_12px_18px_rgba(19,40,28,0.22)] ${
+            isDragging ? 'cursor-grabbing' : 'cursor-grab'
+          } ${bodyAnimClass}`}
         >
           <svg
             ref={svgRef}
@@ -1401,6 +1644,51 @@ export const BotanicalMascot: React.FC = () => {
                     className="mascot-haha-1"
                   >
                     BRUH...
+                  </text>
+                </g>
+              )}
+
+              {/* Sleepy Floating "Zzz" Snore Letters */}
+              {activeMood === 'sleepy' && (
+                <g>
+                  <text
+                    x="104"
+                    y="48"
+                    fill="#4f46e5"
+                    stroke="#ffffff"
+                    strokeWidth="2.5"
+                    paintOrder="stroke"
+                    fontSize="15"
+                    fontWeight="800"
+                    className="mascot-zzz-1"
+                  >
+                    Z
+                  </text>
+                  <text
+                    x="120"
+                    y="36"
+                    fill="#4338ca"
+                    stroke="#ffffff"
+                    strokeWidth="2.4"
+                    paintOrder="stroke"
+                    fontSize="12.5"
+                    fontWeight="800"
+                    className="mascot-zzz-2"
+                  >
+                    z
+                  </text>
+                  <text
+                    x="132"
+                    y="24"
+                    fill="#6366f1"
+                    stroke="#ffffff"
+                    strokeWidth="2.2"
+                    paintOrder="stroke"
+                    fontSize="10.5"
+                    fontWeight="800"
+                    className="mascot-zzz-3"
+                  >
+                    z
                   </text>
                 </g>
               )}
@@ -1594,8 +1882,33 @@ export const BotanicalMascot: React.FC = () => {
                 opacity={activeMood === 'laugh' ? 0.88 : 0.7}
               />
 
-              {/* Expressive Eyes (Laughing > <, Happy ^ ^, Sarcastic half-lidded side-eye, OR Cursor-Tracking) */}
-              {activeMood === 'laugh' ? (
+              {/* Expressive Eyes (Sleepy closed, Laughing > <, Happy ^ ^, Sarcastic side-eye, OR Cursor-Tracking) */}
+              {activeMood === 'sleepy' ? (
+                <g>
+                  {/* Closed peaceful sleeping eyelids + cute eyelashes */}
+                  <path
+                    d="M49 90 Q62 101 75 90"
+                    stroke="#13281c"
+                    strokeWidth="4"
+                    strokeLinecap="round"
+                    fill="none"
+                  />
+                  <path d="M53 95 L50 100" stroke="#13281c" strokeWidth="2.2" strokeLinecap="round" />
+                  <path d="M62 97 L62 102" stroke="#13281c" strokeWidth="2.2" strokeLinecap="round" />
+                  <path d="M71 95 L74 100" stroke="#13281c" strokeWidth="2.2" strokeLinecap="round" />
+
+                  <path
+                    d="M85 90 Q98 101 111 90"
+                    stroke="#13281c"
+                    strokeWidth="4"
+                    strokeLinecap="round"
+                    fill="none"
+                  />
+                  <path d="M89 95 L86 100" stroke="#13281c" strokeWidth="2.2" strokeLinecap="round" />
+                  <path d="M98 97 L98 102" stroke="#13281c" strokeWidth="2.2" strokeLinecap="round" />
+                  <path d="M107 95 L110 100" stroke="#13281c" strokeWidth="2.2" strokeLinecap="round" />
+                </g>
+              ) : activeMood === 'laugh' ? (
                 <g>
                   <path
                     d="M51 83 L69 91 L51 99"
@@ -1690,6 +2003,11 @@ export const BotanicalMascot: React.FC = () => {
                   <path d="M49 69 L72 79" stroke="#450a0a" strokeWidth="3.8" strokeLinecap="round" fill="none" />
                   <path d="M111 69 L88 79" stroke="#450a0a" strokeWidth="3.8" strokeLinecap="round" fill="none" />
                 </g>
+              ) : activeMood === 'sleepy' ? (
+                <g>
+                  <path d="M50 76 Q62 72 73 77" stroke="#13281c" strokeWidth="3.2" strokeLinecap="round" fill="none" />
+                  <path d="M87 77 Q98 72 110 76" stroke="#13281c" strokeWidth="3.2" strokeLinecap="round" fill="none" />
+                </g>
               ) : activeMood === 'sarcastic' ? (
                 <g>
                   {/* One skeptical raised brow, one flat deadpan brow */}
@@ -1714,7 +2032,9 @@ export const BotanicalMascot: React.FC = () => {
               )}
 
               {/* Mouth States */}
-              {activeMood === 'laugh' ? (
+              {activeMood === 'sleepy' ? (
+                <ellipse cx="80" cy="119" rx="5.5" ry="6.5" fill="#991b1b" stroke="#13281c" strokeWidth="2.8" />
+              ) : activeMood === 'laugh' ? (
                 <g>
                   <path
                     d="M60 110 Q80 138 100 110 Z"

@@ -1814,6 +1814,46 @@ img,
   animation: mascot-sarcastic-tilt 2.2s ease-in-out infinite;
 }
 
+@keyframes mascot-sleepy-breathe {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scaleY(1) rotate(-2deg);
+  }
+  50% {
+    transform: translate3d(0, 3px, 0) scaleY(0.96) scaleX(1.03) rotate(2deg);
+  }
+}
+
+.mascot-anim-sleepy {
+  animation: mascot-sleepy-breathe 3.2s ease-in-out infinite;
+}
+
+@keyframes mascot-zzz-float {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0) scale(0.7) rotate(-8deg);
+  }
+  30% {
+    opacity: 0.95;
+    transform: translate3d(6px, -8px, 0) scale(1.05) rotate(6deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(16px, -34px, 0) scale(1.18) rotate(12deg);
+  }
+}
+
+.mascot-zzz-1 {
+  animation: mascot-zzz-float 2.2s ease-out infinite;
+}
+
+.mascot-zzz-2 {
+  animation: mascot-zzz-float 2.2s ease-out 0.72s infinite;
+}
+
+.mascot-zzz-3 {
+  animation: mascot-zzz-float 2.2s ease-out 1.44s infinite;
+}
+
 @keyframes mascot-jelly-jiggle {
   0% {
     transform: scale(1, 1) rotate(0deg);
@@ -2011,6 +2051,7 @@ img,
 .calm-mode .mascot-anim-sarcastic,
 .calm-mode .mascot-anim-shocked,
 .calm-mode .mascot-anim-angry,
+.calm-mode .mascot-anim-sleepy,
 .calm-mode .mascot-jelly-jiggle,
 .calm-mode .mascot-leaf-bob,
 .calm-mode .mascot-feet-tap,
@@ -2022,6 +2063,9 @@ img,
 .calm-mode .mascot-steam-2,
 .calm-mode .mascot-haha-1,
 .calm-mode .mascot-haha-2,
+.calm-mode .mascot-zzz-1,
+.calm-mode .mascot-zzz-2,
+.calm-mode .mascot-zzz-3,
 .calm-mode .mascot-sparkle-1,
 .calm-mode .mascot-sparkle-2,
 .calm-mode .mascot-sparkle-3 {
@@ -2036,6 +2080,7 @@ img,
   .mascot-anim-sarcastic,
   .mascot-anim-shocked,
   .mascot-anim-angry,
+  .mascot-anim-sleepy,
   .mascot-jelly-jiggle,
   .mascot-leaf-bob,
   .mascot-feet-tap,
@@ -2047,6 +2092,9 @@ img,
   .mascot-steam-2,
   .mascot-haha-1,
   .mascot-haha-2,
+  .mascot-zzz-1,
+  .mascot-zzz-2,
+  .mascot-zzz-3,
   .mascot-sparkle-1,
   .mascot-sparkle-2,
   .mascot-sparkle-3 {

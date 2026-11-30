@@ -5,7 +5,8 @@ export type MascotMood =
   | 'laugh'
   | 'sarcastic'
   | 'angry'
-  | 'shocked';
+  | 'shocked'
+  | 'sleepy';
 
 export type MascotPersonaMode = 'helpful' | 'sarcastic';
 

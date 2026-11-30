@@ -657,11 +657,14 @@ export const HeroPlantCanvas: React.FC<HeroPlantCanvasProps> = ({
       setActiveView('full');
       setIsRotating(true);
       emitMascotEvent({
-        mood: 'laugh',
+        mood: 'happy',
         pointDirection: 'left',
-        en: 'Tadaa!! Tamatar ka paudha bilkul naya dulha ban gaya hahaha! 🌿😎✨',
-        ur: 'ٹاڈا!! ٹماٹر کا پودا بالکل نیا دولہا بن گیا ہاہاہا! 🌿😎✨',
-        durationMs: 4200,
+        jiggle: true,
+        sound: 'giggle',
+        burstTags: ['CUTIE!!', 'WOW!!', '🥰'],
+        en: 'Love you so much cutie!! 🥰🍅 Tamatar ka paudha bilkul fresh & pookie ban gaya — just looking like a WOW! 💖✨',
+        ur: 'لو یو سو مچ کیوٹی!! 🥰🍅 ٹماٹر کا پودا بالکل تازہ اور پیارا بن گیا — جسٹ لکنگ لائک آ واؤ! 💖✨',
+        durationMs: 4800,
       });
       setToastMessage(
         isUrdu
@@ -1799,9 +1802,11 @@ export const HeroPlantCanvas: React.FC<HeroPlantCanvasProps> = ({
               emitMascotEvent({
                 mood: 'happy',
                 pointDirection: 'left',
-                en: 'Shukar hai! Saare patte dobara chamak rahe hain! 💚✨',
-                ur: 'شکر ہے! سارے پتے دوبارہ چمک رہے ہیں! 💚✨',
-                durationMs: 3400,
+                jiggle: true,
+                burstTags: ['CUTIE!', 'POOKIE!', '💚'],
+                en: 'Love you so much cutie!! 🥰🍅 Saare patte dobara chamak rahe hain — 10/10 Pookie Tomato! 💚✨',
+                ur: 'لو یو سو مچ کیوٹی!! 🥰🍅 سارے پتے دوبارہ چمک رہے ہیں — بالکل پرفیکٹ ٹماٹر! 💚✨',
+                durationMs: 4200,
               });
             }
           }}

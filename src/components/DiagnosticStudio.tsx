@@ -444,22 +444,76 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
         setStage1Roast(null);
 
         if (recordToHistory) {
-          emitMascotEvent({
-            mood: 'laugh',
-            pointDirection: 'left',
-            priority: 'high',
-            jiggle: true,
-            sound: 'giggle',
-            burstTags: ['HEHE!', 'MATCHED!', '🍅'],
-            en: `Pakda gaya!! ${result.diseaseName} (${result.confidence.toFixed(1)}%) — hihi ab Print ya PNG nikal ke doston ko dikhao hahaha! 🎉📸`,
-            ur: `پکڑا گیا!! ${getUrduDiseaseName(result.diseaseId, result.diseaseName)} (${result.confidence.toFixed(1)}%) — ہی ہی اب PNG یا پرنٹ نکال لو ہاہاہا! 🎉📸`,
-            helpful: {
+          if (result.diseaseId === 'healthy') {
+            roastCursorRef.current += 1;
+            const healthyMemes = [
+              {
+                en: `Love you so much cutie!! 🥰🍅 ${result.confidence.toFixed(1)}% Healthy Tamatar dekh ke mera dil pighal gaya — Certified Pookie Tomato! 💖✨`,
+                ur: `لو یو سو مچ کیوٹی!! 🥰🍅 ${result.confidence.toFixed(1)}% صحت مند ٹماٹر دیکھ کر میرا دل پگھل گیا — پیارا پوکی ٹماٹر! 💖✨`,
+                tags: ['CUTIE!!', 'POOKIE!', '🥰', '🍅'],
+              },
+              {
+                en: `So beautiful, so elegant, just looking like a WOW!! 😍🌿 ${result.confidence.toFixed(1)}% Healthy Tomato — aisi care rakhoge toh tamatar kabhi chhod ke nahi jaega! 💚`,
+                ur: `سو بیوٹی فل، جسٹ لکنگ لائک آ واؤ!! 😍🌿 ${result.confidence.toFixed(1)}% صحت مند ٹماٹر — ایسی دیکھ بھال رکھو گے تو یہ کبھی چھوڑ کر نہیں جائے گا! 💚`,
+                tags: ['WOW!!', 'CUTIE!', '😍', '🌿'],
+              },
+              {
+                en: `Hayee cutie patta!! 💖🍅 10/10 ekdum fresh & healthy — PNG report download karke frame karwa lo, ye tamatar kisi model se kam nahi hihi! ✨`,
+                ur: `ہائے کیوٹی پتہ!! 💖🍅 بالکل تازہ اور صحت مند — پی این جی رپورٹ ڈاؤن لوڈ کر کے فریم کروا لو ہاہاہا! ✨`,
+                tags: ['LOVE U!', '10/10!', '💖', '🍅'],
+              },
+            ];
+            const picked = healthyMemes[roastCursorRef.current % healthyMemes.length];
+
+            emitMascotEvent({
               mood: 'happy',
-              en: `Analysis complete: ${result.diseaseName} (${result.confidence.toFixed(1)}% certainty). Scroll down for organic treatment & PNG export. ✅🌿`,
-              ur: `تجزیہ مکمل: ${getUrduDiseaseName(result.diseaseId, result.diseaseName)} (${result.confidence.toFixed(1)}%)۔ علاج اور رپورٹ کے لیے نیچے دیکھیں۔ ✅🌿`,
-            },
-            durationMs: 10000,
-          });
+              pointDirection: 'wave',
+              priority: 'high',
+              jiggle: true,
+              sound: 'giggle',
+              burstTags: picked.tags,
+              en: picked.en,
+              ur: picked.ur,
+              helpful: {
+                mood: 'happy',
+                en: `Healthy Tomato Confirmed (${result.confidence.toFixed(1)}% certainty)! Your leaf shows strong chlorophyll vigor and zero pathogen stress. 💚🌿`,
+                ur: `صحت مند ٹماٹر کی تصدیق ہو گئی (${result.confidence.toFixed(1)}%)! آپ کا پتہ مکمل طور پر تندرست اور بیماری سے پاک ہے۔ 💚🌿`,
+              },
+              durationMs: 10500,
+            });
+          } else {
+            roastCursorRef.current += 1;
+            const diseaseMemes = [
+              {
+                en: `Pakda gaya!! ${result.diseaseName} (${result.confidence.toFixed(1)}%) — jaldi neem ilaj karo warna ye patta bhi chala jaega jaise woh chali gayi thi! 💔🍅`,
+                ur: `پکڑا گیا!! ${getUrduDiseaseName(result.diseaseId, result.diseaseName)} (${result.confidence.toFixed(1)}%) — جلدی علاج کرو ورنہ یہ پتہ بھی چلا جائے گا جیسے وہ چلی گئی تھی! 💔🍅`,
+                tags: ['MOYE MOYE', 'ILAJ!', '💔'],
+              },
+              {
+                en: `Moye Moye!! ${result.diseaseName} (${result.confidence.toFixed(1)}%) mil gaya — ab PNG ya Print nikal ke jaldi doctor ban jao hahaha! 🎉📸`,
+                ur: `موئے موئے!! ${getUrduDiseaseName(result.diseaseId, result.diseaseName)} (${result.confidence.toFixed(1)}%) مل گیا — اب پی این جی یا پرنٹ نکال لو ہاہاہا! 🎉📸`,
+                tags: ['PAKDA GAYA!', 'MATCHED!', '🍅'],
+              },
+            ];
+            const picked = diseaseMemes[roastCursorRef.current % diseaseMemes.length];
+
+            emitMascotEvent({
+              mood: 'laugh',
+              pointDirection: 'left',
+              priority: 'high',
+              jiggle: true,
+              sound: 'giggle',
+              burstTags: picked.tags,
+              en: picked.en,
+              ur: picked.ur,
+              helpful: {
+                mood: 'happy',
+                en: `Analysis complete: ${result.diseaseName} (${result.confidence.toFixed(1)}% certainty). Scroll down for organic treatment & PNG export. ✅🌿`,
+                ur: `تجزیہ مکمل: ${getUrduDiseaseName(result.diseaseId, result.diseaseName)} (${result.confidence.toFixed(1)}%)۔ علاج اور رپورٹ کے لیے نیچے دیکھیں۔ ✅🌿`,
+              },
+              durationMs: 10000,
+            });
+          }
         }
       } else {
         wrongScanStreakRef.current += 1;
@@ -1392,13 +1446,13 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
                     onClick={() => {
                       setActiveInputTab('samples');
                       emitMascotEvent({
-                        mood: 'laugh',
+                        mood: 'happy',
                         jiggle: true,
                         sound: 'giggle',
-                        burstTags: ['HEHE!', 'FRESH!', '🌿'],
-                        en: "Shukar hai! Healthy Tamatar laaye ho — mera dil khush ho gaya hihi! 💚✨",
-                        ur: 'شکر ہے! صحت مند ٹماٹر لائے ہو — میرا دل خوش ہو گیا ہی ہی! 💚✨',
-                        durationMs: 3600,
+                        burstTags: ['CUTIE!!', 'POOKIE!', '🥰'],
+                        en: "Love you so much cutie!! 🥰🍅 Healthy Tamatar dekh ke mera dil garden-garden ho gaya hihi! 💖✨",
+                        ur: 'لو یو سو مچ کیوٹی!! 🥰🍅 صحت مند ٹماٹر دیکھ کر میرا دل باغ باغ ہو گیا ہی ہی! 💖✨',
+                        durationMs: 4200,
                       });
                       handleSelectSample(STEAM_EXHIBITION_SAMPLES[1]);
                     }}
