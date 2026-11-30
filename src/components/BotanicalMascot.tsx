@@ -438,8 +438,8 @@ const FLEE_SARCASTIC_LINES: Array<{ en: string; ur: string; tags: string[] }> = 
 
 const WALK_OFF_REMARKS: Array<{ en: string; ur: string; tags: string[] }> = [
   {
-    en: "Bas bohat ho gaya!! 5 baar se ziyada tang kar diya — main ja raha hoon, khud sambhalo apni kheti! Khuda hafiz! 🚶‍♂️💢🍅",
-    ur: 'بس بہت ہو گیا!! 5 بار سے زیادہ تنگ کر دیا — میں جا رہا ہوں، خود سنبھالو اپنی کھیتی! خدا حافظ! 🚶‍♂️💢🍅',
+    en: "Bas bohat ho gaya!! 5 baar tang kar diya — ab main ja raha hoon, khud sambhalo apni kheti! Khuda hafiz! 🚶‍♂️💢🍅",
+    ur: 'بس بہت ہو گیا!! 5 بار تنگ کر دیا — اب میں جا رہا ہوں، خود سنبھالو اپنی کھیتی! خدا حافظ! 🚶‍♂️💢🍅',
     tags: ['KHUDA HAFIZ!', '🚶', '💢'],
   },
   {
@@ -477,7 +477,8 @@ export const BotanicalMascot: React.FC = () => {
   } | null>(null);
   const [dragPos, setDragPos] = useState<{ left: number; top: number } | null>(null);
   const [isDragging, setIsDragging] = useState(false);
-  const [touches, setTouches] = useState(0);
+  const [touchCount, setTouchCount] = useState(0);
+  const [angryTouchCount, setAngryTouchCount] = useState(0);
   const [walkOffState, setWalkOffState] = useState<{
     phase: 'walking' | 'gone';
     side: 'left' | 'right';
@@ -509,6 +510,7 @@ export const BotanicalMascot: React.FC = () => {
   const angryTouchCountRef = useRef(0);
   const fleeIdxRef = useRef(0);
   const lastAngryTouchAtRef = useRef(0);
+  const lastTouchStartAtRef = useRef(0);
   const lastFleeAtRef = useRef(0);
   const touchCountRef = useRef(0);
   const touchIdxRef = useRef(0);
@@ -717,68 +719,79 @@ export const BotanicalMascot: React.FC = () => {
     []
   );
 
-  // Automatically flee across the screen when user keeps hitting/touching Tomy after he turns red angry
-  const fleeAwayFromUser = useCallback(() => {
-    const now = performance.now();
-    if (now - lastFleeAtRef.current < 550) return;
-    lastFleeAtRef.current = now;
-    angryTouchCountRef.current = 0;
+  // Automatically flee across the screen when user keeps touching/clicking Tomy after he turns red angry
+  const fleeAwayFromUser = useCallback(
+    (angryStep?: number) => {
+      const now = performance.now();
+      if (now - lastFleeAtRef.current < 480) return;
+      lastFleeAtRef.current = now;
 
-    const vw = typeof window !== 'undefined' ? window.innerWidth : 1280;
-    const vh = typeof window !== 'undefined' ? window.innerHeight : 800;
-    const pos = positionRef.current;
+      const vw = typeof window !== 'undefined' ? window.innerWidth : 1280;
+      const vh = typeof window !== 'undefined' ? window.innerHeight : 800;
+      const pos = positionRef.current;
 
-    const isCurrentlyOnRight = pos.left + pos.bubbleW / 2 >= vw / 2;
-    const minLeft = 16;
-    const maxLeft = Math.max(minLeft, vw - pos.bubbleW - 16);
-    const farLeft = isCurrentlyOnRight
-      ? minLeft + Math.random() * Math.max(24, (vw - pos.bubbleW) * 0.16)
-      : maxLeft - Math.random() * Math.max(24, (vw - pos.bubbleW) * 0.16);
+      const isCurrentlyOnRight = pos.left + pos.bubbleW / 2 >= vw / 2;
+      const minLeft = 16;
+      const maxLeft = Math.max(minLeft, vw - pos.bubbleW - 16);
+      const farLeft = isCurrentlyOnRight
+        ? minLeft + Math.random() * Math.max(24, (vw - pos.bubbleW) * 0.16)
+        : maxLeft - Math.random() * Math.max(24, (vw - pos.bubbleW) * 0.16);
 
-    const minTop = 94;
-    const maxTop = Math.max(minTop + 20, vh - pos.totalH - 94);
-    const midTop = (minTop + maxTop) / 2;
-    const isCurrentlyLower = pos.top >= midTop;
-    const farTop = isCurrentlyLower
-      ? minTop + Math.random() * Math.max(20, (midTop - minTop) * 0.65)
-      : midTop + Math.random() * Math.max(20, (maxTop - midTop) * 0.75);
+      const minTop = 94;
+      const maxTop = Math.max(minTop + 20, vh - pos.totalH - 94);
+      const midTop = (minTop + maxTop) / 2;
+      const isCurrentlyLower = pos.top >= midTop;
+      const farTop = isCurrentlyLower
+        ? minTop + Math.random() * Math.max(20, (midTop - minTop) * 0.65)
+        : midTop + Math.random() * Math.max(20, (maxTop - midTop) * 0.75);
 
-    const nextLeft = Math.round(Math.max(minLeft, Math.min(maxLeft, farLeft)));
-    const nextTop = Math.round(Math.max(minTop, Math.min(maxTop, farTop)));
+      const nextLeft = Math.round(Math.max(minLeft, Math.min(maxLeft, farLeft)));
+      const nextTop = Math.round(Math.max(minTop, Math.min(maxTop, farTop)));
 
-    const el = wrapperRef.current;
-    if (el) {
-      const rect = el.getBoundingClientRect();
-      spawnWhiteAirTrail(
-        rect.left + rect.width / 2,
-        rect.bottom - 38,
-        nextLeft - pos.left,
-        nextTop - pos.top,
-        8
+      const el = wrapperRef.current;
+      if (el) {
+        const rect = el.getBoundingClientRect();
+        spawnWhiteAirTrail(
+          rect.left + rect.width / 2,
+          rect.bottom - 38,
+          nextLeft - pos.left,
+          nextTop - pos.top,
+          8
+        );
+      }
+
+      setIsSleepy(false);
+      setIdleFunnyState(null);
+      dragAnchorScrollRef.current = prevScrollYRef.current;
+      setDragPos({ left: nextLeft, top: nextTop });
+
+      const isFinalWarning = angryStep === 4;
+      const line = isFinalWarning
+        ? {
+            en: "Aakhri warning hai bhai!! Chaar dafa bhaga chuka — ek baar aur haath lagaya toh screen se hi nikal jaunga! 🏃💢🍅",
+            ur: 'آخری وارننگ ہے بھائی!! چار دفعہ بھگا چکا — ایک بار اور ہاتھ لگایا تو اسکرین سے ہی نکل جاؤں گا! 🏃💢🍅',
+            tags: ['AAKHRI!', '🏃', '💢'],
+          }
+        : FLEE_SARCASTIC_LINES[fleeIdxRef.current % FLEE_SARCASTIC_LINES.length];
+      if (!isFinalWarning) {
+        fleeIdxRef.current += 1;
+      }
+
+      if (!calmMode) playMascotSound('drama');
+      triggerJiggle(line.tags, 'angry');
+      triggerReaction(
+        {
+          mood: 'angry',
+          en: line.en,
+          ur: line.ur,
+          pointDirection: 'wave',
+        },
+        6800,
+        'high'
       );
-    }
-
-    setIsSleepy(false);
-    setIdleFunnyState(null);
-    dragAnchorScrollRef.current = prevScrollYRef.current;
-    setDragPos({ left: nextLeft, top: nextTop });
-
-    const line = FLEE_SARCASTIC_LINES[fleeIdxRef.current % FLEE_SARCASTIC_LINES.length];
-    fleeIdxRef.current += 1;
-
-    if (!calmMode) playMascotSound('drama');
-    triggerJiggle(line.tags, 'angry');
-    triggerReaction(
-      {
-        mood: 'angry',
-        en: line.en,
-        ur: line.ur,
-        pointDirection: 'wave',
-      },
-      5200,
-      'high'
-    );
-  }, [calmMode, spawnWhiteAirTrail, triggerJiggle, triggerReaction]);
+    },
+    [calmMode, spawnWhiteAirTrail, triggerJiggle, triggerReaction]
+  );
 
   // Walk off-screen with a final dismissive Roman Urdu remark and disable interactions for 30 seconds
   const triggerWalkOffExit = useCallback(() => {
@@ -833,7 +846,7 @@ export const BotanicalMascot: React.FC = () => {
 
     walkOffCooldownRef.current = window.setTimeout(() => {
       setWalkOffState(null);
-      setTouches(0);
+      setAngryTouchCount(0);
       pokeCountRef.current = 0;
       angryTouchCountRef.current = 0;
       setDragPos(null);
@@ -966,12 +979,13 @@ export const BotanicalMascot: React.FC = () => {
 
   positionRef.current = position;
 
-  // Reset angry 'touches' counter cleanly whenever Tomy leaves the angry state
+  // Reset angry touch counter cleanly whenever Tomy leaves the angry state
   useEffect(() => {
-    if (activeMood !== 'angry' && !walkOffState && touches !== 0) {
-      setTouches(0);
+    if (activeMood !== 'angry' && !walkOffState && (angryTouchCount !== 0 || angryTouchCountRef.current !== 0)) {
+      angryTouchCountRef.current = 0;
+      setAngryTouchCount(0);
     }
-  }, [activeMood, walkOffState, touches]);
+  }, [activeMood, walkOffState, angryTouchCount]);
 
   // Trigger white air burst & lean animation whenever mascot glides across screen
   useEffect(() => {
@@ -1404,13 +1418,16 @@ export const BotanicalMascot: React.FC = () => {
         setIdleFunnyState(null);
         dragAnchorScrollRef.current = prevScrollYRef.current;
 
+        setTouchCount((prev) => prev + 1);
+
         if (personaModeRef.current !== 'helpful') {
           pokeCountRef.current += 1;
           if (pokeResetTimerRef.current) window.clearTimeout(pokeResetTimerRef.current);
           pokeResetTimerRef.current = window.setTimeout(() => {
             pokeCountRef.current = 0;
             angryTouchCountRef.current = 0;
-          }, 10000);
+            setAngryTouchCount(0);
+          }, 15000);
         }
 
         if (personaModeRef.current !== 'helpful' && pokeCountRef.current >= 4) {
@@ -1430,7 +1447,7 @@ export const BotanicalMascot: React.FC = () => {
                   ur: 'بس کرو یار!! ہٹا ہٹا کر لال کر دیا مجھے! اب ہاتھ مت لگانا ورنہ بھاگ جاؤں گا! 😤🔥',
                   pointDirection: 'wave',
                 },
-            5200,
+            6800,
             'high'
           );
         } else {
@@ -1480,8 +1497,15 @@ export const BotanicalMascot: React.FC = () => {
       setIsDragging(false);
 
       if (moved) {
-        if (personaModeRef.current !== 'helpful' && pokeCountRef.current >= 6) {
-          fleeAwayFromUser();
+        if (personaModeRef.current !== 'helpful' && pokeCountRef.current >= 5) {
+          const nextAngry = angryTouchCountRef.current + 1;
+          angryTouchCountRef.current = nextAngry;
+          setAngryTouchCount(nextAngry);
+          if (nextAngry >= 5) {
+            triggerWalkOffExit();
+          } else {
+            fleeAwayFromUser(nextAngry);
+          }
         }
         window.setTimeout(() => {
           wasDraggedRef.current = false;
@@ -1497,7 +1521,7 @@ export const BotanicalMascot: React.FC = () => {
       window.removeEventListener('pointerup', handlePointerUp);
       window.removeEventListener('pointercancel', handlePointerUp);
     };
-  }, [calmMode, fleeAwayFromUser, spawnWhiteAirTrail, triggerJiggle, triggerReaction]);
+  }, [calmMode, fleeAwayFromUser, spawnWhiteAirTrail, triggerJiggle, triggerReaction, triggerWalkOffExit]);
 
   useEffect(() => {
     return () => {
@@ -1528,33 +1552,50 @@ export const BotanicalMascot: React.FC = () => {
     };
   };
 
-  // Repeatedly touching / hovering Tomy triggers playful tongue-out teasing OR flees if already red angry!
-  const handleMascotTouch = () => {
+  // Shared escalation while Tomy is ALREADY in the 'angry/red' state:
+  // Touches/clicks 1..4 dodge across the screen; the 5th triggers walking off-screen + 30s lockout
+  const recordAngryInteraction = useCallback(() => {
+    const now = performance.now();
+    if (now - lastAngryTouchAtRef.current < 580) return;
+    lastAngryTouchAtRef.current = now;
+
+    if (pokeResetTimerRef.current) window.clearTimeout(pokeResetTimerRef.current);
+    pokeResetTimerRef.current = window.setTimeout(() => {
+      pokeCountRef.current = 0;
+      angryTouchCountRef.current = 0;
+      setAngryTouchCount(0);
+    }, 15000);
+
+    const nextAngryCount = angryTouchCountRef.current + 1;
+    angryTouchCountRef.current = nextAngryCount;
+    setAngryTouchCount(nextAngryCount);
+
+    if (nextAngryCount >= 5) {
+      triggerWalkOffExit();
+    } else {
+      fleeAwayFromUser(nextAngryCount);
+    }
+  }, [fleeAwayFromUser, triggerWalkOffExit]);
+
+  // Repeatedly touching / hovering Tomy triggers playful tongue-out teasing OR flees/walks off if already red angry
+  const handleMascotTouch = (e?: React.MouseEvent<HTMLButtonElement> | React.TouchEvent<HTMLButtonElement>) => {
     if (isInteractionDisabled || isDragging || isSleepy) return;
     if (idleFunnyState) setIdleFunnyState(null);
     const now = performance.now();
 
-    // If Tomy is already red angry, 2 more touches make him automatically bolt away!
-    if (!isHelpful && activeMood === 'angry') {
-      if (now - lastAngryTouchAtRef.current < 450) return;
-      lastAngryTouchAtRef.current = now;
-      angryTouchCountRef.current += 1;
-      pokeCountRef.current = Math.max(pokeCountRef.current + 1, 5);
-      if (pokeResetTimerRef.current) window.clearTimeout(pokeResetTimerRef.current);
-      pokeResetTimerRef.current = window.setTimeout(() => {
-        pokeCountRef.current = 0;
-        angryTouchCountRef.current = 0;
-      }, 10000);
+    if (e?.type === 'touchstart') {
+      lastTouchStartAtRef.current = now;
+    }
 
-      if (angryTouchCountRef.current >= 2 || pokeCountRef.current >= 6) {
-        fleeAwayFromUser();
-      } else {
-        if (!calmMode) playMascotSound('drama');
-        triggerJiggle(['HAATH HATA!', '💢'], 'angry');
-      }
+    // If Tomy is already red angry, light touches/hovers make him flee 1..4 times and walk off on the 5th
+    if (!isHelpful && activeMood === 'angry') {
+      if (now - lastAngryTouchAtRef.current < 580) return;
+      setTouchCount((prev) => prev + 1);
+      recordAngryInteraction();
       return;
     }
 
+    setTouchCount((prev) => prev + 1);
     touchCountRef.current += 1;
     const el = wrapperRef.current;
 
@@ -1591,9 +1632,17 @@ export const BotanicalMascot: React.FC = () => {
     triggerJiggle(shown ? line.tags : ['BLEHH!', '😜'], line.mood);
   };
 
-  // Tapping / Poking Tomy wakes him OR escalates -> FULL TOMATO-RED ANGER -> counts angry touches (>5 walks off-screen for 30s!)
+  // Tapping / Poking Tomy wakes him OR escalates -> FULL TOMATO-RED ANGER -> 5 angry clicks/touches walk off-screen for 30s
   const handleMascotPoke = () => {
     if (isInteractionDisabled || wasDraggedRef.current) return;
+
+    const now = performance.now();
+    // Avoid double-counting the click event generated immediately after touchstart on the same tap
+    if (!isSleepy && !idleFunnyState && now - lastTouchStartAtRef.current < 420) {
+      return;
+    }
+
+    setTouchCount((prev) => prev + 1);
 
     const el = wrapperRef.current;
     if (isSleepy || idleFunnyState) {
@@ -1628,8 +1677,8 @@ export const BotanicalMascot: React.FC = () => {
     pokeResetTimerRef.current = window.setTimeout(() => {
       pokeCountRef.current = 0;
       angryTouchCountRef.current = 0;
-      setTouches(0);
-    }, 10000);
+      setAngryTouchCount(0);
+    }, 15000);
 
     if (el) {
       const rect = el.getBoundingClientRect();
@@ -1652,45 +1701,25 @@ export const BotanicalMascot: React.FC = () => {
       return;
     }
 
-    // Track clicks/touches while Tomy is ALREADY in the 'angry/red' state
+    // While Tomy is ALREADY in the 'angry/red' state, clicks 1..4 flee across screen and 5th walks off-screen
     if (activeMood === 'angry') {
-      const nextTouches = touches + 1;
-      setTouches(nextTouches);
-      if (nextTouches > 5) {
-        triggerWalkOffExit();
-        return;
-      }
-      if (nextTouches === 1) {
-        if (!calmMode) playMascotSound('drama');
-        triggerJiggle(['OHHH!!', 'MAARO!', '💢', '🔥'], 'angry');
-        triggerReaction(
-          {
-            mood: 'angry',
-            en: "OHHH BHAI MAARO MUJHE MAARO!! 🤦‍♂️🍅 Nahi chahiye tumhari dosti, jao apni sookhi tulsi ke paas! Itna kaun chhedta hai bhai?! 😤💢",
-            ur: 'اوہ بھائی مارو مجھے مارو!! 🤦‍♂️🍅 نہیں چاہیے تمہاری دوستی، جاؤ اپنے سوکھے پودے کے پاس! اتنا کون چھیڑتا ہے بھائی؟! 😤💢',
-          },
-          5500,
-          'high'
-        );
-      } else {
-        // Clicks 2..5 while angry: Tomy dodges away across screen while staying fuming red
-        fleeAwayFromUser();
-      }
+      recordAngryInteraction();
       return;
     }
 
     if (pokeCountRef.current >= 4) {
       angryTouchCountRef.current = 0;
-      setTouches(0);
+      setAngryTouchCount(0);
+      lastAngryTouchAtRef.current = 0;
       if (!calmMode) playMascotSound('drama');
       triggerJiggle(['BAS!!', 'GUSSA!', '😤', '🔥'], 'angry');
       triggerReaction(
         {
           mood: 'angry',
-          en: "BAS KARO YAAR!! Itna chheda ke mera BP 200 cross kar gaya! Ab main hertaaal pe hoon — khud hi scan kar lo apna tamatar! 😤🔥",
-          ur: 'بس کرو یار!! اتنا چھیڑا کہ میرا بی پی 200 پار کر گیا! اب میں ہڑتال پر ہوں — خود ہی اسکین کر لو اپنا ٹماٹر! 😤🔥',
+          en: "BAS KARO YAAR!! Itna chheda ke mera BP 200 cross kar gaya! Ab haath lagaya toh idhar udhar bhaag ke nikal jaunga! 😤🔥",
+          ur: 'بس کرو یار!! اتنا چھیڑا کہ میرا بی پی 200 پار کر گیا! اب ہاتھ لگایا تو ادھر ادھر بھاگ کر نکل جاؤں گا! 😤🔥',
         },
-        5500,
+        6800,
         'high'
       );
     } else {
@@ -1714,6 +1743,7 @@ export const BotanicalMascot: React.FC = () => {
   // Double clicking Tomy recalls him smoothly back to the tour (if dragged aside) OR spins 360 degrees
   const handleMascotDoubleClick = () => {
     if (isInteractionDisabled) return;
+    setTouchCount((prev) => prev + 1);
     const wasDraggedAside = dragPos !== null;
     setIsSleepy(false);
     setIdleFunnyState(null);
