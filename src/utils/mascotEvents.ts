@@ -1,6 +1,7 @@
 export type MascotMood =
   | 'guide'
   | 'tease'
+  | 'tongue'
   | 'happy'
   | 'laugh'
   | 'sarcastic'
@@ -32,6 +33,8 @@ export interface MascotEventPayload {
   burstTags?: string[];
   /** Optional cute synth chime kind */
   sound?: 'giggle' | 'drama' | 'boop' | 'spin';
+  /** Marks event as coming from an actual leaf scan so idle scan-taunts stop */
+  isScanEvent?: boolean;
 }
 
 const MASCOT_EVENT_NAME = 'agrovision:mascot';

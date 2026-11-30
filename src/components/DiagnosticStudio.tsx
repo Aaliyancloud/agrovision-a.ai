@@ -342,6 +342,27 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
     const file = e.target.files?.[0];
     if (!file) return;
 
+    if (!file.type.startsWith('image/')) {
+      emitMascotEvent({
+        mood: 'tongue',
+        pointDirection: 'left',
+        priority: 'high',
+        jiggle: true,
+        sound: 'giggle',
+        burstTags: ['GALAT FILE!', '😜', '🍅'],
+        en: "Hihi! Bhai ye photo thodi hai?! Direct leaf image upload karo, yahan PDF-shDF nahi chalega! 😜🍅",
+        ur: 'ہی ہی! بھائی یہ تصویر تھوڑی ہے؟! سیدھا پتے کی تصویر اپلوڈ کرو، غلط فائل نہیں چلے گی! 😜🍅',
+        helpful: {
+          mood: 'guide',
+          en: 'Please select a valid image file (JPG, PNG, or WebP) of a tomato leaf. 📸🌿',
+          ur: 'براہ کرم ٹماٹر کے پتے کی درست تصویر (JPG یا PNG) منتخب کریں۔ 📸🌿',
+        },
+        durationMs: 9000,
+      });
+      e.target.value = '';
+      return;
+    }
+
     const reader = new FileReader();
     reader.onload = (event) => {
       const dataUri = event.target?.result as string;
@@ -357,6 +378,26 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
     e.preventDefault();
     const file = e.dataTransfer.files?.[0];
     if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      emitMascotEvent({
+        mood: 'tongue',
+        pointDirection: 'left',
+        priority: 'high',
+        jiggle: true,
+        sound: 'giggle',
+        burstTags: ['NOPE!', '😛', '🍅'],
+        en: "Haha! Wah ji wah, kuch bhi drop kar diya! Asli tamatar ke patte ki image lao yaar! 😛🍅",
+        ur: 'ہاہا! واہ جی واہ، کچھ بھی ڈراپ کر دیا! اصلی ٹماٹر کے پتے کی تصویر لاؤ یار! 😛🍅',
+        helpful: {
+          mood: 'guide',
+          en: 'Please drop a valid tomato leaf photo file (JPG, PNG, or WebP). 📸🌿',
+          ur: 'براہ کرم ٹماٹر کے پتے کی درست تصویر ڈراپ کریں۔ 📸🌿',
+        },
+        durationMs: 9000,
+      });
+      return;
+    }
 
     const reader = new FileReader();
     reader.onload = (event) => {
@@ -469,6 +510,7 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
               mood: 'happy',
               pointDirection: 'wave',
               priority: 'high',
+              isScanEvent: true,
               jiggle: true,
               sound: 'giggle',
               burstTags: picked.tags,
@@ -501,6 +543,7 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
               mood: 'laugh',
               pointDirection: 'left',
               priority: 'high',
+              isScanEvent: true,
               jiggle: true,
               sound: 'giggle',
               burstTags: picked.tags,
@@ -627,16 +670,19 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
         setStage1Roast(chosenRoast);
 
         if (recordToHistory) {
+          const isTongueTease = streak === 1 && cursor % 2 === 1;
           emitMascotEvent({
-            mood: chosenRoast.mood,
+            mood: isTongueTease ? 'tongue' : chosenRoast.mood,
             pointDirection: 'left',
             priority: 'high',
+            isScanEvent: true,
             jiggle: true,
-            sound: 'drama',
-            burstTags:
-              chosenRoast.mood === 'angry'
-                ? ['OYE!!', 'GALAT!', '😤', '🚫']
-                : ['DRAMA!', 'BRUH...', '🙄', '🍅'],
+            sound: isTongueTease ? 'giggle' : 'drama',
+            burstTags: isTongueTease
+              ? ['BLEHH!', 'GALAT!', '😜', '🍅']
+              : chosenRoast.mood === 'angry'
+              ? ['OYE!!', 'GALAT!', '😤', '🚫']
+              : ['DRAMA!', 'BRUH...', '🙄', '🍅'],
             en: chosenRoast.en,
             ur: chosenRoast.ur,
             helpful: {

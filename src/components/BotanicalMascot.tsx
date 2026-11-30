@@ -213,6 +213,18 @@ interface PersonaLine {
 
 const TOUCH_SARCASTIC_LINES: PersonaLine[] = [
   {
+    mood: 'tongue',
+    en: "Hihi! Bhai tera haath itna halka hai ya dil mein itna sukoon? Direct scan daba, yahan mele mein nahi aaya! 😜",
+    ur: 'ہی ہی! بھائی تیرا ہاتھ اتنا ہلکا ہے یا دل میں اتنا سکون؟ سیدھا اسکین دبا، یہاں میلے میں نہیں آیا! 😜',
+    tags: ['BLEHH!', '😜', '🍅'],
+  },
+  {
+    mood: 'tongue',
+    en: "Haha! Wah ji wah, Tomy ko touch kar ke bada top wala kaam kar liya! Ab tamatar ka patta bhi dikha dega ya bas? 😛🍅",
+    ur: 'ہاہا! واہ جی واہ، ٹومی کو ٹچ کر کے بڑا توپ والا کام کر لیا! اب ٹماٹر کا پتہ بھی دکھا دے گا یا بس؟ 😛🍅',
+    tags: ['WAH JI!', '😛', '🍅'],
+  },
+  {
     mood: 'laugh',
     en: "Hehe! Hihi! Don't tease me yaar! Mujhe gudgudi hoti hai — apni overwatered tulsi ko ja ke sambhalo pehle! 😂🌿",
     ur: 'ہی ہی! مجھے چھیڑو مت یار! مجھے گدگدی ہوتی ہے — پہلے اپنے زیادہ پانی والے پودے کو سنبھالو! 😂🌿',
@@ -237,22 +249,10 @@ const TOUCH_SARCASTIC_LINES: PersonaLine[] = [
     tags: ['BE-IZZATI!', '🌵', '😏'],
   },
   {
-    mood: 'laugh',
-    en: "Oye hath hatao! Don't tease me bro, main koi pudine ki chatni ka patta nahi hoon jo masal rahe ho hahahaha! 🤣🍅",
-    ur: 'اوئے ہاتھ ہٹاؤ! مجھے تنگ مت کرو بھائی، میں کوئی پودینے کی چٹنی کا پتہ نہیں ہوں ہاہاہا! 🤣🍅',
-    tags: ['HAHA!', 'GIGGLE!', '🍅'],
-  },
-  {
     mood: 'sarcastic',
     en: "Tomato plant drama level: 1000. Aur tumhara gardening talent level: 'Google pe why is leaf yellow search karna'! Khatam Tata Bye-Bye! 🎭😒",
     ur: 'ٹماٹر کا ڈرامہ لیول 1000، اور تمہارا گارڈننگ ٹیلنٹ: گوگل پر پتے پیلے ہونے کی وجہ ڈھونڈنا! ختم ٹاٹا بائے بائے! 🎭😒',
     tags: ['TATA BYE!', '🎭', '😒'],
-  },
-  {
-    mood: 'sarcastic',
-    en: "Ek din paani bhool ke agle din poora swimming pool daalne ko 'care' nahi kehte bhai! Itni laaparwahi mein toh tamatar bhi block karke chala jaega! 🪣💔",
-    ur: 'ایک دن پانی بھول کر اگلے دن پورا سوئمنگ پول ڈالنے کو دیکھ بھال نہیں کہتے بھائی! اتنی لاپرواہی میں تو ٹماٹر بھی بلاک کر کے چلا جائے گا! 🪣💔',
-    tags: ['BLOCKED!', '🪣', '💔'],
   },
 ];
 
@@ -279,22 +279,22 @@ const TOUCH_HELPFUL_LINES: PersonaLine[] = [
 
 const POKE_SARCASTIC_LINES: PersonaLine[] = [
   {
-    mood: 'laugh',
-    en: "Hihi! Don't tease me yaar! Mujhe chhedne se patta theek nahi hoga — jao apni 'kal paani diya tha' wali jhooti story kisi aur ko sunao! 😂💧",
-    ur: 'ہی ہی! مجھے چھیڑو مت یار! مجھے چھیڑنے سے پتہ ٹھیک نہیں ہوگا — جاؤ اپنی کل پانی دینے والی جھوٹی کہانی کسی اور کو سناؤ! 😂💧',
-    tags: ['HIHI!', 'JIGGLE!', '😂'],
+    mood: 'tongue',
+    en: "Haha! Wah ji wah, Tomy ko touch kar ke bada top wala kaam kar liya! Ab tamatar ka patta bhi dikha dega ya bas? 😛🍅",
+    ur: 'ہاہا! واہ جی واہ، ٹومی کو ٹچ کر کے بڑا توپ والا کام کر لیا! اب ٹماٹر کا پتہ بھی دکھا دے گا یا بس؟ 😛🍅',
+    tags: ['BLEHH!', '😛', '🍅'],
+  },
+  {
+    mood: 'tongue',
+    en: "Hihi! Bhai tera haath itna halka hai ya dil mein itna sukoon? Direct scan daba, yahan mele mein nahi aaya! 😜",
+    ur: 'ہی ہی! بھائی تیرا ہاتھ اتنا ہلکا ہے یا دل میں اتنا سکون؟ سیدھا اسکین دبا، یہاں میلے میں نہیں آیا! 😜',
+    tags: ['HIHI!', 'JIGGLE!', '😜'],
   },
   {
     mood: 'sarcastic',
     en: "Oye phir ungli ki?! Itna chhedoge toh main bhi chala jaunga jaise woh chali gayi thi — phir akele baithe rona! Moye Moye! 💔😏",
     ur: 'اوئے پھر انگلی کی؟! اتنا چھیڑو گے تو میں بھی چلا جاؤں گا جیسے وہ چلی گئی تھی — پھر اکیلے بیٹھے رونا! موئے موئے! 💔😏',
     tags: ['MOYE MOYE', '💔', '😏'],
-  },
-  {
-    mood: 'sarcastic',
-    en: "Yaar kya karoon main tumhara?! Kaam dhandha nahi hai kya? Poora din Tamatar ko dabate rahoge ya koi patta bhi scan karoge?! 😒🔥",
-    ur: 'یار کیا کروں میں تمہارا؟! کوئی کام دھندہ نہیں ہے کیا؟ سارا دن ٹماٹر کو دباتے رہو گے یا کوئی پتہ بھی اسکین کرو گے؟! 😒🔥',
-    tags: ['LAST CHANCE!', '😒', '🔥'],
   },
 ];
 
@@ -409,9 +409,13 @@ export const BotanicalMascot: React.FC = () => {
   const glideTimerRef = useRef<number | null>(null);
   const spinTimerRef = useRef<number | null>(null);
   const idleTimerRef = useRef<number | null>(null);
+  const scanTauntTimerRef = useRef<number | null>(null);
+  const hasScannedLeafRef = useRef(false);
+  const lastScanTauntAtRef = useRef(0);
   const lastReactionTimeRef = useRef<number>(0);
   const lastReactionPriorityRef = useRef<'high' | 'passive'>('passive');
   const pokeCountRef = useRef(0);
+  const touchCountRef = useRef(0);
   const touchIdxRef = useRef(0);
   const dragIdxRef = useRef(0);
   const lastTouchReactRef = useRef(0);
@@ -876,11 +880,19 @@ export const BotanicalMascot: React.FC = () => {
   useEffect(() => {
     return subscribeMascotEvents((payload) => {
       setIsSleepy(false);
+      if (payload.isScanEvent) {
+        hasScannedLeafRef.current = true;
+        if (scanTauntTimerRef.current) {
+          window.clearTimeout(scanTauntTimerRef.current);
+          scanTauntTimerRef.current = null;
+        }
+      }
+
       const isH = personaModeRef.current === 'helpful';
       const resolvedMood: MascotMood =
         isH && payload.helpful?.mood
           ? payload.helpful.mood
-          : isH && (payload.mood === 'sarcastic' || payload.mood === 'angry')
+          : isH && (payload.mood === 'sarcastic' || payload.mood === 'angry' || payload.mood === 'tongue')
           ? 'guide'
           : payload.mood;
 
@@ -901,10 +913,19 @@ export const BotanicalMascot: React.FC = () => {
         priority
       );
 
-      if (shown && (payload.jiggle || resolvedMood === 'laugh' || resolvedMood === 'angry' || resolvedMood === 'sarcastic')) {
+      if (
+        shown &&
+        (payload.jiggle ||
+          resolvedMood === 'laugh' ||
+          resolvedMood === 'angry' ||
+          resolvedMood === 'sarcastic' ||
+          resolvedMood === 'tongue')
+      ) {
         const defaultTags =
           resolvedMood === 'angry'
             ? ['OYE!!', 'NOPE!', '💢']
+            : resolvedMood === 'tongue'
+            ? ['BLEHH!', '😜', '🍅']
             : resolvedMood === 'sarcastic'
             ? ['BRUH...', '🙄', '🍅']
             : ['HEHE!', 'HIHI!', '✨'];
@@ -917,13 +938,47 @@ export const BotanicalMascot: React.FC = () => {
     });
   }, [triggerReaction, triggerJiggle, calmMode]);
 
-  // Sleepy inactivity watcher: if user sits idle without scrolling/clicking/touching for 15s, Tomy closes his eyes & snoozes!
+  // Idle Scan Button Taunt (~9s without scanning) + Sleepy Inactivity Watcher (~20s)
   useEffect(() => {
     if (hasModalOpen) {
       setIsSleepy(false);
       if (idleTimerRef.current) window.clearTimeout(idleTimerRef.current);
+      if (scanTauntTimerRef.current) window.clearTimeout(scanTauntTimerRef.current);
       return;
     }
+
+    const scheduleScanTaunt = () => {
+      if (hasScannedLeafRef.current) return;
+      if (scanTauntTimerRef.current) window.clearTimeout(scanTauntTimerRef.current);
+      scanTauntTimerRef.current = window.setTimeout(() => {
+        if (hasModalOpen || hasScannedLeafRef.current || isSleepyRef.current) return;
+        const now = performance.now();
+        if (now - lastScanTauntAtRef.current < 32000) return;
+
+        const isH = personaModeRef.current === 'helpful';
+        const tauntMood: MascotMood = isH ? 'guide' : 'tongue';
+        const shown = triggerReaction(
+          {
+            mood: tauntMood,
+            en: isH
+              ? "Ready whenever you are—tap 'Scan a Tomato Leaf' to inspect a leaf with AI! 🌱🍅"
+              : 'Bhai scan button sharma raha hai kya? Ek baar daba ke dekh le! 😜🍅',
+            ur: isH
+              ? 'جب چاہیں تیار ہیں—اے آئی تشخیص کے لیے ٹماٹر کے پتے کا اسکین بٹن دبائیں! 🌱🍅'
+              : 'بھائی اسکین بٹن شرما رہا ہے کیا؟ ایک بار دبا کر دیکھ لے! 😜🍅',
+            pointDirection: 'left',
+          },
+          8500,
+          'passive'
+        );
+
+        if (shown) {
+          lastScanTauntAtRef.current = now;
+          triggerJiggle(isH ? ['SCAN!', '🍅'] : ['SCAN KAR!', '😜', '🍅'], tauntMood);
+          if (!calmMode) playMascotSound('boop');
+        }
+      }, 9000);
+    };
 
     const scheduleSleep = () => {
       if (idleTimerRef.current) window.clearTimeout(idleTimerRef.current);
@@ -937,7 +992,7 @@ export const BotanicalMascot: React.FC = () => {
         setReactionOverride(null);
         setIsSleepy(true);
         setSleepyIdx((prev) => prev + 1);
-      }, 15000);
+      }, 20000);
     };
 
     const handlePageActivity = (e: Event) => {
@@ -956,8 +1011,10 @@ export const BotanicalMascot: React.FC = () => {
         setIsSleepy(false);
       }
       scheduleSleep();
+      scheduleScanTaunt();
     };
 
+    scheduleScanTaunt();
     scheduleSleep();
     window.addEventListener('scroll', handlePageActivity, { passive: true });
     window.addEventListener('pointerdown', handlePageActivity, { passive: true });
@@ -965,11 +1022,12 @@ export const BotanicalMascot: React.FC = () => {
 
     return () => {
       if (idleTimerRef.current) window.clearTimeout(idleTimerRef.current);
+      if (scanTauntTimerRef.current) window.clearTimeout(scanTauntTimerRef.current);
       window.removeEventListener('scroll', handlePageActivity);
       window.removeEventListener('pointerdown', handlePageActivity);
       window.removeEventListener('keydown', handlePageActivity);
     };
-  }, [hasModalOpen]);
+  }, [hasModalOpen, calmMode, triggerReaction, triggerJiggle]);
 
   // Keep muttering funny sleepy lines periodically while Tomy stays asleep
   useEffect(() => {
@@ -1063,6 +1121,7 @@ export const BotanicalMascot: React.FC = () => {
       if (glideTimerRef.current) window.clearTimeout(glideTimerRef.current);
       if (spinTimerRef.current) window.clearTimeout(spinTimerRef.current);
       if (idleTimerRef.current) window.clearTimeout(idleTimerRef.current);
+      if (scanTauntTimerRef.current) window.clearTimeout(scanTauntTimerRef.current);
       if (pokeResetTimerRef.current) window.clearTimeout(pokeResetTimerRef.current);
       if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
         window.speechSynthesis.cancel();
@@ -1081,14 +1140,18 @@ export const BotanicalMascot: React.FC = () => {
     };
   };
 
-  // Touching / Hovering Tomy triggers squishy jiggles & bursts, and updates text only after comfortable cooldown!
+  // Repeatedly touching / hovering Tomy triggers playful tongue-out teasing & bouncy jiggle!
   const handleMascotTouch = () => {
     if (isDragging || isSleepy) return;
+    touchCountRef.current += 1;
     const now = performance.now();
     const el = wrapperRef.current;
 
     if (now - lastTouchReactRef.current < 4500) {
-      triggerJiggle(['HEHE!', '🤭'], activeMood);
+      triggerJiggle(
+        !isHelpful && touchCountRef.current >= 2 ? ['BLEHH!', '😜'] : ['HEHE!', '🤭'],
+        !isHelpful && touchCountRef.current >= 2 ? 'tongue' : activeMood
+      );
       return;
     }
     lastTouchReactRef.current = now;
@@ -1111,7 +1174,10 @@ export const BotanicalMascot: React.FC = () => {
       9500,
       'passive'
     );
-    triggerJiggle(shown ? line.tags : ['HEHE!', '🤭'], line.mood);
+    if (shown && line.mood === 'tongue' && !calmMode) {
+      playMascotSound('giggle');
+    }
+    triggerJiggle(shown ? line.tags : ['BLEHH!', '😜'], line.mood);
   };
 
   // Tapping / Poking Tomy wakes him from sleep OR escalates teasing -> taunts -> FULL TOMATO-RED ANGER!
@@ -1214,8 +1280,9 @@ export const BotanicalMascot: React.FC = () => {
     }
   };
 
-  // Double clicking Tomy makes him spin 360 degrees (and re-docks if he was dragged aside!)
+  // Double clicking Tomy recalls him smoothly back to the tour (if dragged aside) OR spins 360 degrees
   const handleMascotDoubleClick = () => {
+    const wasDraggedAside = dragPos !== null;
     setIsSleepy(false);
     setDragPos(null);
     setIsSpinning(true);
@@ -1229,13 +1296,34 @@ export const BotanicalMascot: React.FC = () => {
     }
 
     if (!calmMode) playMascotSound('spin');
+
+    if (wasDraggedAside) {
+      triggerJiggle(['RECALLED!', '😏', '🍅'], isHelpful ? 'happy' : 'sarcastic');
+      triggerReaction(
+        isHelpful
+          ? {
+              mood: 'happy',
+              en: "Back on the guided tour! Let's inspect a tomato leaf whenever you're ready. 🌱😊",
+              ur: 'واپس ٹور پر آ گیا ہوں! جب چاہیں ٹماٹر کے پتے کا معائنہ کریں۔ 🌱😊',
+            }
+          : {
+              mood: 'sarcastic',
+              en: 'Acha ab yaad aayi? Chal ab kaam bhi kar le! 😏🍅',
+              ur: 'اچھا اب یاد آئی؟ چل اب کام بھی کر لے! 😏🍅',
+            },
+        9500,
+        'high'
+      );
+      return;
+    }
+
     triggerJiggle(['WEEEE!', '360°!', '🌀', '🤣'], 'laugh');
 
     if (isHelpful) {
       triggerReaction(
         {
           mood: 'laugh',
-          en: 'Weeeee! 360° greenhouse spin! Back on guided tour — scroll to the Diagnostic Studio anytime to scan a leaf! 🌀🍅',
+          en: 'Weeeee! 360° greenhouse spin! Scroll to the Diagnostic Studio anytime to scan a leaf! 🌀🍅',
           ur: 'وِیییی! 360 ڈگری چکر! پتے کا معائنہ کرنے کے لیے اسکینر سیکشن پر جائیں! 🌀🍅',
         },
         9000,
@@ -1267,6 +1355,19 @@ export const BotanicalMascot: React.FC = () => {
         bubbleBorder: '#dc2626',
         bubbleBg: '#fef2f2',
         bubbleText: '#7f1d1d',
+      };
+    }
+    if (activeMood === 'tongue') {
+      return {
+        bodyMain: '#16a34a',
+        bodyDark: '#15803d',
+        leafLeft: '#4ade80',
+        leafRight: '#facc15',
+        calyx: '#13281c',
+        scarf: '#fb7185',
+        bubbleBorder: '#e11d48',
+        bubbleBg: '#fff1f2',
+        bubbleText: '#881337',
       };
     }
     if (activeMood === 'laugh') {
@@ -1364,6 +1465,8 @@ export const BotanicalMascot: React.FC = () => {
   const bodyAnimClass =
     activeMood === 'angry'
       ? 'mascot-anim-angry'
+      : activeMood === 'tongue'
+      ? 'mascot-anim-tongue'
       : activeMood === 'laugh'
       ? 'mascot-anim-laugh'
       : activeMood === 'sarcastic'
@@ -1774,13 +1877,13 @@ export const BotanicalMascot: React.FC = () => {
               </g>
 
               {/* Cute Forest-Green Botanical Root Boots */}
-              <g className={activeMood === 'laugh' || activeMood === 'happy' || activeMood === 'tease' ? 'mascot-feet-tap' : ''}>
+              <g className={activeMood === 'laugh' || activeMood === 'happy' || activeMood === 'tease' || activeMood === 'tongue' ? 'mascot-feet-tap' : ''}>
                 <ellipse cx="62" cy="153" rx="12" ry="7" fill="#13281c" />
                 <ellipse cx="98" cy="153" rx="12" ry="7" fill="#13281c" />
               </g>
 
               {/* Left Leaf Arm */}
-              <g className={activePoint === 'left' || activeMood === 'laugh' ? 'mascot-arm-point-left' : ''}>
+              <g className={activePoint === 'left' || activeMood === 'laugh' || activeMood === 'tongue' ? 'mascot-arm-point-left' : ''}>
                 <path
                   d="M36 99 C18 95, 11 83, 18 74 C24 67, 34 78, 41 88"
                   fill={palette.bodyMain}
@@ -1804,7 +1907,7 @@ export const BotanicalMascot: React.FC = () => {
               {/* Right Leaf Arm */}
               <g
                 className={
-                  activePoint === 'wave' || activeMood === 'laugh'
+                  activePoint === 'wave' || activeMood === 'laugh' || activeMood === 'tongue'
                     ? 'mascot-arm-wave'
                     : activePoint === 'right'
                     ? 'mascot-arm-point-right'
@@ -1882,7 +1985,7 @@ export const BotanicalMascot: React.FC = () => {
                 opacity={activeMood === 'laugh' ? 0.88 : 0.7}
               />
 
-              {/* Expressive Eyes (Sleepy closed, Laughing > <, Happy ^ ^, Sarcastic side-eye, OR Cursor-Tracking) */}
+              {/* Expressive Eyes (Sleepy closed, Tongue wink 😜, Laughing > <, Happy ^ ^, Sarcastic side-eye, OR Cursor-Tracking) */}
               {activeMood === 'sleepy' ? (
                 <g>
                   {/* Closed peaceful sleeping eyelids + cute eyelashes */}
@@ -1907,6 +2010,23 @@ export const BotanicalMascot: React.FC = () => {
                   <path d="M89 95 L86 100" stroke="#13281c" strokeWidth="2.2" strokeLinecap="round" />
                   <path d="M98 97 L98 102" stroke="#13281c" strokeWidth="2.2" strokeLinecap="round" />
                   <path d="M107 95 L110 100" stroke="#13281c" strokeWidth="2.2" strokeLinecap="round" />
+                </g>
+              ) : activeMood === 'tongue' ? (
+                <g>
+                  {/* Cheeky 😜 wink on left eye + wide mischievous eye on right */}
+                  <path
+                    d="M50 83 L69 91 L50 99"
+                    stroke="#13281c"
+                    strokeWidth="4.2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    fill="none"
+                  />
+                  <circle cx="98" cy="91" r="13" fill="#ffffff" stroke="#13281c" strokeWidth="3" />
+                  <g ref={pupilRightRef}>
+                    <circle cx="98" cy="91" r="5.8" fill="#13281c" />
+                    <circle cx="96" cy="88.5" r="2.2" fill="#ffffff" />
+                  </g>
                 </g>
               ) : activeMood === 'laugh' ? (
                 <g>
@@ -2003,6 +2123,11 @@ export const BotanicalMascot: React.FC = () => {
                   <path d="M49 69 L72 79" stroke="#450a0a" strokeWidth="3.8" strokeLinecap="round" fill="none" />
                   <path d="M111 69 L88 79" stroke="#450a0a" strokeWidth="3.8" strokeLinecap="round" fill="none" />
                 </g>
+              ) : activeMood === 'tongue' ? (
+                <g>
+                  <path d="M49 71 Q61 65 73 74" stroke="#13281c" strokeWidth="3.6" strokeLinecap="round" fill="none" />
+                  <path d="M87 67 Q98 58 111 68" stroke="#13281c" strokeWidth="3.6" strokeLinecap="round" fill="none" />
+                </g>
               ) : activeMood === 'sleepy' ? (
                 <g>
                   <path d="M50 76 Q62 72 73 77" stroke="#13281c" strokeWidth="3.2" strokeLinecap="round" fill="none" />
@@ -2034,6 +2159,32 @@ export const BotanicalMascot: React.FC = () => {
               {/* Mouth States */}
               {activeMood === 'sleepy' ? (
                 <ellipse cx="80" cy="119" rx="5.5" ry="6.5" fill="#991b1b" stroke="#13281c" strokeWidth="2.8" />
+              ) : activeMood === 'tongue' ? (
+                <g>
+                  {/* Cheeky grin + playful little pink tongue sticking out */}
+                  <path
+                    d="M62 111 Q80 129 98 111 Z"
+                    fill="#991b1b"
+                    stroke="#13281c"
+                    strokeWidth="3"
+                    strokeLinejoin="round"
+                  />
+                  <g className="mascot-tongue-wiggle">
+                    <path
+                      d="M73 115 C73 134, 90 135, 91 115 Z"
+                      fill="#fb7185"
+                      stroke="#13281c"
+                      strokeWidth="2.6"
+                      strokeLinejoin="round"
+                    />
+                    <path
+                      d="M82 116 L82 126"
+                      stroke="#be123c"
+                      strokeWidth="2.2"
+                      strokeLinecap="round"
+                    />
+                  </g>
+                </g>
               ) : activeMood === 'laugh' ? (
                 <g>
                   <path
