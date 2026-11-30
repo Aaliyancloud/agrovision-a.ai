@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { useLanguage } from '../../context/LanguageContext';
 import { RotateCw, ZoomIn, Sparkles } from 'lucide-react';
+import { emitMascotEvent } from '../../utils/mascotEvents';
 
 interface HeroPlantCanvasProps {
   onScanClick?: () => void;
@@ -635,6 +636,14 @@ export const HeroPlantCanvas: React.FC<HeroPlantCanvasProps> = ({
     setActiveView('leaves');
     setIsRotating(false);
 
+    emitMascotEvent({
+      mood: 'tease',
+      pointDirection: 'left',
+      en: 'Laser beam ON! Dekho abhi 3D patton ki bimari jadoo se gayab ho jayegi! ✨🔬',
+      ur: 'لیزر بیم آن! دیکھو ابھی تھری ڈی پتوں کی بیماری جادو سے غائب ہو جائے گی! ✨🔬',
+      durationMs: 2600,
+    });
+
     setToastMessage(t.plant3d.healingToast);
 
     window.setTimeout(() => {
@@ -647,6 +656,13 @@ export const HeroPlantCanvas: React.FC<HeroPlantCanvasProps> = ({
       stateRef.current.isScanningActive = false;
       setActiveView('full');
       setIsRotating(true);
+      emitMascotEvent({
+        mood: 'laugh',
+        pointDirection: 'left',
+        en: 'Tadaa!! Tamatar ka paudha bilkul naya dulha ban gaya hahaha! 🌿😎✨',
+        ur: 'ٹاڈا!! ٹماٹر کا پودا بالکل نیا دولہا بن گیا ہاہاہا! 🌿😎✨',
+        durationMs: 4200,
+      });
       setToastMessage(
         isUrdu
           ? 'صحتیابی مکمل! پودا اب مکمل طور پر صحت مند اور محفوظ ہے۔'
@@ -1721,7 +1737,16 @@ export const HeroPlantCanvas: React.FC<HeroPlantCanvasProps> = ({
           </button>
           <button
             type="button"
-            onClick={handleFruitZoom}
+            onClick={() => {
+              handleFruitZoom();
+              emitMascotEvent({
+                mood: 'laugh',
+                pointDirection: 'left',
+                en: 'Aye haye! Laal laal tamatar dekh ke mujhe bhook lag gayi hahaha! 🍅😋',
+                ur: 'ائے ہائے! لال لال ٹماٹر دیکھ کر مجھے بھوک لگ گئی ہاہاہا! 🍅😋',
+                durationMs: 3200,
+              });
+            }}
             className={`px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg transition-colors font-medium text-[11px] sm:text-xs whitespace-nowrap shrink-0 flex items-center gap-1.5 cursor-pointer ${
               activeView === 'fruit'
                 ? 'bg-[#166534] text-white shadow-sm'
@@ -1759,7 +1784,27 @@ export const HeroPlantCanvas: React.FC<HeroPlantCanvasProps> = ({
 
         <button
           type="button"
-          onClick={() => setPlantHealth(plantHealth === 'healthy' ? 'blighted' : 'healthy')}
+          onClick={() => {
+            const nextState = plantHealth === 'healthy' ? 'blighted' : 'healthy';
+            setPlantHealth(nextState);
+            if (nextState === 'blighted') {
+              emitMascotEvent({
+                mood: 'sarcastic',
+                pointDirection: 'left',
+                en: "Lo ji, plant drama shuru! Zara si neglect pe patte full Oscar-acting kar rahe — 'Simulate AI Scanning' dabao! 🎭🍂",
+                ur: 'لو جی، پودے کا ڈرامہ شروع! ذرا سی لاپرواہی پر پتے فل ایکٹنگ کر رہے ہیں — ہیلنگ بٹن دباؤ! 🎭🍂',
+                durationMs: 4400,
+              });
+            } else {
+              emitMascotEvent({
+                mood: 'happy',
+                pointDirection: 'left',
+                en: 'Shukar hai! Saare patte dobara chamak rahe hain! 💚✨',
+                ur: 'شکر ہے! سارے پتے دوبارہ چمک رہے ہیں! 💚✨',
+                durationMs: 3400,
+              });
+            }
+          }}
           className={`px-2.5 py-1.5 rounded-lg border font-medium transition-colors whitespace-nowrap text-[11px] cursor-pointer ${
             plantHealth === 'blighted'
               ? 'bg-amber-100 border-amber-300 text-amber-900'

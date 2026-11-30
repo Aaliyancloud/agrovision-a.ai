@@ -6,6 +6,7 @@ import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { Footer } from './components/Footer';
 import { ScrollToTopButton } from './components/ScrollToTopButton';
+import { BotanicalMascot } from './components/BotanicalMascot';
 import { FloatingLeavesBackground } from './components/FloatingLeavesBackground';
 import { AnimatedFavicon } from './components/AnimatedFavicon';
 import { InitialSiteLoader } from './components/InitialSiteLoader';
@@ -172,6 +173,7 @@ function MainAppContent() {
       </main>
 
       <Footer />
+      <BotanicalMascot />
       <ScrollToTopButton />
     </div>
   );

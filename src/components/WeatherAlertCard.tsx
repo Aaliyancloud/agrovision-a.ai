@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { ScrollReveal, WordReveal, CountUpNumber } from './ScrollReveal';
+import { emitMascotEvent } from '../utils/mascotEvents';
 
 export const WeatherAlertCard: React.FC = () => {
   const { t, isUrdu } = useLanguage();
@@ -76,7 +77,34 @@ export const WeatherAlertCard: React.FC = () => {
             <button
               key={zKey}
               type="button"
-              onClick={() => setSelectedZone(zKey)}
+              onClick={() => {
+                setSelectedZone(zKey);
+                if (zKey === 'sindh') {
+                  emitMascotEvent({
+                    mood: 'angry',
+                    pointDirection: 'left',
+                    en: 'Haye garmi!! Sindh mein 78% humidity se fungus nachne lagi hai — pankha chalao bhai! 🥵🔥',
+                    ur: 'ہائے گرمی!! سندھ میں 78% نمی سے فنگس ناچنے لگی ہے — پنکھا چلاؤ بھائی! 🥵🔥',
+                    durationMs: 4800,
+                  });
+                } else if (zKey === 'greenhouse') {
+                  emitMascotEvent({
+                    mood: 'laugh',
+                    pointDirection: 'left',
+                    en: 'Wah AC wala Greenhouse! 52% mausam bilkul VIP hai — maza aa gaya hahaha! 😎❄️',
+                    ur: 'واہ اے سی والا گرین ہاؤس! 52% موسم بالکل وی آئی پی ہے — مزہ آ گیا ہاہاہا! 😎❄️',
+                    durationMs: 4200,
+                  });
+                } else {
+                  emitMascotEvent({
+                    mood: 'guide',
+                    pointDirection: 'left',
+                    en: 'Punjab Belt theek thak hai, bas shaam ko patton pe shawar mat maarna warna blight pakdegi! 🚿',
+                    ur: 'پنجاب بیلٹ ٹھیک ٹھاک ہے، بس شام کو پتوں پر شاور مت مارنا ورنہ بیماری لگے گی! 🚿',
+                    durationMs: 4000,
+                  });
+                }
+              }}
               className={`px-3 py-1.5 text-xs font-semibold rounded-xl transition-all active:scale-[0.97] whitespace-nowrap cursor-pointer ${
                 selectedZone === zKey
                   ? 'bg-[#166534] text-white shadow-xs'

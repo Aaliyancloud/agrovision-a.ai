@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Leaf, X, Sparkles, Globe, Compass, ArrowRight, Smartphone, ArrowUpRight } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import { emitMascotEvent } from '../utils/mascotEvents';
 
 interface NavbarProps {
   onScanClick: () => void;
@@ -68,7 +69,15 @@ export const Navbar: React.FC<NavbarProps> = ({ onScanClick }) => {
           {/* Bilingual Switcher */}
           <div
             className="hidden sm:flex relative items-center bg-[#faf8f2]/90 p-0.5 rounded-full border border-[#a5c6b1] shadow-2xs select-none cursor-pointer shrink-0"
-            onClick={toggleLanguage}
+            onClick={() => {
+              toggleLanguage();
+              emitMascotEvent({
+                mood: 'laugh',
+                en: 'Wah bhai! Zuban badal li — chalo ab Urdu mein comedy karte hain haha! 🗣️😂',
+                ur: 'واہ بھائی! زبان بدل لی — اب رومن اردو میں کامیڈی سنو ہاہا! 🗣️😂',
+                durationMs: 3200,
+              });
+            }}
             title={isUrdu ? 'Switch to English' : 'اردو میں تبدیل کریں'}
             role="button"
             tabIndex={0}
@@ -86,6 +95,12 @@ export const Navbar: React.FC<NavbarProps> = ({ onScanClick }) => {
               onClick={(e) => {
                 e.stopPropagation();
                 setLanguage('en');
+                emitMascotEvent({
+                  mood: 'laugh',
+                  en: 'Back to Roman Urdu & Hinglish comedy mode! Hahaha! 😎',
+                  ur: 'واپس رومن اردو کامیڈی موڈ میں! ہاہاہا! 😎',
+                  durationMs: 3000,
+                });
               }}
               className={`relative z-10 w-[34px] sm:w-[38px] py-1 text-[11px] sm:text-xs font-bold text-center rounded-full transition-colors ${
                 language === 'en' ? 'text-white' : 'text-[#1b3a27] hover:text-[#13281c]'
@@ -98,6 +113,12 @@ export const Navbar: React.FC<NavbarProps> = ({ onScanClick }) => {
               onClick={(e) => {
                 e.stopPropagation();
                 setLanguage('ur');
+                emitMascotEvent({
+                  mood: 'laugh',
+                  en: 'Urdu mode ON!',
+                  ur: 'واہ بھائی! خالص اردو موڈ آن ہو گیا — اب اصلی مزہ آئے گا ہاہا! 🗣️😂',
+                  durationMs: 3000,
+                });
               }}
               className={`relative z-10 w-[34px] sm:w-[38px] py-1 text-[11px] sm:text-xs font-bold text-center rounded-full transition-colors ${
                 language === 'ur' ? 'text-white' : 'text-[#1b3a27] hover:text-[#13281c]'
@@ -111,6 +132,14 @@ export const Navbar: React.FC<NavbarProps> = ({ onScanClick }) => {
             href="https://agrovisionai.ai.studio"
             target="_blank"
             rel="noopener noreferrer"
+            onMouseEnter={() =>
+              emitMascotEvent({
+                mood: 'happy',
+                en: 'Mobile App khol rahe ho? Khet mein jaa ke live tamatar scan marna bhai! 📱🌾',
+                ur: 'موبائل ایپ کھول رہے ہو؟ کھیت میں جا کر لائیو ٹماٹر اسکین مارنا بھائی! 📱🌾',
+                durationMs: 3200,
+              })
+            }
             className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 sm:py-2 text-xs font-semibold text-[#14532d] bg-[#faf8f2] hover:bg-white border border-[#a5c6b1] rounded-xl shadow-2xs transition-all shrink-0 whitespace-nowrap"
             title={isUrdu ? 'ایگرو وژن موبائل ایپ کھولیں' : 'Open AgroVision Mobile App'}
           >

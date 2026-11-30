@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgriSprout — Interactive Botanical Mascot Demo</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-cream: #FAFDF7;
+            --forest-dark: #143626;
+            --leaf-green: #16A34A;
+            --sprout-bright: #22C55E;
+            --gold-accent: #F59E0B;
+            --angry-red: #DC2626;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-cream);
+            color: var(--forest-dark);
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        h1, h2, h3, .font-display {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        /* Subtle Botanical Grid Background */
+        .botanical-bg {
+            background-image: radial-gradient(#16A34A1A 1.5px, transparent 1.5px);
+            background-size: 28px 28px;
+        }
+
+        /* =========================================
+           MASCOT SMOOTH ZIG-ZAG GLIDE & ANIMATIONS
+           ========================================= */
+        #mascot-wrapper {
+            position: fixed;
+            z-index: 50;
+            /* Smooth curved zig-zag glide across viewport */
+            transition: left 1.15s cubic-bezier(0.22, 1, 0.36, 1),
+                        top 1.15s cubic-bezier(0.22, 1, 0.36, 1),
+                        transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+            will-change: left, top, transform;
+        }
+
+        /* Gentle Organic Floating & Bobbing */
+        @keyframes floatIdle {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-11px) rotate(2.5deg); }
+        }
+
+        /* Playful Tease Wiggle */
+        @keyframes teaseWiggle {
+            0%, 100% { transform: rotate(0deg) scale(1); }
+            20% { transform: rotate(-9deg) scale(1.05); }
+            40% { transform: rotate(9deg) scale(1.05); }
+            60% { transform: rotate(-5deg) scale(1.03); }
+            80% { transform: rotate(5deg) scale(1.03); }
+        }
+
+        /* Happy Joy Jump */
+        @keyframes happyJump {
+            0%, 100% { transform: translateY(0) scale(1, 1); }
+            25% { transform: translateY(4px) scale(1.12, 0.88); }
+            55% { transform: translateY(-26px) scale(0.94, 1.08); }
+            80% { transform: translateY(-6px) scale(1.04, 0.96); }
+        }
+
+        /* Angry Fury Shake */
+        @keyframes angryShake {
+            0%, 100% { transform: translateX(0) rotate(0deg) scale(1.08); }
+            15% { transform: translateX(-7px) rotate(-6deg) scale(1.1); }
+            30% { transform: translateX(7px) rotate(6deg) scale(1.1); }
+            45% { transform: translateX(-6px) rotate(-4deg) scale(1.1); }
+            60% { transform: translateX(6px) rotate(4deg) scale(1.1); }
+            75% { transform: translateX(-3px) rotate(-2deg) scale(1.09); }
+        }
+
+        /* Left & Right Pointing Arm Bounces */
+        @keyframes pointLeftBounce {
+            0%, 100% { transform: translateX(0px) rotate(0deg); }
+            50% { transform: translateX(-9px) rotate(-10deg); }
+        }
+
+        @keyframes pointRightBounce {
+            0%, 100% { transform: translateX(0px) rotate(0deg); }
+            50% { transform: translateX(9px) rotate(10deg); }
+        }
+
+        /* Waving Arm */
+        @keyframes waveHand {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-22deg); }
+            50% { transform: rotate(14deg); }
+            75% { transform: rotate(-18deg); }
+        }
+
+        /* Steam Puff for Angry Mode */
+        @keyframes steamRise {
+            0% { opacity: 0; transform: translateY(4px) scale(0.5); }
+            40% { opacity: 0.9; }
+            100% { opacity: 0; transform: translateY(-22px) scale(1.3); }
+        }
+
+        /* Sparkle Pop for Happy Mode */
+        @keyframes sparklePop {
+            0%, 100% { opacity: 0; transform: scale(0) rotate(0deg); }
+            50% { opacity: 1; transform: scale(1.15) rotate(25deg); }
+        }
+
+        .anim-idle { animation: floatIdle 3.4s ease-in-out infinite; }
+        .anim-tease { animation: teaseWiggle 0.95s ease-in-out infinite; }
+        .anim-happy { animation: happyJump 0.75s cubic-bezier(0.28, 0.84, 0.42, 1) infinite; }
+        .anim-angry { animation: angryShake 0.42s ease-in-out infinite; }
+
+        .arm-wave {
+            transform-origin: 36px 96px;
+            animation: waveHand 1.4s ease-in-out infinite;
+        }
+        .arm-point-left {
+            transform-origin: 36px 96px;
+            animation: pointLeftBounce 0.75s ease-in-out infinite;
+        }
+        .arm-point-right {
+            transform-origin: 124px 96px;
+            animation: pointRightBounce 0.75s ease-in-out infinite;
+        }
+
+        .steam-1 { animation: steamRise 1.1s ease-out infinite; }
+        .steam-2 { animation: steamRise 1.1s ease-out 0.45s infinite; }
+
+        .sparkle-1 { transform-origin: center; animation: sparklePop 1.2s ease-in-out infinite; }
+        .sparkle-2 { transform-origin: center; animation: sparklePop 1.2s ease-in-out 0.4s infinite; }
+        .sparkle-3 { transform-origin: center; animation: sparklePop 1.2s ease-in-out 0.8s infinite; }
+
+        /* Smooth SVG Color Transitions */
+        #mascot-body-main, #mascot-body-highlight, #mascot-leaf-left, #mascot-leaf-right, #mascot-arm-left, #mascot-arm-right {
+            transition: fill 0.35s ease, stroke 0.35s ease;
+        }
+
+        /* Speech Bubble Tail (Switches dynamically left/right) */
+        .speech-bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -9px;
+            right: var(--tail-right, 42px);
+            left: var(--tail-left, auto);
+            border-width: 10px 10px 0;
+            border-style: solid;
+            border-color: var(--bubble-border, #143626) transparent;
+            display: block;
+            width: 0;
+            transition: all 0.4s ease;
+        }
+        .speech-bubble::before {
+            content: '';
+            position: absolute;
+            bottom: -6px;
+            right: var(--tail-inner-right, 44px);
+            left: var(--tail-inner-left, auto);
+            border-width: 8px 8px 0;
+            border-style: solid;
+            border-color: var(--bubble-bg, #ffffff) transparent;
+            display: block;
+            width: 0;
+            z-index: 1;
+            transition: all 0.4s ease;
+        }
+
+        /* Pulse Ring around Scan Button */
+        @keyframes scanRing {
+            0% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.55); }
+            70% { box-shadow: 0 0 0 16px rgba(22, 163, 74, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0); }
+        }
+        .guide-highlight {
+            animation: scanRing 1.6s infinite;
+        }
+    </style>
+</head>
+<body class="botanical-bg min-h-screen flex flex-col justify-between selection:bg-green-200 selection:text-green-950">
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-30 bg-[#FAFDF7]/90 backdrop-blur-md border-b border-green-900/10">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-[#16A34A] flex items-center justify-center text-white shadow-sm">
+                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 21c-4.97 0-9-4.03-9-9 0-4.5 3.5-8.5 9-9 5.5.5 9 4.5 9 9 0 4.97-4.03 9-9 9zm0 0V11m0 0c-2.5-2.5-5-2.5-5-2.5m5 2.5c2.5-2.5 5-2.5 5-2.5"/>
+                    </svg>
+                </div>
+                <div>
+                    <span class="font-display font-extrabold text-lg tracking-tight text-[#143626]">AgroVision<span class="text-[#16A34A]">.pk</span></span>
+                    <span class="hidden sm:inline-block ml-2 text-xs font-medium px-2 py-0.5 rounded-full bg-green-100 text-green-800">Smart Crop Tour</span>
+                </div>
+            </div>
+
+            <nav class="flex items-center gap-2 sm:gap-5 text-xs sm:text-sm font-semibold text-[#143626]/80">
+                <a href="#sec-hero" class="hover:text-[#16A34A] transition px-2 py-1">1. Leaf Scan</a>
+                <a href="#sec-3d-crop" class="hover:text-[#16A34A] transition px-2 py-1">2. 3D Plant</a>
+                <a href="#sec-soil" class="hover:text-[#16A34A] transition px-2 py-1">3. Mitti & Mausam</a>
+                <a href="#sec-login" class="hover:text-[#16A34A] transition px-2 py-1">4. Locker</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Tall Multi-Section Webpage -->
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 pt-8 pb-44 space-y-28 sm:space-y-36">
+
+        <!-- =========================================================
+             SECTION 1: HERO & LEAF SCANNER (Mascot starts on Right)
+             ========================================================= -->
+        <section id="sec-hero" data-tour="hero" class="min-h-[75vh] grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <!-- Left Copy -->
+            <div class="lg:col-span-6 space-y-5">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-green-600/10 border border-green-600/20 text-xs font-semibold text-[#16A34A]">
+                    <span class="w-2 h-2 rounded-full bg-[#16A34A] animate-ping"></span>
+                    Step 1 — Fasal Ki Pehli Jaanch
+                </div>
+                <h1 class="text-3xl sm:text-5xl font-extrabold text-[#143626] leading-[1.15] tracking-tight">
+                    Apni Fasal Ka Haal Jaano,<br>
+                    <span class="text-[#16A34A]">Bas Ek Click Mein!</span>
+                </h1>
+                <p class="text-base sm:text-lg text-[#143626]/75 leading-relaxed">
+                    Kisi bhi pattay ki photo lagao ya neeche wala <strong class="text-[#143626]">Scan Leaf</strong> button dabao — hamara chota sa buddy aapko poori website ki sair bhi karayega!
+                </p>
+
+                <!-- Primary Action Area -->
+                <div class="pt-2 flex flex-wrap items-center gap-4">
+                    <button id="scan-leaf-btn" 
+                            onmouseenter="onScanHover()" 
+                            onclick="runLeafScan()" 
+                            class="guide-highlight group relative inline-flex items-center gap-3 bg-[#16A34A] hover:bg-[#15803D] text-white font-bold text-base sm:text-lg px-7 py-4 rounded-2xl shadow-lg shadow-green-950/15 transition-all duration-200 active:scale-95 cursor-pointer">
+                        <span class="p-2 rounded-xl bg-white/20 text-white group-hover:rotate-12 transition-transform">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 7V5a2 2 0 012-2h2m10 0h2a2 2 0 012 2v2m0 10v2a2 2 0 01-2 2h-2M7 21H5a2 2 0 01-2-2v-2M9 12h6m-3-3v6"/>
+                            </svg>
+                        </span>
+                        <span>Scan Leaf</span>
+                        <span class="text-xs font-bold bg-amber-300 text-amber-950 px-2.5 py-0.5 rounded-md ml-1">Dabao!</span>
+                    </button>
+
+                    <a href="#sec-3d-crop" class="px-5 py-4 rounded-2xl border-2 border-green-800/15 hover:border-[#16A34A] text-[#143626] font-semibold text-sm transition bg-white/80">
+                        Neeche Chalein ↓
+                    </a>
+                </div>
+            </div>
+
+            <!-- Right Interactive Leaf Scanner Card -->
+            <div class="lg:col-span-6">
+                <div class="bg-white rounded-3xl p-6 sm:p-8 border border-green-900/10 shadow-xl shadow-green-950/5 relative overflow-hidden">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="text-xs font-bold uppercase tracking-wider text-[#16A34A] bg-green-50 px-3 py-1 rounded-lg">Live Leaf Scanner</span>
+                        <span id="scan-status-badge" class="text-xs font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-full">Button ka intezar hai...</span>
+                    </div>
+
+                    <!-- Simulated Leaf Viewport -->
+                    <div id="scanner-viewport" class="relative h-56 sm:h-64 rounded-2xl bg-[#FAFDF7] border-2 border-dashed border-[#16A34A]/35 flex flex-col items-center justify-center p-4 overflow-hidden transition-all">
+                        <div id="scan-laser" class="hidden absolute inset-x-0 h-1 bg-gradient-to-r from-transparent via-green-500 to-transparent shadow-[0_0_15px_#22c55e] z-10" style="top: 10%;"></div>
+
+                        <svg id="sample-leaf-svg" class="w-28 h-28 text-[#16A34A] transition-transform duration-500" viewBox="0 0 120 120" fill="none">
+                            <path d="M60 105C60 105 20 82 20 45C20 22 42 12 60 12C78 12 100 22 100 45C100 82 60 105 60 105Z" fill="#DCFCE7" stroke="#16A34A" stroke-width="3.5"/>
+                            <path d="M60 105V24M60 72L38 54M60 56L82 40M60 42L43 29" stroke="#16A34A" stroke-width="3" stroke-linecap="round"/>
+                            <circle cx="46" cy="64" r="3" fill="#22C55E"/>
+                            <circle cx="74" cy="52" r="3" fill="#22C55E"/>
+                        </svg>
+
+                        <p id="scanner-caption" class="mt-3 text-sm font-medium text-[#143626]/70 text-center">
+                            Upar <strong class="text-[#143626]">"Scan Leaf"</strong> dabao, phir neeche scroll karo!
+                        </p>
+                    </div>
+
+                    <!-- Result Metrics Bar -->
+                    <div class="grid grid-cols-3 gap-3 mt-5">
+                        <div class="p-3 rounded-2xl bg-[#FAFDF7] border border-green-900/5 text-center">
+                            <div class="text-[11px] font-medium text-[#143626]/60">Patte Ki Sehat</div>
+                            <div id="metric-health" class="text-base sm:text-lg font-extrabold text-[#143626]">— %</div>
+                        </div>
+                        <div class="p-3 rounded-2xl bg-[#FAFDF7] border border-green-900/5 text-center">
+                            <div class="text-[11px] font-medium text-[#143626]/60">Nami (Moisture)</div>
+                            <div id="metric-moisture" class="text-base sm:text-lg font-extrabold text-[#16A34A]">—</div>
+                        </div>
+                        <div class="p-3 rounded-2xl bg-[#FAFDF7] border border-green-900/5 text-center">
+                            <div class="text-[11px] font-medium text-[#143626]/60">Keera / Bimari</div>
+                            <div id="metric-pest" class="text-base sm:text-lg font-extrabold text-amber-600">Check Karein</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             SECTION 2: 3D PLANT INSPECTOR (Card on LEFT, Mascot glides to LEFT-CENTER pointing Left!)
+             ========================================================= -->
+        <section id="sec-3d-crop" data-tour="crop3d" class="min-h-[75vh] grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <!-- Left Feature Card (Mascot will glide near here and point left!) -->
+            <div class="lg:col-span-6">
+                <div class="bg-white rounded-3xl p-6 sm:p-8 border border-green-900/10 shadow-xl shadow-green-950/5 space-y-5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase tracking-wider text-[#16A34A] bg-green-50 px-3 py-1 rounded-lg">Step 2 — 3D Plant View</span>
+                        <span id="rotation-readout" class="text-xs font-bold text-[#143626]/60">Angle: 0°</span>
+                    </div>
+
+                    <!-- Interactive Rotatable Plant Card -->
+                    <div id="plant-3d-box" onclick="rotatePlantSample()" class="cursor-pointer group relative h-60 rounded-2xl bg-gradient-to-b from-green-50 to-[#FAFDF7] border-2 border-green-600/20 hover:border-[#16A34A] flex flex-col items-center justify-center p-4 transition-all select-none">
+                        <div id="plant-3d-visual" class="transition-transform duration-500 ease-out">
+                            <svg class="w-32 h-32" viewBox="0 0 140 140" fill="none">
+                                <!-- Pot -->
+                                <path d="M46 96 H94 L87 128 H53 Z" fill="#D97706" stroke="#143626" stroke-width="3" stroke-linejoin="round"/>
+                                <rect x="42" y="88" width="56" height="9" rx="4" fill="#F59E0B" stroke="#143626" stroke-width="3"/>
+                                <!-- Stem & Branches -->
+                                <path d="M70 88 V34" stroke="#143626" stroke-width="4" stroke-linecap="round"/>
+                                <path d="M70 68 C48 64, 38 48, 46 38 C56 32, 68 48, 70 68 Z" fill="#22C55E" stroke="#143626" stroke-width="3"/>
+                                <path d="M70 56 C92 52, 102 36, 94 26 C84 20, 72 36, 70 56 Z" fill="#16A34A" stroke="#143626" stroke-width="3"/>
+                                <path d="M70 36 C60 18, 70 10, 80 18 C86 24, 76 34, 70 36 Z" fill="#4ADE80" stroke="#143626" stroke-width="3"/>
+                            </svg>
+                        </div>
+                        <span class="mt-2 inline-flex items-center gap-1.5 text-xs font-bold text-[#16A34A] bg-white px-3 py-1.5 rounded-full shadow-sm border border-green-900/10 group-hover:scale-105 transition">
+                            🔄 Patta Ghuma Ke Check Karo (Click)
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Description -->
+            <div class="lg:col-span-6 space-y-4 lg:pl-6">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-xs font-bold text-amber-800">
+                    Har Kone Se Tasalli
+                </div>
+                <h2 class="text-2xl sm:text-4xl font-extrabold text-[#143626] leading-tight">
+                    Patte Ko Charon Taraf Se Ghuma Kar Dekhein
+                </h2>
+                <p class="text-base text-[#143626]/75 leading-relaxed">
+                    Aksar keera patte ke neeche chhupa hota hai. Left side wale box par click karein aur paudhe ko ghuma kar har angle se check karein — dekhein Pattu bhi idhar aa kar aapko dikha raha hai!
+                </p>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             SECTION 3: MITTI & MAUSAM (Card on RIGHT, Mascot glides to RIGHT-CENTER pointing Right!)
+             ========================================================= -->
+        <section id="sec-soil" data-tour="soil" class="min-h-[75vh] grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <!-- Left Description -->
+            <div class="lg:col-span-6 space-y-4 order-2 lg:order-1">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-green-600/10 border border-green-600/20 text-xs font-bold text-[#16A34A]">
+                    Step 3 — Mitti Aur Mausam Ka Hisaab
+                </div>
+                <h2 class="text-2xl sm:text-4xl font-extrabold text-[#143626] leading-tight">
+                    Kab Paani Dena Hai Aur Kab Khaad? Sab Pata Chalega!
+                </h2>
+                <p class="text-base text-[#143626]/75 leading-relaxed">
+                    Ab seedhi taraf (Right side) dekhein! Yahan zameen ki nami, dhoop aur aane wali baarish ka poora hisaab kitaab hota hai taake aapki mehnat zaya na ho.
+                </p>
+            </div>
+
+            <!-- Right Soil & Weather Card (Mascot glides here & points Right!) -->
+            <div class="lg:col-span-6 order-1 lg:order-2">
+                <div class="bg-white rounded-3xl p-6 sm:p-8 border border-green-900/10 shadow-xl shadow-green-950/5 space-y-5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase tracking-wider text-amber-700 bg-amber-50 px-3 py-1 rounded-lg">Khet Ka Live Meter</span>
+                        <button onclick="boostMoisture()" class="text-xs font-bold bg-[#16A34A] hover:bg-[#15803D] text-white px-3 py-1.5 rounded-xl transition active:scale-95 cursor-pointer">
+                            💧 Paani Check Karein
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="p-4 rounded-2xl bg-[#FAFDF7] border border-green-900/10">
+                            <div class="text-2xl mb-1">🌱</div>
+                            <div class="text-xs font-semibold text-[#143626]/60">Mitti Ki Nami</div>
+                            <div id="soil-val" class="text-2xl font-extrabold text-[#16A34A] mt-0.5">64%</div>
+                            <div class="text-[11px] text-green-700 font-medium mt-1">Gandum ke liye behtareen</div>
+                        </div>
+
+                        <div class="p-4 rounded-2xl bg-[#FAFDF7] border border-green-900/10">
+                            <div class="text-2xl mb-1">☀️</div>
+                            <div class="text-xs font-semibold text-[#143626]/60">Aaj Ka Mausam</div>
+                            <div class="text-2xl font-extrabold text-amber-600 mt-0.5">29°C</div>
+                            <div class="text-[11px] text-amber-800 font-medium mt-1">Halki dhoop, saaf aasman</div>
+                        </div>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-green-50/80 border border-green-200 text-xs sm:text-sm text-[#143626] font-medium">
+                        📊 <strong>Mashwara:</strong> Agle 2 din paani dene ki zaroorat nahi, zameen mein kaafi nami maujood hai.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             SECTION 4: FARMER LOCKER / PASSWORD (Mascot moves Center-Right & reacts to Password!)
+             ========================================================= -->
+        <section id="sec-login" data-tour="login" class="min-h-[75vh] grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div class="lg:col-span-5 space-y-4">
+                <span class="inline-block text-xs font-bold uppercase tracking-wider text-[#143626] bg-amber-100 px-3 py-1 rounded-full">
+                    Step 4 — Kisan Mandi Locker 🔐
+                </span>
+                <h2 class="text-2xl sm:text-4xl font-extrabold text-[#143626] leading-tight">
+                    Apni Report Kholne Ke Liye PIN Dalein
+                </h2>
+                <p class="text-base text-[#143626]/75 leading-relaxed">
+                    Dekho Pattu ab yahan aa kar khara ho gaya hai! Agar aapne ghalat password likha to ye poora <strong>laal (red)</strong> ho kar gussa karega, aur sahi password (<code class="px-1.5 py-0.5 bg-white border rounded font-bold text-[#16A34A]">1234</code>) par khushi se naachne lagega!
+                </p>
+            </div>
+
+            <div class="lg:col-span-7">
+                <div id="login-card" class="bg-white rounded-3xl p-6 sm:p-8 border border-green-900/10 shadow-xl shadow-green-950/5 transition-all duration-300">
+                    <div class="flex items-center justify-between mb-6">
+                        <div>
+                            <h3 class="text-xl font-bold text-[#143626]">Kisan Report Vault</h3>
+                            <p class="text-xs text-[#143626]/60">Sahi PIN: <strong>1234</strong> | Ghalat PIN daal kar gussa dekhein</p>
+                        </div>
+                        <div class="w-11 h-11 rounded-2xl bg-[#FAFDF7] border border-green-900/10 flex items-center justify-center text-xl">
+                            🔐
+                        </div>
+                    </div>
+
+                    <form onsubmit="handlePasswordTest(event)" class="space-y-4">
+                        <div>
+                            <label for="farmer-pass" class="block text-xs font-bold uppercase tracking-wider text-[#143626]/70 mb-1.5">Apna Password Likhein</label>
+                            <input 
+                                type="text" 
+                                id="farmer-pass" 
+                                oninput="onPasswordTyping(this.value)"
+                                placeholder="Yahan likhein (e.g. 9999 ya 1234)..." 
+                                class="w-full px-4 py-3.5 rounded-2xl bg-[#FAFDF7] border-2 border-green-900/15 focus:border-[#16A34A] focus:outline-none text-[#143626] font-semibold transition"
+                            >
+                        </div>
+
+                        <div id="login-feedback" class="hidden text-sm font-semibold px-4 py-3 rounded-2xl"></div>
+
+                        <div class="pt-1">
+                            <button type="submit" class="w-full sm:w-auto bg-[#16A34A] hover:bg-[#15803D] text-white font-bold py-3.5 px-8 rounded-2xl shadow-md transition active:scale-95 cursor-pointer">
+                                Locker Kholein →
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- =========================================================
+         INTERACTIVE BOTANICAL MASCOT ("PATTU SPROUT")
+         Smoothly glides Left <-> Right across the screen on scroll!
+         ========================================================= -->
+    <div id="mascot-wrapper" style="left: calc(100vw - 310px); top: calc(100vh - 265px);" class="flex flex-col items-end select-none">
+        
+        <!-- Dynamic Natural Speech Bubble -->
+        <div id="mascot-bubble" 
+             style="--bubble-border: #143626; --bubble-bg: #ffffff; --tail-right: 42px; --tail-inner-right: 44px;"
+             class="speech-bubble relative mb-3 max-w-[240px] sm:max-w-[275px] bg-white border-2 border-[#143626] rounded-2xl px-4 py-3 shadow-xl transition-all duration-300 transform">
+            <p id="mascot-text" class="text-xs sm:text-sm font-bold text-[#143626] leading-snug">
+                Oye! Ye <span class="text-[#16A34A] underline">'Scan Leaf'</span> wala button dabao na, dekho kya jadoo hota hai 👀
+            </p>
+        </div>
+
+        <!-- Interactive SVG Mascot Character -->
+        <div id="mascot-character" onclick="handleMascotPoke()" title="Mujhe click karke dekho!" class="anim-idle cursor-pointer relative w-28 h-32 sm:w-32 sm:h-36 drop-shadow-[0_14px_20px_rgba(20,54,38,0.22)]">
+            <svg id="pattu-svg" viewBox="0 0 160 175" class="w-full h-full overflow-visible">
+                <defs>
+                    <radialGradient id="bodyGlow" cx="35%" cy="30%" r="70%">
+                        <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.35"/>
+                        <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+                    </radialGradient>
+                </defs>
+
+                <!-- ANGRY STEAM PUFFS -->
+                <g id="angry-steam" class="hidden">
+                    <circle class="steam-1" cx="34" cy="54" r="7" fill="#FCA5A5" opacity="0.85"/>
+                    <circle class="steam-1" cx="26" cy="44" r="5" fill="#FEE2E2" opacity="0.85"/>
+                    <circle class="steam-2" cx="126" cy="54" r="7" fill="#FCA5A5" opacity="0.85"/>
+                    <circle class="steam-2" cx="134" cy="44" r="5" fill="#FEE2E2" opacity="0.85"/>
+                </g>
+
+                <!-- HAPPY SPARKLES -->
+                <g id="happy-sparkles" class="hidden">
+                    <path class="sparkle-1" d="M22 36 L25 44 L33 47 L25 50 L22 58 L19 50 L11 47 L19 44 Z" fill="#F59E0B"/>
+                    <path class="sparkle-2" d="M138 30 L140 37 L147 39 L140 41 L138 48 L136 41 L129 39 L136 37 Z" fill="#16A34A"/>
+                    <path class="sparkle-3" d="M132 82 L134 87 L139 89 L134 91 L132 96 L130 91 L125 89 L130 87 Z" fill="#F59E0B"/>
+                    <circle class="sparkle-1" cx="34" cy="24" r="3.5" fill="#22C55E"/>
+                    <circle class="sparkle-2" cx="120" cy="20" r="3.5" fill="#FBBF24"/>
+                </g>
+
+                <!-- TOP BOTANICAL SPROUT LEAVES -->
+                <g id="sprout-crown">
+                    <path d="M80 46 C80 34, 78 26, 80 18" stroke="#143626" stroke-width="5" stroke-linecap="round" fill="none"/>
+                    <path id="mascot-leaf-left" d="M79 28 C64 12, 42 16, 44 30 C46 42, 68 38, 79 28 Z" fill="#16A34A" stroke="#143626" stroke-width="3" stroke-linejoin="round"/>
+                    <path id="mascot-leaf-right" d="M81 24 C96 8, 118 12, 116 26 C114 38, 92 34, 81 24 Z" fill="#22C55E" stroke="#143626" stroke-width="3" stroke-linejoin="round"/>
+                </g>
+
+                <!-- CUTE LITTLE FEET -->
+                <ellipse cx="62" cy="154" rx="12" ry="7" fill="#143626"/>
+                <ellipse cx="98" cy="154" rx="12" ry="7" fill="#143626"/>
+
+                <!-- LEFT ARM (Points Left when mascot is on Right side) -->
+                <g id="mascot-arm-left-group" class="arm-point-left">
+                    <path id="mascot-arm-left" d="M38 96 C20 92, 12 80, 18 72 C24 65, 34 76, 42 86" fill="#16A34A" stroke="#143626" stroke-width="3.5" stroke-linecap="round"/>
+                    <circle id="pointer-finger-left" cx="16" cy="72" r="5" fill="#F59E0B"/>
+                </g>
+
+                <!-- RIGHT ARM (Points Right when mascot glides to Left side!) -->
+                <g id="mascot-arm-right-group">
+                    <path id="mascot-arm-right" d="M122 96 C140 92, 148 80, 142 72 C136 65, 126 76, 118 86" fill="#16A34A" stroke="#143626" stroke-width="3.5" stroke-linecap="round"/>
+                    <circle id="pointer-finger-right" cx="144" cy="72" r="5" fill="#F59E0B" class="hidden"/>
+                </g>
+
+                <!-- MAIN PLUMP SPROUT BODY -->
+                <path id="mascot-body-main" 
+                      d="M80 44 C116 44, 134 68, 132 104 C130 136, 108 152, 80 152 C52 152, 30 136, 28 104 C26 68, 44 44, 80 44 Z" 
+                      fill="#16A34A" 
+                      stroke="#143626" 
+                      stroke-width="4"/>
+                
+                <path id="mascot-body-highlight" 
+                      d="M80 44 C116 44, 134 68, 132 104 C130 136, 108 152, 80 152 C52 152, 30 136, 28 104 C26 68, 44 44, 80 44 Z" 
+                      fill="url(#bodyGlow)"/>
+
+                <!-- Farmer Bandana -->
+                <path d="M44 134 Q80 148 116 134 L110 144 Q80 156 50 144 Z" fill="#F59E0B" stroke="#143626" stroke-width="2.5"/>
+
+                <!-- CHEEKS -->
+                <ellipse id="cheek-left" cx="48" cy="108" rx="8" ry="5" fill="#F472B6" opacity="0.55"/>
+                <ellipse id="cheek-right" cx="112" cy="108" rx="8" ry="5" fill="#F472B6" opacity="0.55"/>
+
+                <!-- CURSOR-TRACKING EYES -->
+                <g id="eyes-open">
+                    <circle cx="62" cy="90" r="13" fill="#FFFFFF" stroke="#143626" stroke-width="3"/>
+                    <g id="pupil-left">
+                        <circle cx="62" cy="90" r="6" fill="#143626"/>
+                        <circle cx="60" cy="87.5" r="2.2" fill="#FFFFFF"/>
+                    </g>
+
+                    <circle cx="98" cy="90" r="13" fill="#FFFFFF" stroke="#143626" stroke-width="3"/>
+                    <g id="pupil-right">
+                        <circle cx="98" cy="90" r="6" fill="#143626"/>
+                        <circle cx="96" cy="87.5" r="2.2" fill="#FFFFFF"/>
+                    </g>
+                </g>
+
+                <!-- HAPPY SQUINT EYES -->
+                <g id="eyes-happy" class="hidden">
+                    <path d="M50 92 Q62 79 74 92" stroke="#143626" stroke-width="4" stroke-linecap="round" fill="none"/>
+                    <path d="M86 92 Q98 79 110 92" stroke="#143626" stroke-width="4" stroke-linecap="round" fill="none"/>
+                </g>
+
+                <!-- EXPRESSIVE EYEBROWS -->
+                <g id="eyebrows">
+                    <path id="brow-left" d="M50 73 Q62 69 72 74" stroke="#143626" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+                    <path id="brow-right" d="M88 74 Q98 69 110 73" stroke="#143626" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+                </g>
+
+                <!-- MOUTH STATES -->
+                <path id="mouth-tease" d="M67 114 Q80 124 94 112" stroke="#143626" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+                <path id="mouth-happy" class="hidden" d="M63 111 Q80 134 97 111 Z" fill="#991B1B" stroke="#143626" stroke-width="3" stroke-linejoin="round"/>
+                <path id="mouth-angry" class="hidden" d="M64 122 Q80 108 96 122" stroke="#450A0A" stroke-width="4" stroke-linecap="round" fill="none"/>
+            </svg>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         JAVASCRIPT: ZIG-ZAG TOUR CHOREOGRAPHY, CURSOR TRACKING & MOODS
+         ========================================================= -->
+    <script>
+        const mascotWrapper = document.getElementById('mascot-wrapper');
+        const mascotChar = document.getElementById('mascot-character');
+        const mascotBubble = document.getElementById('mascot-bubble');
+        const mascotText = document.getElementById('mascot-text');
+        const bodyMain = document.getElementById('mascot-body-main');
+        const leafLeft = document.getElementById('mascot-leaf-left');
+        const leafRight = document.getElementById('mascot-leaf-right');
+        const armLeft = document.getElementById('mascot-arm-left');
+        const armRight = document.getElementById('mascot-arm-right');
+        const armLeftGroup = document.getElementById('mascot-arm-left-group');
+        const armRightGroup = document.getElementById('mascot-arm-right-group');
+        const pointerLeft = document.getElementById('pointer-finger-left');
+        const pointerRight = document.getElementById('pointer-finger-right');
+
+        const browLeft = document.getElementById('brow-left');
+        const browRight = document.getElementById('brow-right');
+        const eyesOpen = document.getElementById('eyes-open');
+        const eyesHappy = document.getElementById('eyes-happy');
+        const mouthTease = document.getElementById('mouth-tease');
+        const mouthHappy = document.getElementById('mouth-happy');
+        const mouthAngry = document.getElementById('mouth-angry');
+        const angrySteam = document.getElementById('angry-steam');
+        const happySparkles = document.getElementById('happy-sparkles');
+
+        let currentMood = 'guide';
+        let activeStage = 'hero';
+        let hasHoveredScan = false;
+        let plantAngle = 0;
+        let moistureVal = 64;
+
+        // 1. CURSOR-TRACKING EYES
+        function trackEyes(clientX, clientY) {
+            const svg = document.getElementById('pattu-svg');
+            if (!svg) return;
+            const rect = svg.getBoundingClientRect();
+            const centerX = rect.left + rect.width / 2;
+            const centerY = rect.top + rect.height / 2;
+
+            const deltaX = clientX - centerX;
+            const deltaY = clientY - centerY;
+            const angle = Math.atan2(deltaY, deltaX);
+            const maxOffset = 4.2;
+
+            const moveX = Math.cos(angle) * maxOffset;
+            const moveY = Math.sin(angle) * maxOffset;
+
+            const pLeft = document.getElementById('pupil-left');
+            const pRight = document.getElementById('pupil-right');
+            if (pLeft && pRight) {
+                pLeft.setAttribute('transform', `translate(${moveX.toFixed(1)}, ${moveY.toFixed(1)})`);
+                pRight.setAttribute('transform', `translate(${moveX.toFixed(1)}, ${moveY.toFixed(1)})`);
+            }
+        }
+
+        window.addEventListener('mousemove', (e) => trackEyes(e.clientX, e.clientY));
+        window.addEventListener('touchmove', (e) => {
+            if (e.touches && e.touches[0]) {
+                trackEyes(e.touches[0].clientX, e.touches[0].clientY);
+            }
+        }, { passive: true });
+
+        // 2. ZIG-ZAG SCREEN POSITIONING ENGINE
+        // Smoothly glides Mascot between Right -> Left -> Right -> Center-Right
+        function moveMascotToStage(stage) {
+            const vw = window.innerWidth;
+            const vh = window.innerHeight;
+            const isMobile = vw < 768;
+
+            const wrapperW = isMobile ? 245 : 290;
+            const wrapperH = isMobile ? 235 : 265;
+
+            let targetLeft = vw - wrapperW - 24;
+            let targetTop = vh - wrapperH - 24;
+            let pointDirection = 'left'; // Which hand points toward the active card
+
+            if (stage === 'hero') {
+                // Bottom-Right, pointing Left toward the Scan Leaf button
+                targetLeft = isMobile ? vw - wrapperW - 14 : vw - wrapperW - 36;
+                targetTop = vh - wrapperH - (isMobile ? 16 : 32);
+                pointDirection = 'left';
+            } else if (stage === 'crop3d') {
+                // Glides across to Left-Center on desktop (pointing Left at the 3D card)
+                targetLeft = isMobile ? 14 : Math.max(24, vw * 0.43);
+                targetTop = isMobile ? vh - wrapperH - 16 : Math.max(110, vh * 0.52);
+                pointDirection = 'left';
+            } else if (stage === 'soil') {
+                // Glides over to Right-Center on desktop (pointing Right at Soil/Weather card)
+                targetLeft = isMobile ? vw - wrapperW - 14 : Math.min(vw - wrapperW - 24, vw * 0.42);
+                targetTop = isMobile ? vh - wrapperH - 16 : Math.max(110, vh * 0.50);
+                pointDirection = isMobile ? 'left' : 'right';
+            } else if (stage === 'login') {
+                // Glides to Center-Right near the Password Locker
+                targetLeft = isMobile ? vw - wrapperW - 14 : vw - wrapperW - 42;
+                targetTop = vh - wrapperH - (isMobile ? 16 : 36);
+                pointDirection = 'left';
+            }
+
+            mascotWrapper.style.left = `${Math.round(targetLeft)}px`;
+            mascotWrapper.style.top = `${Math.round(targetTop)}px`;
+
+            // Align Speech Bubble & Pointing Arm based on direction
+            if (pointDirection === 'right') {
+                mascotWrapper.classList.remove('items-end');
+                mascotWrapper.classList.add('items-start');
+                mascotBubble.style.setProperty('--tail-left', '42px');
+                mascotBubble.style.setProperty('--tail-right', 'auto');
+                mascotBubble.style.setProperty('--tail-inner-left', '44px');
+                mascotBubble.style.setProperty('--tail-inner-right', 'auto');
+                setPointingArm('right');
+            } else {
+                mascotWrapper.classList.remove('items-start');
+                mascotWrapper.classList.add('items-end');
+                mascotBubble.style.setProperty('--tail-right', '42px');
+                mascotBubble.style.setProperty('--tail-left', 'auto');
+                mascotBubble.style.setProperty('--tail-inner-right', '44px');
+                mascotBubble.style.setProperty('--tail-inner-left', 'auto');
+                setPointingArm('left');
+            }
+        }
+
+        function setPointingArm(dir) {
+            armLeftGroup.classList.remove('arm-point-left', 'arm-wave');
+            armRightGroup.classList.remove('arm-point-right');
+            pointerLeft.classList.add('hidden');
+            pointerRight.classList.add('hidden');
+
+            if (dir === 'right') {
+                armRightGroup.classList.add('arm-point-right');
+                pointerRight.classList.remove('hidden');
+            } else {
+                armLeftGroup.classList.add('arm-point-left');
+                pointerLeft.classList.remove('hidden');
+            }
+        }
+
+        // 3. NATURAL HUMAN EMOTION ENGINE
+        function setMascotEmotion(mood, messageHtml) {
+            currentMood = mood;
+
+            mascotChar.classList.remove('anim-idle', 'anim-tease', 'anim-happy', 'anim-angry');
+            angrySteam.classList.add('hidden');
+            happySparkles.classList.add('hidden');
+            eyesOpen.classList.remove('hidden');
+            eyesHappy.classList.add('hidden');
+            mouthTease.classList.add('hidden');
+            mouthHappy.classList.add('hidden');
+            mouthAngry.classList.add('hidden');
+
+            // Subtle bubble bounce
+            mascotBubble.style.transform = 'scale(0.94)';
+            setTimeout(() => { mascotBubble.style.transform = 'scale(1)'; }, 130);
+
+            if (mood === 'guide') {
+                bodyMain.setAttribute('fill', '#16A34A');
+                leafLeft.setAttribute('fill', '#16A34A');
+                leafRight.setAttribute('fill', '#22C55E');
+                armLeft.setAttribute('fill', '#16A34A');
+                armRight.setAttribute('fill', '#16A34A');
+
+                browLeft.setAttribute('d', 'M50 72 Q62 67 72 73');
+                browRight.setAttribute('d', 'M88 73 Q98 67 110 72');
+                mouthTease.classList.remove('hidden');
+                mascotChar.classList.add('anim-idle');
+
+                updateBubble(messageHtml, "#143626", "#FFFFFF", "#143626");
+
+            } else if (mood === 'tease') {
+                bodyMain.setAttribute('fill', '#16A34A');
+                leafLeft.setAttribute('fill', '#22C55E');
+                leafRight.setAttribute('fill', '#4ADE80');
+                armLeft.setAttribute('fill', '#16A34A');
+                armRight.setAttribute('fill', '#16A34A');
+
+                browLeft.setAttribute('d', 'M50 68 Q62 63 72 71');
+                browRight.setAttribute('d', 'M88 75 Q98 72 110 75');
+                mouthTease.classList.remove('hidden');
+                mascotChar.classList.add('anim-tease');
+
+                updateBubble(messageHtml, "#D97706", "#FFFBEB", "#92400E");
+
+            } else if (mood === 'happy') {
+                bodyMain.setAttribute('fill', '#22C55E');
+                leafLeft.setAttribute('fill', '#FBBF24');
+                leafRight.setAttribute('fill', '#4ADE80');
+                armLeft.setAttribute('fill', '#22C55E');
+                armRight.setAttribute('fill', '#22C55E');
+
+                browLeft.setAttribute('d', 'M50 68 Q62 62 72 68');
+                browRight.setAttribute('d', 'M88 68 Q98 62 110 68');
+
+                eyesOpen.classList.add('hidden');
+                eyesHappy.classList.remove('hidden');
+                mouthHappy.classList.remove('hidden');
+                happySparkles.classList.remove('hidden');
+                mascotChar.classList.add('anim-happy');
+
+                updateBubble(messageHtml, "#15803D", "#F0FDF4", "#14532D");
+
+            } else if (mood === 'angry') {
+                bodyMain.setAttribute('fill', '#DC2626');
+                leafLeft.setAttribute('fill', '#991B1B');
+                leafRight.setAttribute('fill', '#B91C1C');
+                armLeft.setAttribute('fill', '#DC2626');
+                armRight.setAttribute('fill', '#DC2626');
+
+                browLeft.setAttribute('d', 'M50 67 L73 78');
+                browRight.setAttribute('d', 'M110 67 L87 78');
+
+                mouthAngry.classList.remove('hidden');
+                angrySteam.classList.remove('hidden');
+                mascotChar.classList.add('anim-angry');
+
+                updateBubble(messageHtml, "#DC2626", "#FEF2F2", "#991B1B");
+            }
+        }
+
+        function updateBubble(htmlText, borderColor, bgColor, textColor) {
+            mascotBubble.style.borderColor = borderColor;
+            mascotBubble.style.backgroundColor = bgColor;
+            mascotBubble.style.setProperty('--bubble-border', borderColor);
+            mascotBubble.style.setProperty('--bubble-bg', bgColor);
+            mascotText.style.color = textColor;
+            mascotText.innerHTML = htmlText;
+        }
+
+        // 4. REAL USER ACTION HANDLERS (No Debug Buttons!)
+        function onScanHover() {
+            if (!hasHoveredScan && currentMood !== 'happy') {
+                hasHoveredScan = true;
+                setMascotEmotion('tease', "Arre waah, bada tez haath chalta hai! Dabao bhi ab! 😜");
+            }
+        }
+
+        function runLeafScan() {
+            const laser = document.getElementById('scan-laser');
+            const statusBadge = document.getElementById('scan-status-badge');
+            const caption = document.getElementById('scanner-caption');
+            const leafSvg = document.getElementById('sample-leaf-svg');
+            const scanBtn = document.getElementById('scan-leaf-btn');
+
+            scanBtn.classList.remove('guide-highlight');
+            laser.classList.remove('hidden');
+            statusBadge.textContent = "Scan ho raha hai...";
+            statusBadge.className = "text-xs font-semibold text-green-800 bg-green-100 px-2.5 py-1 rounded-full animate-pulse";
+            caption.innerHTML = "Ruk jao, pattay ki jaanch ho rahi hai... 🔍";
+
+            setMascotEmotion('tease', "Arre waah, bada tez haath chalta hai! Ruk jao scan ho raha hai...");
+
+            let pos = 10;
+            let dir = 1;
+            const interval = setInterval(() => {
+                pos += dir * 6;
+                if (pos >= 88 || pos <= 10) dir *= -1;
+                laser.style.top = pos + '%';
+            }, 30);
+
+            setTimeout(() => {
+                clearInterval(interval);
+                laser.classList.add('hidden');
+                leafSvg.style.transform = "scale(1.12)";
+                setTimeout(() => leafSvg.style.transform = "scale(1)", 300);
+
+                statusBadge.textContent = "Bilkul Fit ✓";
+                statusBadge.className = "text-xs font-bold text-white bg-[#16A34A] px-3 py-1 rounded-full";
+                caption.innerHTML = "<strong class='text-[#143626]'>Zabardast!</strong> Patta 98% tandrust hai, koi keera nahi! 🌿";
+
+                document.getElementById('metric-health').textContent = "98%";
+                document.getElementById('metric-moisture').textContent = "64%";
+                document.getElementById('metric-pest').textContent = "Saaf Hai ✓";
+
+                setMascotEmotion('happy', "Oye hoye! Patta ekdum tandrust nikla! 🎉 Chalo ab neeche scroll karo, aage aur bhi cheezein hain!");
+            }, 1350);
+        }
+
+        function rotatePlantSample() {
+            plantAngle += 90;
+            document.getElementById('plant-3d-visual').style.transform = `rotateY(${plantAngle}deg) scale(1.06)`;
+            setTimeout(() => {
+                document.getElementById('plant-3d-visual').style.transform = `rotateY(${plantAngle}deg) scale(1)`;
+            }, 250);
+            document.getElementById('rotation-readout').textContent = `Angle: ${plantAngle % 360}°`;
+            setMascotEmotion('happy', "Dekha! Neeche se bhi patta bilkul saaf hai! 👌 Ab neeche chalo!");
+        }
+
+        function boostMoisture() {
+            moistureVal = moistureVal >= 72 ? 64 : moistureVal + 4;
+            document.getElementById('soil-val').textContent = `${moistureVal}%`;
+            setMascotEmotion('happy', "Haan ji, paani ka level ekdum sahi chal raha hai! 💧🌱");
+        }
+
+        function onPasswordTyping(val) {
+            if (val.length > 0 && val !== '1234' && currentMood === 'angry') {
+                setMascotEmotion('guide', "Haan, ab dhyan se sahi wala PIN likho... 👀");
+            }
+        }
+
+        function handlePasswordTest(e) {
+            e.preventDefault();
+            const input = document.getElementById('farmer-pass');
+            const val = input.value.trim();
+            const feedback = document.getElementById('login-feedback');
+            const card = document.getElementById('login-card');
+
+            feedback.classList.remove('hidden');
+
+            if (val === '1234') {
+                feedback.className = "text-sm font-bold px-4 py-3 rounded-2xl bg-green-50 text-green-800 border border-green-200";
+                feedback.textContent = "✅ Locker khul gaya! Aapki poori fasal ki report tayyar hai.";
+                card.classList.remove('border-rose-400', 'ring-4', 'ring-rose-100');
+                card.classList.add('border-green-400');
+                setMascotEmotion('happy', "Haan ab aaye na line pe! Chalo andar aa jao, sab set hai! 🎉");
+            } else {
+                feedback.className = "text-sm font-bold px-4 py-3 rounded-2xl bg-rose-50 text-rose-700 border border-rose-200";
+                feedback.textContent = `❌ Ghalat Password! "${val || 'Khali'}" nahi chalega. (Sahi PIN: 1234)`;
+                card.classList.remove('border-green-400');
+                card.classList.add('border-rose-400', 'ring-4', 'ring-rose-100');
+                setMascotEmotion('angry', "Oye! Ye kya likh diya?! Ghalat hai ye! Dobara check karo, dimagh kharab mat karo! 😡");
+            }
+        }
+
+        function handleMascotPoke() {
+            if (currentMood === 'angry') {
+                setMascotEmotion('angry', "Abhi gussa hoon main! 😡 Pehle sahi password '1234' dalo!");
+            } else {
+                setMascotEmotion('tease', "Hehe! Gudgudi mat karo yaar! 😆 Kaam pe dhyan do!");
+            }
+        }
+
+        // 5. SCROLL-DRIVEN ZIG-ZAG TOUR OBSERVER
+        function updateTourOnScroll() {
+            const sections = [
+                { id: 'sec-hero', stage: 'hero', mood: 'guide', text: "Oye! Ye <span class='text-[#16A34A] underline'>'Scan Leaf'</span> wala button dabao na, dekho kya jadoo hota hai 👀" },
+                { id: 'sec-3d-crop', stage: 'crop3d', mood: 'guide', text: "Idhar dekho! Ye hamara 3D plant view hai, patta ghuma ke check karo. 👈" },
+                { id: 'sec-soil', stage: 'soil', mood: 'guide', text: "Ab is taraf aao! Yahan mitti aur mausam ka hisaab kitaab hota hai. 👉" },
+                { id: 'sec-login', stage: 'login', mood: 'tease', text: "Ruko bhai! Yahan seedha password dalo, ulta seedha mat likhna warna... 🤨" }
+            ];
+
+            const viewportMid = window.innerHeight * 0.52;
+
+            for (const sec of sections) {
+                const el = document.getElementById(sec.id);
+                if (!el) continue;
+                const rect = el.getBoundingClientRect();
+                if (rect.top <= viewportMid && rect.bottom >= viewportMid) {
+                    if (activeStage !== sec.stage) {
+                        activeStage = sec.stage;
+                        moveMascotToStage(sec.stage);
+                        setMascotEmotion(sec.mood, sec.text);
+                    }
+                    break;
+                }
+            }
+        }
+
+        window.addEventListener('scroll', updateTourOnScroll, { passive: true });
+        window.addEventListener('resize', () => moveMascotToStage(activeStage), { passive: true });
+
+        window.onload = () => {
+            moveMascotToStage('hero');
+            setMascotEmotion('guide', "Oye! Ye <span class='text-[#16A34A] underline'>'Scan Leaf'</span> wala button dabao na, dekho kya jadoo hota hai 👀");
+        };
+    </script>
+</body>
+</html>

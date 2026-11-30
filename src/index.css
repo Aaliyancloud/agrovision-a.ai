@@ -1571,3 +1571,380 @@ img,
     animation: none !important;
   }
 }
+
+/* =========================================================================
+   Interactive Botanical Mascot ("Tomy Sprout") Animations & White Air Trail
+   ========================================================================= */
+
+@keyframes mascot-float-idle {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0) rotate(2.4deg);
+  }
+}
+
+@keyframes mascot-tease-wiggle {
+  0%, 100% {
+    transform: rotate(0deg) scale(1);
+  }
+  20% {
+    transform: rotate(-8deg) scale(1.05);
+  }
+  40% {
+    transform: rotate(8deg) scale(1.05);
+  }
+  60% {
+    transform: rotate(-4deg) scale(1.03);
+  }
+  80% {
+    transform: rotate(4deg) scale(1.03);
+  }
+}
+
+@keyframes mascot-happy-jump {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1, 1);
+  }
+  25% {
+    transform: translate3d(0, 4px, 0) scale(1.11, 0.89);
+  }
+  55% {
+    transform: translate3d(0, -24px, 0) scale(0.95, 1.08);
+  }
+  80% {
+    transform: translate3d(0, -5px, 0) scale(1.03, 0.97);
+  }
+}
+
+@keyframes mascot-angry-shake {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1.06);
+  }
+  15% {
+    transform: translate3d(-6px, 0, 0) rotate(-6deg) scale(1.08);
+  }
+  30% {
+    transform: translate3d(6px, 0, 0) rotate(6deg) scale(1.08);
+  }
+  45% {
+    transform: translate3d(-5px, 0, 0) rotate(-4deg) scale(1.08);
+  }
+  60% {
+    transform: translate3d(5px, 0, 0) rotate(4deg) scale(1.08);
+  }
+  75% {
+    transform: translate3d(-3px, 0, 0) rotate(-2deg) scale(1.07);
+  }
+}
+
+@keyframes mascot-point-left {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(-8px, 0, 0) rotate(-10deg);
+  }
+}
+
+@keyframes mascot-point-right {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(8px, 0, 0) rotate(10deg);
+  }
+}
+
+@keyframes mascot-wave-arm {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-24deg);
+  }
+  50% {
+    transform: rotate(14deg);
+  }
+  75% {
+    transform: rotate(-18deg);
+  }
+}
+
+@keyframes mascot-steam-rise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 4px, 0) scale(0.5);
+  }
+  40% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -22px, 0) scale(1.3);
+  }
+}
+
+@keyframes mascot-sparkle-pop {
+  0%, 100% {
+    opacity: 0;
+    transform: scale(0) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15) rotate(24deg);
+  }
+}
+
+/* White Air / Vapor / Gas Trail Puffs emitted as the mascot glides across viewport */
+@keyframes mascot-air-puff {
+  0% {
+    opacity: 0.92;
+    transform: translate3d(0, 0, 0) scale(0.42);
+  }
+  30% {
+    opacity: 0.85;
+    transform: translate3d(calc(var(--air-dx, -32px) * 0.42), calc(var(--air-dy, -10px) * 0.42), 0) scale(0.95);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--air-dx, -64px), var(--air-dy, -22px), 0) scale(1.65);
+  }
+}
+
+@keyframes mascot-wind-streak {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scaleX(0.4);
+  }
+  25% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--air-dx, -54px), var(--air-dy, -12px), 0) scaleX(1.35);
+  }
+}
+
+.mascot-anim-idle {
+  animation: mascot-float-idle 3.3s ease-in-out infinite;
+}
+
+.mascot-anim-tease {
+  animation: mascot-tease-wiggle 0.92s ease-in-out infinite;
+}
+
+.mascot-anim-happy {
+  animation: mascot-happy-jump 0.78s cubic-bezier(0.28, 0.84, 0.42, 1) infinite;
+}
+
+@keyframes mascot-laugh-giggle {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+  }
+  15% {
+    transform: translate3d(-4px, -10px, 0) rotate(-7deg) scale(1.07, 0.94);
+  }
+  30% {
+    transform: translate3d(4px, 2px, 0) rotate(7deg) scale(0.95, 1.06);
+  }
+  45% {
+    transform: translate3d(-4px, -12px, 0) rotate(-6deg) scale(1.08, 0.93);
+  }
+  60% {
+    transform: translate3d(4px, 2px, 0) rotate(6deg) scale(0.96, 1.05);
+  }
+  75% {
+    transform: translate3d(-2px, -8px, 0) rotate(-4deg) scale(1.05, 0.96);
+  }
+}
+
+@keyframes mascot-shocked-gasp {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1.02);
+  }
+  25% {
+    transform: translate3d(0, -14px, 0) scale(0.94, 1.12);
+  }
+  50% {
+    transform: translate3d(-4px, -8px, 0) rotate(-5deg) scale(1.06);
+  }
+  75% {
+    transform: translate3d(4px, -10px, 0) rotate(5deg) scale(1.06);
+  }
+}
+
+@keyframes mascot-haha-float {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.6) rotate(-8deg);
+  }
+  30% {
+    opacity: 1;
+    transform: translate3d(-6px, -10px, 0) scale(1.1) rotate(6deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(8px, -32px, 0) scale(0.9) rotate(-4deg);
+  }
+}
+
+.mascot-anim-laugh {
+  animation: mascot-laugh-giggle 0.62s ease-in-out infinite;
+}
+
+.mascot-anim-shocked {
+  animation: mascot-shocked-gasp 0.55s ease-in-out infinite;
+}
+
+@keyframes mascot-sarcastic-tilt {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(-3deg);
+  }
+  45% {
+    transform: translate3d(0, -4px, 0) rotate(5deg) scale(1.02);
+  }
+  70% {
+    transform: translate3d(0, -2px, 0) rotate(4deg);
+  }
+}
+
+.mascot-anim-sarcastic {
+  animation: mascot-sarcastic-tilt 2.2s ease-in-out infinite;
+}
+
+.mascot-haha-1 {
+  animation: mascot-haha-float 1.15s ease-out infinite;
+}
+
+.mascot-haha-2 {
+  animation: mascot-haha-float 1.15s ease-out 0.45s infinite;
+}
+
+.mascot-anim-angry {
+  animation: mascot-angry-shake 0.44s ease-in-out infinite;
+}
+
+.mascot-arm-point-left {
+  transform-origin: 38px 98px;
+  animation: mascot-point-left 0.75s ease-in-out infinite;
+}
+
+.mascot-arm-point-right {
+  transform-origin: 122px 98px;
+  animation: mascot-point-right 0.75s ease-in-out infinite;
+}
+
+.mascot-arm-wave {
+  transform-origin: 122px 98px;
+  animation: mascot-wave-arm 1.15s ease-in-out infinite;
+}
+
+.mascot-steam-1 {
+  animation: mascot-steam-rise 1.05s ease-out infinite;
+}
+
+.mascot-steam-2 {
+  animation: mascot-steam-rise 1.05s ease-out 0.42s infinite;
+}
+
+.mascot-sparkle-1 {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mascot-sparkle-pop 1.2s ease-in-out infinite;
+}
+
+.mascot-sparkle-2 {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mascot-sparkle-pop 1.2s ease-in-out 0.4s infinite;
+}
+
+.mascot-sparkle-3 {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mascot-sparkle-pop 1.2s ease-in-out 0.8s infinite;
+}
+
+.mascot-air-puff {
+  animation: mascot-air-puff 880ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.mascot-wind-streak {
+  animation: mascot-wind-streak 720ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.mascot-speech-bubble::after {
+  content: '';
+  position: absolute;
+  bottom: -9px;
+  right: var(--tail-right, 42px);
+  left: var(--tail-left, auto);
+  border-width: 10px 10px 0;
+  border-style: solid;
+  border-color: var(--bubble-border, #13281c) transparent;
+  display: block;
+  width: 0;
+  transition: all 0.35s ease;
+}
+
+.mascot-speech-bubble::before {
+  content: '';
+  position: absolute;
+  bottom: -6px;
+  right: var(--tail-inner-right, 44px);
+  left: var(--tail-inner-left, auto);
+  border-width: 8px 8px 0;
+  border-style: solid;
+  border-color: var(--bubble-bg, #ffffff) transparent;
+  display: block;
+  width: 0;
+  z-index: 1;
+  transition: all 0.35s ease;
+}
+
+.calm-mode .mascot-anim-idle,
+.calm-mode .mascot-anim-tease,
+.calm-mode .mascot-anim-happy,
+.calm-mode .mascot-anim-laugh,
+.calm-mode .mascot-anim-sarcastic,
+.calm-mode .mascot-anim-shocked,
+.calm-mode .mascot-anim-angry,
+.calm-mode .mascot-arm-point-left,
+.calm-mode .mascot-arm-point-right,
+.calm-mode .mascot-arm-wave,
+.calm-mode .mascot-steam-1,
+.calm-mode .mascot-steam-2,
+.calm-mode .mascot-haha-1,
+.calm-mode .mascot-haha-2,
+.calm-mode .mascot-sparkle-1,
+.calm-mode .mascot-sparkle-2,
+.calm-mode .mascot-sparkle-3 {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mascot-anim-idle,
+  .mascot-anim-tease,
+  .mascot-anim-happy,
+  .mascot-anim-laugh,
+  .mascot-anim-sarcastic,
+  .mascot-anim-shocked,
+  .mascot-anim-angry,
+  .mascot-arm-point-left,
+  .mascot-arm-point-right,
+  .mascot-arm-wave,
+  .mascot-steam-1,
+  .mascot-steam-2,
+  .mascot-haha-1,
+  .mascot-haha-2,
+  .mascot-sparkle-1,
+  .mascot-sparkle-2,
+  .mascot-sparkle-3 {
+    animation: none !important;
+  }
+}
+

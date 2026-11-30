@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import { useMotion } from '../context/MotionContext';
+import { emitMascotEvent } from '../utils/mascotEvents';
 
 function getMaxScrollY(buttonEl: HTMLElement | null): number {
   let max = Math.max(
@@ -137,7 +138,23 @@ export const ScrollToTopButton: React.FC = () => {
       ref={buttonRef}
       type="button"
       dir="ltr"
-      onClick={scrollToTop}
+      onMouseEnter={() =>
+        emitMascotEvent({
+          mood: 'tease',
+          en: 'Oye kabootar bhai! Chalo upar Hero tak race lagate hain — kaun jeetega? 🕊️😂',
+          ur: 'اوئے کبوتر بھائی! چلو اوپر ہیرو تک ریس لگاتے ہیں — کون جیتے گا؟ 🕊️😂',
+          durationMs: 2800,
+        })
+      }
+      onClick={() => {
+        emitMascotEvent({
+          mood: 'laugh',
+          en: 'Udd chala kabootar! Hold tight — upar jaa rahe hain wapas hahaha! 🚀🕊️',
+          ur: 'اڑ چلا کبوتر! کس کر پکڑ لو — اوپر جا رہے ہیں واپس ہاہاہا! 🚀🕊️',
+          durationMs: 2600,
+        });
+        scrollToTop();
+      }}
       aria-label={isUrdu ? 'اوپر جائیں' : 'Fly back to top'}
       title={isUrdu ? 'اوپر جائیں' : 'Back to Top'}
       style={{

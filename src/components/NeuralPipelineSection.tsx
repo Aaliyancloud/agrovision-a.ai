@@ -4,6 +4,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { ArchitectureDiagram } from './ArchitectureDiagram';
 import { ScrollReveal, WordReveal } from './ScrollReveal';
 import { XRayComparisonStage } from './XRayComparisonStage';
+import { emitMascotEvent } from '../utils/mascotEvents';
 
 export const NeuralPipelineSection: React.FC = () => {
   const { t, isUrdu } = useLanguage();
@@ -104,7 +105,16 @@ export const NeuralPipelineSection: React.FC = () => {
                 <ScrollReveal key={s.step} direction="up" delayMs={40 + idx * 55}>
                   <button
                     type="button"
-                    onClick={() => setActiveStep(s.step)}
+                    onClick={() => {
+                      setActiveStep(s.step);
+                      emitMascotEvent({
+                        mood: s.step === 4 ? 'happy' : 'tease',
+                        pointDirection: 'right',
+                        en: `Step ${s.step}: ${s.shortTitle} — dekho AI kitne dimagh se kaam karta hai! 🧠✨`,
+                        ur: `مرحلہ ${s.step}: ${s.shortTitle} — دیکھو اے آئی کتنے دماغ سے کام کرتا ہے! 🧠✨`,
+                        durationMs: 3000,
+                      });
+                    }}
                     className={`w-full h-full p-5 rounded-2xl border text-left transition-all duration-200 cursor-pointer flex flex-col justify-between min-h-[144px] ${
                       isSelected
                         ? 'border-[#166534] bg-[#edf5ef] shadow-sm'

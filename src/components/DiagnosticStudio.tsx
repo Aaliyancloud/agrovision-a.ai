@@ -33,6 +33,7 @@ import { DiagnosisResult, SampleLeaf } from '../types/disease';
 import { STEAM_EXHIBITION_SAMPLES } from '../data/tomatoDiseases';
 import { analyzeLeafImage, computeSensorInsights } from '../services/diseaseClassifier';
 import { useLanguage } from '../context/LanguageContext';
+import { emitMascotEvent } from '../utils/mascotEvents';
 import { useSensors } from '../context/SensorContext';
 import { PrintableDiagnosticReport } from './PrintableDiagnosticReport';
 import {
@@ -405,6 +406,26 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
       setAnalysisProgress(100);
       setIsAnalyzing(false);
 
+      if (recordToHistory) {
+        if (result.isTomatoLeaf) {
+          emitMascotEvent({
+            mood: 'laugh',
+            pointDirection: 'left',
+            en: `Pakda gaya!! ${result.diseaseName} (${result.confidence.toFixed(1)}%) — ab Print ya PNG nikal ke doston ko dikhao hahaha! 🎉📸`,
+            ur: `پکڑا گیا!! ${getUrduDiseaseName(result.diseaseId, result.diseaseName)} (${result.confidence.toFixed(1)}%) — اب PNG یا پرنٹ نکال لو ہاہاہا! 🎉📸`,
+            durationMs: 5200,
+          });
+        } else {
+          emitMascotEvent({
+            mood: 'sarcastic',
+            pointDirection: 'left',
+            en: 'Oye mamu!! Ye Tamatar ka patta hai ya fridge ki sabzi?! Stage 1 bouncer ne seedha reject maar diya! 🙄🚫',
+            ur: 'اوئے ماموں!! یہ ٹماٹر کا پتہ ہے یا کوئی اور سبزی؟! اسٹیج 1 باؤنسر نے سیدھا ریجیکٹ کر دیا! 🙄🚫',
+            durationMs: 5200,
+          });
+        }
+      }
+
       if (result.isTomatoLeaf) {
         setShowSuccessToast(true);
         setTimeout(() => setShowSuccessToast(false), 4500);
@@ -492,6 +513,13 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
     try {
       setIsExportingScreenshot(true);
       await downloadDiagnosticReportScreenshot(diagnosticResult, isUrdu);
+      emitMascotEvent({
+        mood: 'happy',
+        pointDirection: 'left',
+        en: 'Chhapa lag gaya! Report ka crispy screenshot PNG save ho gaya bhai! 📸✨',
+        ur: 'چھاپا لگ گیا! رپورٹ کا زبردست اسکرین شاٹ PNG محفوظ ہو گیا بھائی! 📸✨',
+        durationMs: 4000,
+      });
       showTemporaryExportFeedback(
         isUrdu ? 'اسکرین شاٹ رپورٹ محفوظ ہو گئی!' : 'Screenshot report saved as PNG!'
       );
@@ -507,6 +535,13 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
     try {
       setIsExportingPng(true);
       await downloadDiagnosticReportPng(diagnosticResult, isUrdu);
+      emitMascotEvent({
+        mood: 'happy',
+        pointDirection: 'left',
+        en: 'VIP HD PNG Report download ho gayi! Doctor saab wala feel aa raha hai na? 😎📄',
+        ur: 'وی آئی پی ایچ ڈی پی این جی رپورٹ ڈاؤنلوڈ ہو گئی! ڈاکٹر صاحب والا فیل آ رہا ہے نا؟ 😎📄',
+        durationMs: 4000,
+      });
       showTemporaryExportFeedback(
         isUrdu ? 'پی این جی رپورٹ ڈاؤنلوڈ ہو گئی!' : 'Diagnostic PNG report downloaded!'
       );

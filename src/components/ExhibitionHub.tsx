@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { HelpCircle, ChevronDown, Sparkles, BookOpen, Presentation, CheckCircle2, Award } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { ScrollReveal, WordReveal } from './ScrollReveal';
+import { emitMascotEvent } from '../utils/mascotEvents';
 
 export const ExhibitionHub: React.FC = () => {
   const { t, isUrdu } = useLanguage();
@@ -69,7 +70,19 @@ export const ExhibitionHub: React.FC = () => {
           {/* Exhibition Quick Demo Mode Toggle (Section 12) */}
           <div className="mt-5 flex items-center justify-center">
             <button
-              onClick={() => setShowDemoGuide(!showDemoGuide)}
+              onClick={() => {
+                const next = !showDemoGuide;
+                setShowDemoGuide(next);
+                if (next) {
+                  emitMascotEvent({
+                    mood: 'laugh',
+                    pointDirection: 'left',
+                    en: 'STEAM Exhibition Mode ON! Judges ko impress karne ke liye 100% tayyar hahaha! 🏆😎',
+                    ur: 'اسٹیم نمائش موڈ آن! ججز کو متاثر کرنے کے لیے 100% تیار ہاہاہا! 🏆😎',
+                    durationMs: 3600,
+                  });
+                }
+              }}
               className="btn-botanical-sheen inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white hover:bg-[#edf5ef] hover:-translate-y-0.5 border border-[#cbdcd0] text-xs font-semibold text-emerald-900 transition-all shadow-sm active:scale-95 cursor-pointer"
             >
               <Presentation className="w-3.5 h-3.5 text-emerald-700" />

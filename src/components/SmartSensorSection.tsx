@@ -9,6 +9,7 @@ import {
 import { FieldSensorPreset, useSensors } from '../context/SensorContext';
 import { useLanguage } from '../context/LanguageContext';
 import { BotanicalBranchesOverlay } from './BotanicalBranchesOverlay';
+import { emitMascotEvent } from '../utils/mascotEvents';
 
 interface SmartSensorSectionProps {
   onScanClick?: () => void;
@@ -137,7 +138,34 @@ export const SmartSensorSection: React.FC<SmartSensorSectionProps> = ({ onScanCl
                   <button
                     key={preset.id}
                     type="button"
-                    onClick={() => applyPreset(preset.id)}
+                    onClick={() => {
+                      applyPreset(preset.id);
+                      if (preset.id === 'optimal') {
+                        emitMascotEvent({
+                          mood: 'laugh',
+                          pointDirection: 'left',
+                          en: 'Wah 58% pani aur 6.4 pH! Aisi mitti mein to main dance karunga hahaha! 💃🌱',
+                          ur: 'واہ 58% پانی اور 6.4 پی ایچ! ایسی مٹی میں تو میں ڈانس کروں گا ہاہاہا! 💃🌱',
+                          durationMs: 4200,
+                        });
+                      } else if (preset.id === 'waterlogged_acidic') {
+                        emitMascotEvent({
+                          mood: 'angry',
+                          pointDirection: 'left',
+                          en: 'Bachao!! 86% pani daal ke swimming pool bana diya hai kya?! Fungus party kar rahi hai! 🏊‍♂️😤',
+                          ur: 'بچاؤ!! 86% پانی ڈال کر سوئمنگ پول بنا دیا ہے کیا؟! فنگس پارٹی کر رہی ہے! 🏊‍♂️😤',
+                          durationMs: 4800,
+                        });
+                      } else {
+                        emitMascotEvent({
+                          mood: 'sarcastic',
+                          pointDirection: 'left',
+                          en: "Oh great, Sahara Desert bana diya pot ko! Phir bologe 'why is my tomato crispy' bestie? 🏜️🙄",
+                          ur: 'واہ بھائی، گملے کو صحرا بنا دیا! پھر بولو گے میرا ٹماٹر سوکھ کیوں گیا؟ 🏜️🙄',
+                          durationMs: 4800,
+                        });
+                      }
+                    }}
                     className={`px-3 py-2 text-xs font-semibold rounded-xl transition-all whitespace-nowrap ${
                       isPresetActive(preset.id)
                         ? 'bg-emerald-600 text-white shadow-xs'
@@ -151,7 +179,16 @@ export const SmartSensorSection: React.FC<SmartSensorSectionProps> = ({ onScanCl
 
               <button
                 type="button"
-                onClick={resetSensors}
+                onClick={() => {
+                  resetSensors();
+                  emitMascotEvent({
+                    mood: 'happy',
+                    pointDirection: 'left',
+                    en: 'Chalo sab reset! Mitti dobara fresh aur set ho gayi! 🔄🌱',
+                    ur: 'چلو سب ری سیٹ! مٹی دوبارہ فریش اور سیٹ ہو گئی! 🔄🌱',
+                    durationMs: 3200,
+                  });
+                }}
                 className="px-3.5 py-2.5 text-xs font-semibold text-[#3d5947] hover:text-[#13281c] bg-[#faf8f2] hover:bg-[#edf5ef] border border-[#cbdcd0] rounded-xl transition-colors flex items-center gap-1.5 shrink-0"
                 title={isUrdu ? 'سینسرز ری سیٹ کریں' : 'Reset virtual sensors'}
               >
@@ -200,7 +237,19 @@ export const SmartSensorSection: React.FC<SmartSensorSectionProps> = ({ onScanCl
                   role="switch"
                   aria-checked={moistureEnabled}
                   aria-label={isUrdu ? 'مٹی کی نمی کا سینسر آن یا آف کریں' : 'Toggle virtual soil moisture sensor'}
-                  onClick={toggleMoisture}
+                  onClick={() => {
+                    const willDisable = moistureEnabled;
+                    toggleMoisture();
+                    if (willDisable) {
+                      emitMascotEvent({
+                        mood: 'sarcastic',
+                        pointDirection: 'left',
+                        en: "Moisture sensor band? Ungli mitti mein daal ke 'vibes' se check karoge kya ab?! 🙄💧",
+                        ur: 'نمی کا سینسر بند؟ اب انگلی مٹی میں ڈال کر اندازے سے چیک کرو گے کیا؟! 🙄💧',
+                        durationMs: 4000,
+                      });
+                    }
+                  }}
                   className={`relative inline-flex h-7 w-13 shrink-0 items-center rounded-full border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 ${
                     moistureEnabled
                       ? 'bg-emerald-600 border-emerald-700'
@@ -311,7 +360,19 @@ export const SmartSensorSection: React.FC<SmartSensorSectionProps> = ({ onScanCl
                   role="switch"
                   aria-checked={phEnabled}
                   aria-label={isUrdu ? 'مٹی کا پی ایچ سینسر آن یا آف کریں' : 'Toggle virtual soil pH sensor'}
-                  onClick={togglePh}
+                  onClick={() => {
+                    const willDisable = phEnabled;
+                    togglePh();
+                    if (willDisable) {
+                      emitMascotEvent({
+                        mood: 'sarcastic',
+                        pointDirection: 'left',
+                        en: "pH probe off kar diya? Chalo theek hai, zabaan se mitti chakh ke dekh lena phir! 😏🧪",
+                        ur: 'پی ایچ سینسر بند کر دیا؟ چلو ٹھیک ہے، اب مٹی کا ذائقہ خود چکھ لینا پھر! 😏🧪',
+                        durationMs: 4000,
+                      });
+                    }
+                  }}
                   className={`relative inline-flex h-7 w-13 shrink-0 items-center rounded-full border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 ${
                     phEnabled
                       ? 'bg-emerald-600 border-emerald-700'

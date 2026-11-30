@@ -4,6 +4,7 @@ import { DiseaseInfo, PathogenType } from '../types/disease';
 import { Search, Sparkles, Droplets, Thermometer, Wind, Check, ChevronRight, X } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { ScrollReveal, WordReveal } from './ScrollReveal';
+import { emitMascotEvent } from '../utils/mascotEvents';
 
 interface DiseaseLibraryProps {
   onSelectForDiagnosis?: (diseaseId: string) => void;
@@ -113,7 +114,26 @@ export const DiseaseLibrary: React.FC<DiseaseLibraryProps> = ({ onSelectForDiagn
                 <button
                   key={tab.key}
                   type="button"
-                  onClick={() => setSelectedFilter(tab.key)}
+                  onClick={() => {
+                    setSelectedFilter(tab.key);
+                    if (tab.key === 'Healthy') {
+                      emitMascotEvent({
+                        mood: 'laugh',
+                        pointDirection: 'right',
+                        en: 'MashAllah bilkul fit aur green patta! Nazar na lag jaye haha! 💚✨',
+                        ur: 'ماشاءاللہ بالکل فٹ اور سبز پتہ! نظر نہ لگ جائے ہاہا! 💚✨',
+                        durationMs: 3200,
+                      });
+                    } else if (tab.key !== 'All') {
+                      emitMascotEvent({
+                        mood: 'tease',
+                        pointDirection: 'right',
+                        en: `${tab.label} ki file khul gayi! Chalo dekhte hain iska desi ilaj kya hai! 📋🌿`,
+                        ur: `${tab.label} کی فائل کھل گئی! چلو دیکھتے ہیں اس کا دیسی علاج کیا ہے! 📋🌿`,
+                        durationMs: 3200,
+                      });
+                    }
+                  }}
                   className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl transition-all duration-200 whitespace-nowrap cursor-pointer ${
                     isActive
                       ? 'bg-[#166534] text-white shadow-xs'
@@ -293,7 +313,15 @@ export const DiseaseLibrary: React.FC<DiseaseLibraryProps> = ({ onSelectForDiagn
                 <div className="pt-1">
                   <button
                     type="button"
-                    onClick={() => onSelectForDiagnosis(selectedDisease.id)}
+                    onClick={() => {
+                      emitMascotEvent({
+                        mood: 'tease',
+                        en: `Chalo ${selectedDisease.name} ko AI Scanner ke microscope mein daal ke dekhte hain! 🔬😎`,
+                        ur: 'چلو اس بیماری کو اے آئی اسکینر کے مائیکروسکوپ میں ڈال کر دیکھتے ہیں! 🔬😎',
+                        durationMs: 3600,
+                      });
+                      onSelectForDiagnosis(selectedDisease.id);
+                    }}
                     className="btn-botanical-sheen w-full sm:w-auto px-5 py-2.5 text-xs font-semibold text-white bg-[#166534] hover:bg-[#14532d] hover:-translate-y-0.5 active:scale-95 rounded-xl transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer"
                   >
                     <Sparkles className="w-3.5 h-3.5 text-[#bbf7d0]" />

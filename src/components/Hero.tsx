@@ -10,6 +10,7 @@ import {
 import { useLanguage } from '../context/LanguageContext';
 import { useMotion } from '../context/MotionContext';
 import { BotanicalBranchesOverlay } from './BotanicalBranchesOverlay';
+import { emitMascotEvent } from '../utils/mascotEvents';
 
 const HeroPlantCanvas = lazy(() =>
   import('./3d/HeroPlantCanvas').then((m) => ({ default: m.HeroPlantCanvas }))
@@ -221,7 +222,25 @@ export const Hero: React.FC<HeroProps> = ({
             >
               <button
                 type="button"
-                onClick={onScanClick}
+                onMouseEnter={() =>
+                  emitMascotEvent({
+                    mood: 'tease',
+                    pointDirection: 'left',
+                    en: "Oye! Ye 'Scan a Tomato Leaf' dabao na, dekho kya jadoo hota hai! 👀✨",
+                    ur: 'اوئے! یہ ٹماٹر کے پتے والا اسکین بٹن دباؤ نا، دیکھو کیا جادو ہوتا ہے! 👀✨',
+                    durationMs: 3200,
+                  })
+                }
+                onClick={() => {
+                  emitMascotEvent({
+                    mood: 'happy',
+                    pointDirection: 'left',
+                    en: 'Chalo chalo! Seedha Live AI Scanner pe chalte hain — rocket mode ON! 🚀🍅',
+                    ur: 'چلو چلو! سیدھا لائیو اے آئی اسکینر پر چلتے ہیں — راکٹ موڈ آن! 🚀🍅',
+                    durationMs: 3600,
+                  });
+                  onScanClick();
+                }}
                 className="btn-botanical-sheen group inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#166534] hover:bg-[#14532d] text-white font-semibold text-sm shadow-lg shadow-[#13281c]/15 transition-all duration-200 hover:-translate-y-0.5 active:scale-95 cursor-pointer whitespace-nowrap shrink-0"
               >
                 <Sparkles className="w-4 h-4 text-[#bbf7d0] shrink-0" />
@@ -230,7 +249,24 @@ export const Hero: React.FC<HeroProps> = ({
 
               <button
                 type="button"
-                onClick={onOpenCameraClick}
+                onMouseEnter={() =>
+                  emitMascotEvent({
+                    mood: 'tease',
+                    pointDirection: 'left',
+                    en: 'Smile please! Asli patta hai to Camera Scan dabao na bhai! 📸😄',
+                    ur: 'اسمائل پلیز! اصلی پتہ ہے تو کیمرہ اسکین دباؤ نا بھائی! 📸😄',
+                    durationMs: 3000,
+                  })
+                }
+                onClick={() => {
+                  emitMascotEvent({
+                    mood: 'happy',
+                    en: 'Camera khul raha hai! Apni shakal nahi, Tamatar ka patta dikhana bhai! 😂📸',
+                    ur: 'کیمرہ کھل رہا ہے! اپنی شکل نہیں، ٹماٹر کا پتہ دکھانا بھائی! 😂📸',
+                    durationMs: 3500,
+                  });
+                  onOpenCameraClick();
+                }}
                 className="inline-flex items-center gap-2 px-4.5 py-3 rounded-xl bg-white hover:bg-[#edf5ef] text-[#13281c] border border-[#cbdcd0] font-semibold text-sm transition-all duration-200 hover:-translate-y-0.5 active:scale-95 cursor-pointer whitespace-nowrap shrink-0"
               >
                 <Camera className="w-4 h-4 text-[#166534] shrink-0" />
@@ -239,7 +275,15 @@ export const Hero: React.FC<HeroProps> = ({
 
               <button
                 type="button"
-                onClick={() => heroFileInputRef.current?.click()}
+                onClick={() => {
+                  emitMascotEvent({
+                    mood: 'tease',
+                    en: 'Gallery se photo nikal lo — par khabardar agar Biryani ya Aam ki photo dali! 🤣',
+                    ur: 'گیلری سے تصویر نکال لو — پر خبردار اگر بریانی یا آم کی تصویر ڈالی! 🤣',
+                    durationMs: 3200,
+                  });
+                  heroFileInputRef.current?.click();
+                }}
                 className="inline-flex items-center gap-2 px-4.5 py-3 rounded-xl bg-white hover:bg-[#edf5ef] text-[#13281c] border border-[#cbdcd0] font-semibold text-sm transition-all duration-200 hover:-translate-y-0.5 active:scale-95 cursor-pointer whitespace-nowrap shrink-0"
               >
                 <Upload className="w-4 h-4 text-[#166534] shrink-0" />
@@ -248,7 +292,15 @@ export const Hero: React.FC<HeroProps> = ({
 
               <button
                 type="button"
-                onClick={() => setIsVideoModalOpen(true)}
+                onClick={() => {
+                  emitMascotEvent({
+                    mood: 'happy',
+                    en: 'Popcorn le aao! Video guide chalne wali hai — dhyan se dekhna bhai! 🎬🍿',
+                    ur: 'پاپ کارن لے آؤ! ویڈیو گائیڈ چلنے والی ہے — دھیان سے دیکھنا بھائی! 🎬🍿',
+                    durationMs: 3200,
+                  });
+                  setIsVideoModalOpen(true);
+                }}
                 className="inline-flex items-center gap-2 px-3.5 py-3 rounded-xl text-[#14532d] hover:bg-[#edf5ef] text-sm font-medium transition-all duration-200 cursor-pointer whitespace-nowrap shrink-0"
               >
                 <Play className="w-3.5 h-3.5 fill-[#166534] text-[#166534] shrink-0" />
