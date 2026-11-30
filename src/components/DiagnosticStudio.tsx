@@ -33,7 +33,12 @@ import { DiagnosisResult, SampleLeaf } from '../types/disease';
 import { STEAM_EXHIBITION_SAMPLES } from '../data/tomatoDiseases';
 import { analyzeLeafImage, computeSensorInsights } from '../services/diseaseClassifier';
 import { useLanguage } from '../context/LanguageContext';
-import { emitMascotEvent } from '../utils/mascotEvents';
+import {
+  emitMascotEvent,
+  getMascotPersona,
+  MascotPersonaMode,
+  subscribeMascotPersona,
+} from '../utils/mascotEvents';
 import { useSensors } from '../context/SensorContext';
 import { PrintableDiagnosticReport } from './PrintableDiagnosticReport';
 import {
@@ -101,6 +106,14 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
   const [isExportingScreenshot, setIsExportingScreenshot] = useState<boolean>(false);
   const [isExportingPng, setIsExportingPng] = useState<boolean>(false);
   const [exportFeedback, setExportFeedback] = useState<string | null>(null);
+  const [stage1Roast, setStage1Roast] = useState<{
+    en: string;
+    ur: string;
+    helpfulEn: string;
+    helpfulUr: string;
+    mood: 'angry' | 'sarcastic';
+  } | null>(null);
+  const [personaMode, setPersonaMode] = useState<MascotPersonaMode>(() => getMascotPersona());
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -108,6 +121,8 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
   const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
   const audioElementRef = useRef<HTMLAudioElement | null>(null);
   const sensorContextRef = useRef(sensorContext);
+  const wrongScanStreakRef = useRef<number>(0);
+  const roastCursorRef = useRef<number>(0);
   sensorContextRef.current = sensorContext;
 
   const stopCamera = () => {
@@ -132,7 +147,9 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
   };
 
   useEffect(() => {
+    const unsubPersona = subscribeMascotPersona((mode) => setPersonaMode(mode));
     return () => {
+      unsubPersona();
       stopCamera();
       stopAudioPlayback();
     };
@@ -286,6 +303,22 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
             : 'Unable to access camera. Please allow camera permissions or upload a picture.')
       );
       setIsCameraActive(false);
+      emitMascotEvent({
+        mood: 'sarcastic',
+        pointDirection: 'left',
+        priority: 'high',
+        jiggle: true,
+        sound: 'drama',
+        burstTags: ['CAMERA?!', '🙄', '📷'],
+        en: "Oye hero! Camera permission band karke Live Scan kaise chalega?! Camera on karo ya photo upload maro! 📷🙄",
+        ur: 'اوئے ہیرو! کیمرے کی اجازت بند کر کے لائیو اسکین کیسے چلے گا؟! کیمرہ آن کرو یا تصویر اپلوڈ کرو! 📷🙄',
+        helpful: {
+          mood: 'guide',
+          en: 'Camera permission was blocked. Please allow browser camera access or switch to the Upload Photo tab. 📷🌿',
+          ur: 'کیمرے تک رسائی کی اجازت نہیں ملی۔ براؤزر میں اجازت دیں یا تصویر اپلوڈ ٹیب استعمال کریں۔ 📷🌿',
+        },
+        durationMs: 9500,
+      });
     }
   };
 
@@ -406,22 +439,158 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
       setAnalysisProgress(100);
       setIsAnalyzing(false);
 
-      if (recordToHistory) {
-        if (result.isTomatoLeaf) {
+      if (result.isTomatoLeaf) {
+        wrongScanStreakRef.current = 0;
+        setStage1Roast(null);
+
+        if (recordToHistory) {
           emitMascotEvent({
             mood: 'laugh',
             pointDirection: 'left',
-            en: `Pakda gaya!! ${result.diseaseName} (${result.confidence.toFixed(1)}%) — ab Print ya PNG nikal ke doston ko dikhao hahaha! 🎉📸`,
-            ur: `پکڑا گیا!! ${getUrduDiseaseName(result.diseaseId, result.diseaseName)} (${result.confidence.toFixed(1)}%) — اب PNG یا پرنٹ نکال لو ہاہاہا! 🎉📸`,
-            durationMs: 5200,
+            priority: 'high',
+            jiggle: true,
+            sound: 'giggle',
+            burstTags: ['HEHE!', 'MATCHED!', '🍅'],
+            en: `Pakda gaya!! ${result.diseaseName} (${result.confidence.toFixed(1)}%) — hihi ab Print ya PNG nikal ke doston ko dikhao hahaha! 🎉📸`,
+            ur: `پکڑا گیا!! ${getUrduDiseaseName(result.diseaseId, result.diseaseName)} (${result.confidence.toFixed(1)}%) — ہی ہی اب PNG یا پرنٹ نکال لو ہاہاہا! 🎉📸`,
+            helpful: {
+              mood: 'happy',
+              en: `Analysis complete: ${result.diseaseName} (${result.confidence.toFixed(1)}% certainty). Scroll down for organic treatment & PNG export. ✅🌿`,
+              ur: `تجزیہ مکمل: ${getUrduDiseaseName(result.diseaseId, result.diseaseName)} (${result.confidence.toFixed(1)}%)۔ علاج اور رپورٹ کے لیے نیچے دیکھیں۔ ✅🌿`,
+            },
+            durationMs: 10000,
           });
-        } else {
+        }
+      } else {
+        wrongScanStreakRef.current += 1;
+        roastCursorRef.current += 1;
+        const streak = wrongScanStreakRef.current;
+        const cursor = roastCursorRef.current;
+
+        const rejectionRoasts: Record<
+          string,
+          Array<{
+            mood: 'angry' | 'sarcastic';
+            en: string;
+            ur: string;
+            helpfulEn: string;
+            helpfulUr: string;
+          }>
+        > = {
+          non_tomato_leaf: [
+            {
+              mood: 'angry',
+              en: "Arre bhai ye chaare (fodder) ka plant bhi nahi hai, tamatar to door ki baat! Kya karoon main, kya bataoon tumhein?! 😤🌾",
+              ur: 'ارے بھائی یہ چارے کا پلانٹ بھی نہیں ہے، ٹماٹر تو دور کی بات! کیا کروں میں، کیا بتاؤں تمہیں؟! 😤🌾',
+              helpfulEn: `Stage 1 identified ${result.stage1.speciesCommonName} instead of a tomato leaf. Please upload a clear Solanum lycopersicum leaf.`,
+              helpfulUr: `اسٹیج 1 نے ٹماٹر کے بجائے ${result.stage1.speciesCommonName} کی شناخت کی ہے۔ براہ کرم ٹماٹر کے پتے کی تصویر اپلوڈ کریں۔`,
+            },
+            {
+              mood: 'sarcastic',
+              en: `Wah wah! ${result.stage1.speciesCommonName} pakda diya mujhe? Main Tomato Doctor hoon, sabzi mandi ka thela nahi! Asli tamatar lao himmat hai toh! 😏🥭`,
+              ur: `واہ واہ! ${result.stage1.speciesCommonName} پکڑا دیا مجھے؟ میں ٹماٹر ڈاکٹر ہوں، سبزی منڈی کا ٹھیلہ نہیں! اصلی ٹماٹر لاؤ ہمت ہے تو! 😏🥭`,
+              helpfulEn: `Non-tomato species detected (${result.stage1.speciesCommonName}). Tap a Tomato specimen button below to test disease detection.`,
+              helpfulUr: `غیر ٹماٹر پودے (${result.stage1.speciesCommonName}) کی شناخت ہوئی۔ بیماری کی تشخیص کے لیے نیچے ٹماٹر کا نمونہ آزمائیں۔`,
+            },
+            {
+              mood: 'angry',
+              en: "Oye mamu!! Har hara patta tamatar nahi hota! Bouncer ne seedha bahar phenk diya — jao kitchen se tamatar ka patta dhoond ke lao! 🔥🌿",
+              ur: 'اوئے ماموں!! ہر ہرا پتہ ٹماٹر نہیں ہوتا! باؤنسر نے سیدھا باہر پھینک دیا — جاؤ اصلی ٹماٹر کا پتہ ڈھونڈ کر لاؤ! 🔥🌿',
+              helpfulEn: 'Tomato leaves have serrated margins and compound leaflets. Please submit a genuine tomato leaf photo.',
+              helpfulUr: 'ٹماٹر کے پتوں کے کنارے کٹے ہوئے ہوتے ہیں۔ براہ کرم ٹماٹر کے پتے کی واضح تصویر پیش کریں۔',
+            },
+          ],
+          non_leaf: [
+            {
+              mood: 'angry',
+              en: "Abay yaar!! Ismein toh ek patta tak nahi hai! Kya dikha rahe ho bhai — yaar kya karoon main, kya bataoon tumhein?! 😤🚫",
+              ur: 'ابے یار!! اس میں تو ایک پتہ تک نہیں ہے! کیا دکھا رہے ہو بھائی — یار کیا کروں میں، کیا بتاؤں تمہیں؟! 😤🚫',
+              helpfulEn: 'No plant leaf tissue was detected in this photo. Please place a single tomato leaf against a simple background.',
+              helpfulUr: 'اس تصویر میں پودے کا پتہ نہیں ملا۔ براہ کرم سادہ پس منظر میں ٹماٹر کے ایک پتے کی تصویر لیں۔',
+            },
+            {
+              mood: 'sarcastic',
+              en: "Hahahaha! AI bhi sar pakad ke baith gaya ke 'bhai ismein chaare ka patta kidhar chhupa hai?!' — chalo dobara try karo! 🤣📸",
+              ur: 'ہاہاہا! اے آئی بھی سر پکڑ کر بیٹھ گیا کہ بھائی اس میں پودا کدھر چھپا ہے؟! — چلو دوبارہ ٹرائی کرو! 🤣📸',
+              helpfulEn: 'Insufficient green leaf chlorophyll detected. Upload a close-up of a tomato leaf for accurate screening.',
+              helpfulUr: 'پتے کا سبز مادہ (کلوروفل) نہیں ملا۔ درست جانچ کے لیے ٹماٹر کے پتے کی قریبی تصویر اپلوڈ کریں۔',
+            },
+            {
+              mood: 'angry',
+              en: "Oye hello?! Camera saaf karo ya chashma lagao! Tamatar ke patte ki jagah kuch aur hi chipka diya — sharam karo thodi! 🙄🍅",
+              ur: 'اوئے ہیلو؟! کیمرہ صاف کرو یا چشمہ لگاؤ! ٹماٹر کے پتے کی جگہ کچھ اور ہی چپکا دیا! 🙄🍅',
+              helpfulEn: 'Stage 1 safely filtered out a non-leaf photo to prevent false tomato disease results.',
+              helpfulUr: 'اسٹیج 1 نے غلط تشخیص سے بچانے کے لیے غیر پتے والی تصویر کو روک دیا۔',
+            },
+          ],
+          blurry: [
+            {
+              mood: 'angry',
+              en: "Oye earthquake aaya hua tha kya?! Itni dhundhli photo khinchi ke patta bhi sharma gaya! Haath seedha rakho bhai! 😵‍💫📸",
+              ur: 'اوئے زلزلہ آیا ہوا تھا کیا؟! اتنی دھندلی تصویر کھینچی کہ پتہ بھی شرما گیا! ہاتھ سیدھا رکھو بھائی! 😵‍💫📸',
+              helpfulEn: 'Image sharpness (Laplacian score) was too low. Hold your camera steady in daylight and retake the photo.',
+              helpfulUr: 'تصویر بہت دھندلی ہے۔ دن کی روشنی میں کیمرہ ساکت رکھ کر دوبارہ واضح تصویر لیں۔',
+            },
+            {
+              mood: 'sarcastic',
+              en: "Yaar kya bataoon tumhein! Aankhein band karke click kiya tha kya? 99% AI precision chahiye aur photo 144p wali! Classic! 🙄💨",
+              ur: 'یار کیا بتاؤں تمہیں! آنکھیں بند کر کے کلک کیا تھا کیا؟ اے آئی رزلٹ چاہیے اور فوٹو دھندلی! کمال ہے! 🙄💨',
+              helpfulEn: 'Motion blur obscures leaf lesions. Tap your phone screen to focus on the leaf before capturing.',
+              helpfulUr: 'دھندلے پن کی وجہ سے پتے کے دھبے واضح نہیں ہیں۔ تصویر کھینچنے سے پہلے پتے پر فوکس کریں۔',
+            },
+          ],
+          unknown_plant: [
+            {
+              mood: 'sarcastic',
+              en: "Ye kaisa ajeeb-o-gareeb patta hai bhai?! Na tamatar lag raha hai na chaara! Sahi se photo khincho, mujhe confuse kar diya! 🤨🌱",
+              ur: 'یہ کیسا عجیب و غریب پتہ ہے بھائی؟! نہ ٹماٹر لگ رہا ہے نہ چارہ! صحیح سے فوٹو کھینچو، مجھے کنفیوز کر دیا! 🤨🌱',
+              helpfulEn: 'Uncertain species match. Ensure the full serrated tomato leaflet is clearly visible and evenly lit.',
+              helpfulUr: 'پودے کی قسم واضح نہیں۔ یقینی بنائیں کہ ٹماٹر کا پورا پتہ صاف روشنی میں نظر آ رہا ہو۔',
+            },
+            {
+              mood: 'angry',
+              en: "Yaar kya karoon main tumhara?! Ye ajeeb sa patta la ke mera dimagh ghuma diya — asli tomato leaf lao na! 😤🌿",
+              ur: 'یار کیا کروں میں تمہارا؟! یہ عجیب سا پتہ لا کر میرا دماغ گھما دیا — اصلی ٹماٹر کا پتہ لاؤ نا! 😤🌿',
+              helpfulEn: 'Could not verify Solanum lycopersicum features. Try one of the verified tomato specimens below.',
+              helpfulUr: 'ٹماٹر کے پتے کے خواص کی تصدیق نہیں ہو سکی۔ نیچے دیے گئے ٹماٹر کے نمونے آزمائیں۔',
+            },
+          ],
+        };
+
+        const pool = rejectionRoasts[result.stage1.status] || rejectionRoasts.non_leaf;
+        let chosenRoast = pool[cursor % pool.length];
+
+        if (streak >= 2) {
+          chosenRoast = {
+            mood: 'angry',
+            en: `${streak}x FAIL!! Oye jaan boojh ke mera BP high kar rahe ho na?! Arre chaare ka bhi patta nahi hai — challenge hai, ab asli Tomato Leaf dikhao! 🔥😤`,
+            ur: `${streak} بار فیل!! اوئے جان بوجھ کر میرا بی پی ہائی کر رہے ہو نا؟! چیلنج ہے، اب اصلی ٹماٹر کا پتہ دکھاؤ! 🔥😤`,
+            helpfulEn: `${streak} scans rejected in a row. Try clicking 'Test Tomato Leaf (Early Blight)' below to see a confirmed Stage 2 diagnosis.`,
+            helpfulUr: `مسلسل ${streak} تصاویر مسترد ہوئیں۔ درست تشخیص دیکھنے کے لیے نیچے ٹماٹر کا نمونہ بٹن دبائیں۔`,
+          };
+        }
+
+        setStage1Roast(chosenRoast);
+
+        if (recordToHistory) {
           emitMascotEvent({
-            mood: 'sarcastic',
+            mood: chosenRoast.mood,
             pointDirection: 'left',
-            en: 'Oye mamu!! Ye Tamatar ka patta hai ya fridge ki sabzi?! Stage 1 bouncer ne seedha reject maar diya! 🙄🚫',
-            ur: 'اوئے ماموں!! یہ ٹماٹر کا پتہ ہے یا کوئی اور سبزی؟! اسٹیج 1 باؤنسر نے سیدھا ریجیکٹ کر دیا! 🙄🚫',
-            durationMs: 5200,
+            priority: 'high',
+            jiggle: true,
+            sound: 'drama',
+            burstTags:
+              chosenRoast.mood === 'angry'
+                ? ['OYE!!', 'GALAT!', '😤', '🚫']
+                : ['DRAMA!', 'BRUH...', '🙄', '🍅'],
+            en: chosenRoast.en,
+            ur: chosenRoast.ur,
+            helpful: {
+              mood: 'guide',
+              en: chosenRoast.helpfulEn,
+              ur: chosenRoast.helpfulUr,
+            },
+            durationMs: 11000,
           });
         }
       }
@@ -1076,7 +1245,7 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
                 </h3>
 
                 {/* Exact Required Instruction Message */}
-                <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-400 text-amber-950 font-semibold text-sm sm:text-base leading-relaxed mb-6">
+                <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-400 text-amber-950 font-semibold text-sm sm:text-base leading-relaxed mb-4">
                   {diagnosticResult.stage1.status === 'non_tomato_leaf' ? (
                     isUrdu
                       ? 'یہ ٹماٹر کا پتہ نہیں ہے۔ برائے مہربانی ٹماٹر کے پتے کی واضح تصویر اپلوڈ کریں۔'
@@ -1095,6 +1264,47 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
                       : "We couldn't find a plant leaf in this photo. Please upload a leaf image."
                   )}
                 </div>
+
+                {/* Tomy's Funny Dramatic Roast / Helpful Tip Banner inside Rejection Card */}
+                {stage1Roast && (
+                  <div
+                    dir={isUrdu ? 'rtl' : 'ltr'}
+                    className={`mb-6 p-3.5 rounded-2xl border-2 flex items-start gap-3 text-left shadow-xs ${
+                      personaMode === 'helpful'
+                        ? 'bg-emerald-50 border-emerald-300 text-emerald-950'
+                        : stage1Roast.mood === 'angry'
+                        ? 'bg-red-50 border-red-300 text-red-950'
+                        : 'bg-amber-50 border-amber-400 text-amber-950'
+                    }`}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="w-8 h-8 rounded-full bg-white border border-current flex items-center justify-center shrink-0 text-base shadow-2xs"
+                    >
+                      {personaMode === 'helpful' ? '🌱' : stage1Roast.mood === 'angry' ? '😤' : '🙄'}
+                    </span>
+                    <div className={isUrdu ? 'text-right font-urdu' : 'text-left'}>
+                      <div className="text-[11px] font-mono uppercase tracking-wider font-extrabold opacity-80 mb-0.5">
+                        {personaMode === 'helpful'
+                          ? isUrdu
+                            ? 'ٹومی کا مشورہ 🌱'
+                            : "Tomy's Helpful Tip 🌱"
+                          : isUrdu
+                          ? 'ٹومی کا ڈرامہ الرٹ 🍅'
+                          : "Tomy's Drama Roast 🍅"}
+                      </div>
+                      <p className="text-xs sm:text-sm font-bold leading-snug">
+                        {personaMode === 'helpful'
+                          ? isUrdu
+                            ? stage1Roast.helpfulUr
+                            : stage1Roast.helpfulEn
+                          : isUrdu
+                          ? stage1Roast.ur
+                          : stage1Roast.en}
+                      </p>
+                    </div>
+                  </div>
+                )}
 
                 {/* Detailed Botanical Diagnostics of Why Rejection Occurred */}
                 <div className="p-5 bg-white rounded-2xl border border-[#cbdcd0] text-xs text-[#3d5947] mb-6 text-left">
@@ -1161,6 +1371,15 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
                   <button
                     onClick={() => {
                       setActiveInputTab('samples');
+                      emitMascotEvent({
+                        mood: 'happy',
+                        jiggle: true,
+                        sound: 'giggle',
+                        burstTags: ['SHABAASH!', '🍅', '✨'],
+                        en: "Haan ab aayi na line pe! Chalo asli Tomato Leaf scan karte hain! 😄🍅",
+                        ur: 'ہاں اب آئے نا لائن پر! چلو اصلی ٹماٹر کا پتہ اسکین کرتے ہیں! 😄🍅',
+                        durationMs: 3600,
+                      });
                       handleSelectSample(STEAM_EXHIBITION_SAMPLES[0]);
                     }}
                     className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs rounded-xl shadow-sm transition-all flex items-center gap-2"
@@ -1172,6 +1391,15 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
                   <button
                     onClick={() => {
                       setActiveInputTab('samples');
+                      emitMascotEvent({
+                        mood: 'laugh',
+                        jiggle: true,
+                        sound: 'giggle',
+                        burstTags: ['HEHE!', 'FRESH!', '🌿'],
+                        en: "Shukar hai! Healthy Tamatar laaye ho — mera dil khush ho gaya hihi! 💚✨",
+                        ur: 'شکر ہے! صحت مند ٹماٹر لائے ہو — میرا دل خوش ہو گیا ہی ہی! 💚✨',
+                        durationMs: 3600,
+                      });
                       handleSelectSample(STEAM_EXHIBITION_SAMPLES[1]);
                     }}
                     className="px-5 py-2.5 bg-white border border-[#cbdcd0] hover:bg-[#edf5ef] text-[#13281c] font-semibold text-xs rounded-xl transition-all"

@@ -141,6 +141,8 @@ export const ScrollToTopButton: React.FC = () => {
       onMouseEnter={() =>
         emitMascotEvent({
           mood: 'tease',
+          jiggle: true,
+          burstTags: ['RACE?!', '🕊️', '😂'],
           en: 'Oye kabootar bhai! Chalo upar Hero tak race lagate hain — kaun jeetega? 🕊️😂',
           ur: 'اوئے کبوتر بھائی! چلو اوپر ہیرو تک ریس لگاتے ہیں — کون جیتے گا؟ 🕊️😂',
           durationMs: 2800,
@@ -149,6 +151,9 @@ export const ScrollToTopButton: React.FC = () => {
       onClick={() => {
         emitMascotEvent({
           mood: 'laugh',
+          jiggle: true,
+          sound: 'giggle',
+          burstTags: ['WEEEE!', '🚀', 'HAHA!'],
           en: 'Udd chala kabootar! Hold tight — upar jaa rahe hain wapas hahaha! 🚀🕊️',
           ur: 'اڑ چلا کبوتر! کس کر پکڑ لو — اوپر جا رہے ہیں واپس ہاہاہا! 🚀🕊️',
           durationMs: 2600,

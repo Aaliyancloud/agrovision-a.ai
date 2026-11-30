@@ -1814,6 +1814,104 @@ img,
   animation: mascot-sarcastic-tilt 2.2s ease-in-out infinite;
 }
 
+@keyframes mascot-jelly-jiggle {
+  0% {
+    transform: scale(1, 1) rotate(0deg);
+  }
+  18% {
+    transform: scale(1.18, 0.84) rotate(-5deg);
+  }
+  36% {
+    transform: scale(0.86, 1.15) rotate(5deg);
+  }
+  54% {
+    transform: scale(1.11, 0.91) rotate(-3.5deg);
+  }
+  72% {
+    transform: scale(0.94, 1.07) rotate(2.5deg);
+  }
+  88% {
+    transform: scale(1.04, 0.97) rotate(-1deg);
+  }
+  100% {
+    transform: scale(1, 1) rotate(0deg);
+  }
+}
+
+.mascot-jelly-jiggle {
+  transform-box: fill-box;
+  transform-origin: center 80%;
+  animation: mascot-jelly-jiggle 620ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes mascot-giggle-pop {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0) scale(0.45) rotate(-10deg);
+  }
+  22% {
+    opacity: 1;
+    transform: translate3d(calc(var(--burst-dx, 14px) * 0.45), calc(var(--burst-dy, -36px) * 0.45), 0) scale(1.14) rotate(7deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--burst-dx, 18px), var(--burst-dy, -62px), 0) scale(0.88) rotate(-6deg);
+  }
+}
+
+.mascot-giggle-pop {
+  animation: mascot-giggle-pop 960ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes mascot-leaf-bob {
+  0%, 100% {
+    transform: rotate(-3deg);
+  }
+  50% {
+    transform: rotate(5deg);
+  }
+}
+
+.mascot-leaf-bob {
+  transform-box: fill-box;
+  transform-origin: 50% 95%;
+  animation: mascot-leaf-bob 1.9s ease-in-out infinite;
+}
+
+@keyframes mascot-feet-tap {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -3px, 0) rotate(-3deg);
+  }
+}
+
+.mascot-feet-tap {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mascot-feet-tap 0.85s ease-in-out infinite;
+}
+
+@keyframes mascot-sweat-drop {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -4px, 0) scale(0.7);
+  }
+  35% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0) scale(1.05);
+  }
+}
+
+.mascot-sweat-drop {
+  animation: mascot-sweat-drop 1.05s ease-in infinite;
+}
+
 .mascot-haha-1 {
   animation: mascot-haha-float 1.15s ease-out infinite;
 }
@@ -1913,6 +2011,10 @@ img,
 .calm-mode .mascot-anim-sarcastic,
 .calm-mode .mascot-anim-shocked,
 .calm-mode .mascot-anim-angry,
+.calm-mode .mascot-jelly-jiggle,
+.calm-mode .mascot-leaf-bob,
+.calm-mode .mascot-feet-tap,
+.calm-mode .mascot-sweat-drop,
 .calm-mode .mascot-arm-point-left,
 .calm-mode .mascot-arm-point-right,
 .calm-mode .mascot-arm-wave,
@@ -1934,6 +2036,10 @@ img,
   .mascot-anim-sarcastic,
   .mascot-anim-shocked,
   .mascot-anim-angry,
+  .mascot-jelly-jiggle,
+  .mascot-leaf-bob,
+  .mascot-feet-tap,
+  .mascot-sweat-drop,
   .mascot-arm-point-left,
   .mascot-arm-point-right,
   .mascot-arm-wave,

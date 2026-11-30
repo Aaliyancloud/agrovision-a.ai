@@ -144,25 +144,46 @@ export const SmartSensorSection: React.FC<SmartSensorSectionProps> = ({ onScanCl
                         emitMascotEvent({
                           mood: 'laugh',
                           pointDirection: 'left',
-                          en: 'Wah 58% pani aur 6.4 pH! Aisi mitti mein to main dance karunga hahaha! 💃🌱',
-                          ur: 'واہ 58% پانی اور 6.4 پی ایچ! ایسی مٹی میں تو میں ڈانس کروں گا ہاہاہا! 💃🌱',
-                          durationMs: 4200,
+                          jiggle: true,
+                          sound: 'giggle',
+                          en: 'Wah 58% pani aur 6.4 pH! Pehli baar sahi gardening ki hai tumne — chalo main khushi se dance karunga hahaha! 💃🌱',
+                          ur: 'واہ 58% پانی اور 6.4 پی ایچ! پہلی بار صحیح گارڈننگ کی ہے تم نے — چلو میں خوشی سے ڈانس کروں گا ہاہاہا! 💃🌱',
+                          helpful: {
+                            mood: 'happy',
+                            en: 'Optimal settings active (58% moisture, 6.4 pH)—ideal root environment for tomato nutrient uptake! 💚🌱',
+                            ur: 'مثالی حالت فعال (58% نمی، 6.4 پی ایچ)—ٹماٹر کی جڑوں اور نشوونما کے لیے بہترین ماحول! 💚🌱',
+                          },
+                          durationMs: 9000,
                         });
                       } else if (preset.id === 'waterlogged_acidic') {
                         emitMascotEvent({
                           mood: 'angry',
                           pointDirection: 'left',
-                          en: 'Bachao!! 86% pani daal ke swimming pool bana diya hai kya?! Fungus party kar rahi hai! 🏊‍♂️😤',
-                          ur: 'بچاؤ!! 86% پانی ڈال کر سوئمنگ پول بنا دیا ہے کیا؟! فنگس پارٹی کر رہی ہے! 🏊‍♂️😤',
-                          durationMs: 4800,
+                          jiggle: true,
+                          sound: 'drama',
+                          en: 'Bachao!! 86% pani daal ke swimming pool bana diya hai kya?! Machhliyan paalni hain ya tamatar?! Fungus party kar rahi hai! 🏊‍♂️😤',
+                          ur: 'بچاؤ!! 86% پانی ڈال کر سوئمنگ پول بنا دیا ہے کیا؟! مچھلیاں پالنی ہیں یا ٹماٹر؟! فنگس پارٹی کر رہی ہے! 🏊‍♂️😤',
+                          helpful: {
+                            mood: 'guide',
+                            en: 'Warning: 86% moisture & acidic 5.2 pH stress roots and accelerate blight. Pause watering and improve drainage. ⚠️💧',
+                            ur: 'انتباہ: 86% نمی اور 5.2 تیزابی پی ایچ جڑوں کو نقصان پہنچاتے ہیں۔ پانی روکیں اور نکاسی بہتر بنائیں۔ ⚠️💧',
+                          },
+                          durationMs: 9500,
                         });
                       } else {
                         emitMascotEvent({
                           mood: 'sarcastic',
                           pointDirection: 'left',
-                          en: "Oh great, Sahara Desert bana diya pot ko! Phir bologe 'why is my tomato crispy' bestie? 🏜️🙄",
-                          ur: 'واہ بھائی، گملے کو صحرا بنا دیا! پھر بولو گے میرا ٹماٹر سوکھ کیوں گیا؟ 🏜️🙄',
-                          durationMs: 4800,
+                          jiggle: true,
+                          sound: 'drama',
+                          en: "Oh great, Sahara Desert bana diya pot ko! Phir bologe 'why is my tomato crispy' bestie — hadd hoti hai laaparwahi ki! 🏜️🙄",
+                          ur: 'واہ بھائی، گملے کو صحرا بنا دیا! پھر بولو گے میرا ٹماٹر سوکھ کیوں گیا — حد ہوتی ہے لاپرواہی کی! 🏜️🙄',
+                          helpful: {
+                            mood: 'guide',
+                            en: 'Drought & alkaline preset (24% moisture, 7.9 pH): roots face micronutrient lockout—apply morning drip watering. 💧🧪',
+                            ur: 'خشک سالی اور الکلین حالت (24% نمی، 7.9 پی ایچ): صبح جڑوں میں پانی دیں اور مٹی کا پی ایچ متوازن کریں۔ 💧🧪',
+                          },
+                          durationMs: 9500,
                         });
                       }
                     }}
@@ -184,9 +205,14 @@ export const SmartSensorSection: React.FC<SmartSensorSectionProps> = ({ onScanCl
                   emitMascotEvent({
                     mood: 'happy',
                     pointDirection: 'left',
-                    en: 'Chalo sab reset! Mitti dobara fresh aur set ho gayi! 🔄🌱',
-                    ur: 'چلو سب ری سیٹ! مٹی دوبارہ فریش اور سیٹ ہو گئی! 🔄🌱',
-                    durationMs: 3200,
+                    en: 'Chalo sab reset! Mitti dobara fresh aur set ho gayi — ab kharab mat karna! 🔄🌱',
+                    ur: 'چلو سب ری سیٹ! مٹی دوبارہ فریش اور سیٹ ہو گئی — اب خراب مت کرنا! 🔄🌱',
+                    helpful: {
+                      mood: 'happy',
+                      en: 'Sensors reset to baseline optimal values (58% VWC, 6.4 pH). 🔄🌱',
+                      ur: 'سینسرز دوبارہ مثالی بنیادی سطح (58% نمی، 6.4 پی ایچ) پر سیٹ کر دیے گئے ہیں۔ 🔄🌱',
+                    },
+                    durationMs: 8000,
                   });
                 }}
                 className="px-3.5 py-2.5 text-xs font-semibold text-[#3d5947] hover:text-[#13281c] bg-[#faf8f2] hover:bg-[#edf5ef] border border-[#cbdcd0] rounded-xl transition-colors flex items-center gap-1.5 shrink-0"
@@ -246,7 +272,12 @@ export const SmartSensorSection: React.FC<SmartSensorSectionProps> = ({ onScanCl
                         pointDirection: 'left',
                         en: "Moisture sensor band? Ungli mitti mein daal ke 'vibes' se check karoge kya ab?! 🙄💧",
                         ur: 'نمی کا سینسر بند؟ اب انگلی مٹی میں ڈال کر اندازے سے چیک کرو گے کیا؟! 🙄💧',
-                        durationMs: 4000,
+                        helpful: {
+                          mood: 'guide',
+                          en: 'Moisture sensor turned off. AI diagnosis will rely strictly on leaf photo features. 💧📷',
+                          ur: 'نمی کا سینسر بند کر دیا گیا ہے۔ اب تشخیص صرف پتے کی تصویر پر مبنی ہوگی۔ 💧📷',
+                        },
+                        durationMs: 8500,
                       });
                     }
                   }}
@@ -369,7 +400,12 @@ export const SmartSensorSection: React.FC<SmartSensorSectionProps> = ({ onScanCl
                         pointDirection: 'left',
                         en: "pH probe off kar diya? Chalo theek hai, zabaan se mitti chakh ke dekh lena phir! 😏🧪",
                         ur: 'پی ایچ سینسر بند کر دیا؟ چلو ٹھیک ہے، اب مٹی کا ذائقہ خود چکھ لینا پھر! 😏🧪',
-                        durationMs: 4000,
+                        helpful: {
+                          mood: 'guide',
+                          en: 'Soil pH sensor disabled. Turn it back on anytime to factor nutrient availability into scans. 🧪🌿',
+                          ur: 'مٹی کا پی ایچ سینسر بند کر دیا گیا ہے۔ غذائی اجزاء کی تشخیص شامل کرنے کے لیے دوبارہ آن کر سکتے ہیں۔ 🧪🌿',
+                        },
+                        durationMs: 8500,
                       });
                     }
                   }}

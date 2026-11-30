@@ -135,9 +135,15 @@ export const Navbar: React.FC<NavbarProps> = ({ onScanClick }) => {
             onMouseEnter={() =>
               emitMascotEvent({
                 mood: 'happy',
-                en: 'Mobile App khol rahe ho? Khet mein jaa ke live tamatar scan marna bhai! 📱🌾',
-                ur: 'موبائل ایپ کھول رہے ہو؟ کھیت میں جا کر لائیو ٹماٹر اسکین مارنا بھائی! 📱🌾',
-                durationMs: 3200,
+                priority: 'passive',
+                en: 'Mobile App khol rahe ho? Khet mein jaa ke live tamatar scan marna bhai, sirf download karke chhod mat dena! 📱🌾',
+                ur: 'موبائل ایپ کھول رہے ہو؟ کھیت میں جا کر لائیو ٹماٹر اسکین مارنا بھائی، صرف انسٹال کر کے چھوڑ مت دینا! 📱🌾',
+                helpful: {
+                  mood: 'happy',
+                  en: 'Open the AgroVision AI mobile companion to scan tomato plants directly in the field. 📱🌿',
+                  ur: 'کھیت میں ٹماٹر کے پودوں کا براہِ راست معائنہ کرنے کے لیے ایگرو وژن موبائل ایپ کھولیں۔ 📱🌿',
+                },
+                durationMs: 8000,
               })
             }
             className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 sm:py-2 text-xs font-semibold text-[#14532d] bg-[#faf8f2] hover:bg-white border border-[#a5c6b1] rounded-xl shadow-2xs transition-all shrink-0 whitespace-nowrap"

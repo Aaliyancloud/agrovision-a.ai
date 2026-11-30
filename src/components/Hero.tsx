@@ -226,18 +226,33 @@ export const Hero: React.FC<HeroProps> = ({
                   emitMascotEvent({
                     mood: 'tease',
                     pointDirection: 'left',
-                    en: "Oye! Ye 'Scan a Tomato Leaf' dabao na, dekho kya jadoo hota hai! 👀✨",
-                    ur: 'اوئے! یہ ٹماٹر کے پتے والا اسکین بٹن دباؤ نا، دیکھو کیا جادو ہوتا ہے! 👀✨',
-                    durationMs: 3200,
+                    priority: 'passive',
+                    en: "Oye! Ye 'Scan a Tomato Leaf' dabao na, warna main yahin khara ghoorta rahunga! 👀✨",
+                    ur: 'اوئے! یہ ٹماٹر کے پتے والا اسکین بٹن دباؤ نا، رنگ بدلتے دیکھو! 👀✨',
+                    helpful: {
+                      mood: 'happy',
+                      en: "Click 'Scan a Tomato Leaf' to jump directly to the AI plant health checker. 🌱✨",
+                      ur: "اے آئی پلانٹ ہیلتھ چیکر پر جانے کے لیے 'ٹماٹر کے پتے کا اسکین' بٹن دبائیں۔ 🌱✨",
+                    },
+                    durationMs: 8500,
                   })
                 }
                 onClick={() => {
                   emitMascotEvent({
                     mood: 'happy',
                     pointDirection: 'left',
-                    en: 'Chalo chalo! Seedha Live AI Scanner pe chalte hain — rocket mode ON! 🚀🍅',
-                    ur: 'چلو چلو! سیدھا لائیو اے آئی اسکینر پر چلتے ہیں — راکٹ موڈ آن! 🚀🍅',
-                    durationMs: 3600,
+                    priority: 'high',
+                    jiggle: true,
+                    sound: 'giggle',
+                    burstTags: ['SCAN!', '🚀', '🍅'],
+                    en: 'Chalo chalo! Seedha Live AI Scanner pe chalte hain — ab patta scan karke dekho maza aaega! 🚀🍅',
+                    ur: 'چلو چلو! سیدھا لائیو اے آئی اسکینر پر چلتے ہیں — اب پتہ اسکین کر کے دیکھو مزہ آئے گا! 🚀🍅',
+                    helpful: {
+                      mood: 'happy',
+                      en: 'Scrolling down to the Diagnostic Studio! Pick a sample, upload a photo, or open your camera. 🚀🍅',
+                      ur: 'تشخیصی اسٹوڈیو کی طرف جا رہے ہیں! نمونہ منتخب کریں، تصویر اپلوڈ کریں یا کیمرہ کھولیں۔ 🚀🍅',
+                    },
+                    durationMs: 8500,
                   });
                   onScanClick();
                 }}
@@ -253,17 +268,31 @@ export const Hero: React.FC<HeroProps> = ({
                   emitMascotEvent({
                     mood: 'tease',
                     pointDirection: 'left',
-                    en: 'Smile please! Asli patta hai to Camera Scan dabao na bhai! 📸😄',
-                    ur: 'اسمائل پلیز! اصلی پتہ ہے تو کیمرہ اسکین دباؤ نا بھائی! 📸😄',
-                    durationMs: 3000,
+                    priority: 'passive',
+                    en: 'Smile please! Asli tamatar ka patta hai toh Camera Scan dabao — shakal mat dikha dena galti se! 📸😂',
+                    ur: 'اسمائل پلیز! اصلی ٹماٹر کا پتہ ہے تو کیمرہ اسکین دباؤ — غلطی سے شکل مت دکھا دینا! 📸😂',
+                    helpful: {
+                      mood: 'guide',
+                      en: 'Use Camera Scan to inspect a fresh tomato leaf live in bright daylight. 📸🌿',
+                      ur: 'تازہ ٹماٹر کے پتے کا لائیو معائنہ کرنے کے لیے کیمرہ اسکین استعمال کریں۔ 📸🌿',
+                    },
+                    durationMs: 8500,
                   })
                 }
                 onClick={() => {
                   emitMascotEvent({
                     mood: 'happy',
-                    en: 'Camera khul raha hai! Apni shakal nahi, Tamatar ka patta dikhana bhai! 😂📸',
-                    ur: 'کیمرہ کھل رہا ہے! اپنی شکل نہیں، ٹماٹر کا پتہ دکھانا بھائی! 😂📸',
-                    durationMs: 3500,
+                    priority: 'high',
+                    jiggle: true,
+                    sound: 'boop',
+                    en: 'Camera khul raha hai! Apni selfie nahi, Tamatar ka patta dikhana bhai! 😂📸',
+                    ur: 'کیمرہ کھل رہا ہے! اپنی سیلفی نہیں، ٹماٹر کا پتہ دکھانا بھائی! 😂📸',
+                    helpful: {
+                      mood: 'guide',
+                      en: 'Opening Live Camera! Center a single tomato leaf inside the frame for analysis. 📸🌿',
+                      ur: 'لائیو کیمرہ کھل رہا ہے! تجزیے کے لیے ٹماٹر کے ایک پتے کو فریم کے درمیان رکھیں۔ 📸🌿',
+                    },
+                    durationMs: 8500,
                   });
                   onOpenCameraClick();
                 }}
@@ -278,9 +307,16 @@ export const Hero: React.FC<HeroProps> = ({
                 onClick={() => {
                   emitMascotEvent({
                     mood: 'tease',
-                    en: 'Gallery se photo nikal lo — par khabardar agar Biryani ya Aam ki photo dali! 🤣',
-                    ur: 'گیلری سے تصویر نکال لو — پر خبردار اگر بریانی یا آم کی تصویر ڈالی! 🤣',
-                    durationMs: 3200,
+                    priority: 'high',
+                    jiggle: true,
+                    en: 'Gallery se photo nikal lo — par khabardar agar Biryani, Aam ya chappal ki photo dali! 🤣',
+                    ur: 'گیلری سے تصویر نکال لو — پر خبردار اگر بریانی، آم یا غلط تصویر ڈالی! 🤣',
+                    helpful: {
+                      mood: 'guide',
+                      en: 'Select a clear JPG, PNG, or WEBP photo of your tomato leaf for instant two-stage analysis. 📁🌿',
+                      ur: 'فوری دو مرحلہ جاتی تجزیے کے لیے ٹماٹر کے پتے کی واضح تصویر منتخب کریں۔ 📁🌿',
+                    },
+                    durationMs: 8500,
                   });
                   heroFileInputRef.current?.click();
                 }}
@@ -295,9 +331,15 @@ export const Hero: React.FC<HeroProps> = ({
                 onClick={() => {
                   emitMascotEvent({
                     mood: 'happy',
-                    en: 'Popcorn le aao! Video guide chalne wali hai — dhyan se dekhna bhai! 🎬🍿',
-                    ur: 'پاپ کارن لے آؤ! ویڈیو گائیڈ چلنے والی ہے — دھیان سے دیکھنا بھائی! 🎬🍿',
-                    durationMs: 3200,
+                    priority: 'high',
+                    en: 'Popcorn le aao! Video guide chalne wali hai — thoda dhyan se dekhna bhai! 🎬🍿',
+                    ur: 'پاپ کارن لے آؤ! ویڈیو گائیڈ چلنے والی ہے — ذرا دھیان سے دیکھنا بھائی! 🎬🍿',
+                    helpful: {
+                      mood: 'happy',
+                      en: 'Opening the step-by-step video walkthrough on capturing clear leaf photos. 🎬🌿',
+                      ur: 'واضح تصویر لینے اور اسکینر استعمال کرنے کی ویڈیو گائیڈ کھل رہی ہے۔ 🎬🌿',
+                    },
+                    durationMs: 8000,
                   });
                   setIsVideoModalOpen(true);
                 }}

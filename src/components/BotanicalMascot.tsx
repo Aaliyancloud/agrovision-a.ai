@@ -1,8 +1,14 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronDown, ChevronUp } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useMotion } from '../context/MotionContext';
-import { MascotMood, subscribeMascotEvents } from '../utils/mascotEvents';
+import {
+  getMascotPersona,
+  MascotMood,
+  MascotPersonaMode,
+  subscribeMascotEvents,
+  subscribeMascotPersona,
+} from '../utils/mascotEvents';
+import { playMascotSound } from '../utils/mascotSounds';
 
 interface TourStageConfig {
   id: string;
@@ -13,6 +19,9 @@ interface TourStageConfig {
   mood: MascotMood;
   en: string;
   ur: string;
+  helpfulMood: MascotMood;
+  helpfulEn: string;
+  helpfulUr: string;
 }
 
 interface AirParticle {
@@ -26,6 +35,16 @@ interface AirParticle {
   angle: number;
 }
 
+interface GiggleBurst {
+  id: number;
+  text: string;
+  x: number;
+  y: number;
+  dx: number;
+  dy: number;
+  color: string;
+}
+
 const TOUR_STAGES: TourStageConfig[] = [
   {
     id: 'hero',
@@ -36,6 +55,9 @@ const TOUR_STAGES: TourStageConfig[] = [
     mood: 'tease',
     en: "Oye hero! Upar 'Scan a Tomato Leaf', Camera ya Upload dabao na — warna main yahin khara ghoorta rahunga! 👀🍅",
     ur: "اوئے ہیرو! اوپر 'ٹماٹر کے پتے کا اسکین'، کیمرہ یا فوٹو اپلوڈ دبائیں — ورنہ میں یہیں کھڑا گھورتا رہوں گا! 👀🍅",
+    helpfulMood: 'happy',
+    helpfulEn: "Welcome! Tap 'Scan a Tomato Leaf', Camera Scan, or Upload Photo to inspect your tomato leaf health. 🌱🍅",
+    helpfulUr: "خوش آمدید! اپنے ٹماٹر کے پتے کا معائنہ کرنے کے لیے 'اسکین'، 'کیمرہ' یا 'تصویر اپلوڈ' بٹن دبائیں۔ 🌱🍅",
   },
   {
     id: 'why-leaves',
@@ -43,9 +65,12 @@ const TOUR_STAGES: TourStageConfig[] = [
     side: 'left',
     verticalRatio: 0.56,
     point: 'right',
-    mood: 'guide',
-    en: "Suno bhai! Bimari pehle patte pe aati hai — warna jab tamatar kharab hoga to sirf chatni banegi! 😂🌿",
-    ur: 'سنو بھائی! بیماری پہلے پتے پر آتی ہے — ورنہ جب ٹماٹر خراب ہو گا تو صرف چٹنی ہی بنے گی! 😂🌿',
+    mood: 'sarcastic',
+    en: "Suno bhai! Bimari pehle patte pe aati hai — warna jab tamatar sarh jaega na, tab sirf chatni hi banegi tumhari farming ki! 😂🌿",
+    ur: 'سنو بھائی! بیماری پہلے پتے پر آتی ہے — ورنہ جب ٹماٹر سڑ جائے گا نا، تب صرف چٹنی ہی بنے گی! 😂🌿',
+    helpfulMood: 'guide',
+    helpfulEn: 'Foliage reveals early fungal and viral symptoms days before fruits spoil—catching signs on leaves saves yield. 🌿✨',
+    helpfulUr: 'پھل خراب ہونے سے کئی دن پہلے پتے بیماری کی ابتدائی علامات دکھاتے ہیں—وقت پر جانچ فصل بچاتی ہے۔ 🌿✨',
   },
   {
     id: 'weather',
@@ -53,9 +78,12 @@ const TOUR_STAGES: TourStageConfig[] = [
     side: 'right',
     verticalRatio: 0.52,
     point: 'left',
-    mood: 'guide',
-    en: "Mausam check karo! Zara 'Sindh Belt' dabao aur dekho 78% garmi-nemi mein meri shakal kaise laal hoti hai! 🥵🌦️",
-    ur: "موسم چیک کرو! ذرا 'سندھ بیلٹ' دباؤ اور دیکھو 78% گرمی نمی میں میری شکل کیسے لال ہوتی ہے! 🥵🌦️",
+    mood: 'sarcastic',
+    en: "Mausam dekho! Zara 'Sindh Belt' dabao — 78% garmi-nemi mein tum AC mein baithe ho aur bechara tamatar ubal raha hai! 🥵🌦️",
+    ur: "موسم دیکھو! ذرا 'سندھ بیلٹ' دباؤ — 78% گرمی نمی میں تم اے سی میں بیٹھے ہو اور بیچارہ ٹماٹر ابل رہا ہے! 🥵🌦️",
+    helpfulMood: 'guide',
+    helpfulEn: "Switch microclimate zones like Punjab Plains or Sindh Belt to preview real-time blight humidity alerts. 🌦️📊",
+    helpfulUr: 'پنجاب یا سندھ بیلٹ منتخب کر کے نمی اور جھلساؤ کے موسمی خطرات کا فوری جائزہ لیں۔ 🌦️📊',
   },
   {
     id: 'inside-leaf',
@@ -64,8 +92,11 @@ const TOUR_STAGES: TourStageConfig[] = [
     verticalRatio: 0.58,
     point: 'right',
     mood: 'guide',
-    en: "X-Ray chashma pehn lo! Chalo patte ke andar jhaank ke dekhein ke fungus kahan chhup ke baithi hai! 🔍🔬",
-    ur: 'ایکس رے چشمہ پہن لو! چلو پتے کے اندر جھانک کر دیکھیں کہ فنگس کہاں چھپ کر بیٹھی ہے! 🔍🔬',
+    en: "X-Ray chashma pehn lo! Chalo patte ke andar jhaank ke dekhein ke fungus tumhari laaparwahi pe party kahan kar rahi hai! 🔍🔬",
+    ur: 'ایکس رے چشمہ پہن لو! چلو پتے کے اندر جھانک کر دیکھیں کہ فنگس تمہاری لاپرواہی پر پارٹی کہاں کر رہی ہے! 🔍🔬',
+    helpfulMood: 'guide',
+    helpfulEn: 'Explore cellular leaf layers here to understand how lesions disrupt chlorophyll and moisture transport. 🔍🔬',
+    helpfulUr: 'پتے کی اندرونی تہوں کا معائنہ کریں تاکہ سمجھ سکیں کہ دھبے کلوروفل اور خلیات کو کیسے متاثر کرتے ہیں۔ 🔍🔬',
   },
   {
     id: 'smart-sensors',
@@ -73,9 +104,12 @@ const TOUR_STAGES: TourStageConfig[] = [
     side: 'right',
     verticalRatio: 0.48,
     point: 'left',
-    mood: 'guide',
-    en: "Mitti ke sliders hilao! Zyada pani dala to main doob jaunga, aur bilkul sukha diya to papad ban jaunga! 💧🤣",
-    ur: 'مٹی کے سلائیڈر ہلاؤ! زیادہ پانی ڈالا تو میں ڈوب جاؤں گا، اور خشک رکھا تو پاپڑ بن جاؤں گا! 💧🤣',
+    mood: 'sarcastic',
+    en: "Mitti ke sliders hilao! Subah shaam balti bhar ke pani daal dete ho, phir kehte ho 'pata nahi roots kyun gal gayin'! 💧🤣",
+    ur: 'مٹی کے سلائیڈر ہلاؤ! صبح شام بالٹی بھر پانی ڈال دیتے ہو، پھر کہتے ہو پتا نہیں جڑیں کیوں گل گئیں! 💧🤣',
+    helpfulMood: 'guide',
+    helpfulEn: 'Adjust Soil Moisture and Soil pH sliders to correlate root-zone stress with your leaf scan results. 💧🧪',
+    helpfulUr: 'مٹی کی نمی اور پی ایچ کے سلائیڈر سیٹ کریں تاکہ جڑوں کے دباؤ کا تشخیص سے درست تعلق جڑ سکے۔ 💧🧪',
   },
   {
     id: 'care-library',
@@ -84,8 +118,11 @@ const TOUR_STAGES: TourStageConfig[] = [
     verticalRatio: 0.54,
     point: 'right',
     mood: 'guide',
-    en: "Tamatar Hospital khul gaya! Yahan 10 bimarion ka desi ilaj aur neem spray recipes free mil rahi hain! 🏥🌿",
-    ur: 'ٹماٹر ہسپتال کھل گیا! یہاں 10 بیماریوں کا دیسی علاج اور نیم اسپرے نسخے بالکل مفت مل رہے ہیں! 🏥🌿',
+    en: "Tamatar Hospital khul gaya! Yahan 10 bimarion ka desi ilaj aur neem spray recipes free mil rahi hain — Google ke totke chhodo! 🏥🌿",
+    ur: 'ٹماٹر ہسپتال کھل گیا! یہاں 10 بیماریوں کا دیسی علاج اور نیم اسپرے نسخے مفت مل رہے ہیں — گوگل کے ٹوٹکے چھوڑو! 🏥🌿',
+    helpfulMood: 'happy',
+    helpfulEn: 'Browse all 10 tomato conditions with verified organic care recipes and tap any card to test in the scanner. 🏥🌿',
+    helpfulUr: 'تمام 10 بیماریوں کی علامات اور نامیاتی علاج کی تراکیب یہاں دیکھیں اور براہِ راست اسکینر میں ٹیسٹ کریں۔ 🏥🌿',
   },
   {
     id: 'diagnostic',
@@ -94,8 +131,11 @@ const TOUR_STAGES: TourStageConfig[] = [
     verticalRatio: 0.34,
     point: 'left',
     mood: 'tease',
-    en: "Asli AI Scanner! Aam (Mango) ya dhundhli photo daal ke dekho — Stage 1 bouncer foran bahar phenk dega! 😎📸",
-    ur: 'اصلی اے آئی اسکینر! آم یا دھندلی تصویر ڈال کر دیکھو — اسٹیج 1 باؤنسر فوراً باہر پھینک دے گا! 😎📸',
+    en: "Aa gaye Scan button pe! Yaar ek patta scan karke toh dekho maza aaega — warna main yahin khara ghoorta rahunga! Aam ya chappal ki photo daali toh Stage 1 bouncer bahar phenk dega! 😎📸",
+    ur: 'آ گئے اسکین سیکشن پر! یار ایک پتہ اسکین کر کے تو دیکھو مزہ آئے گا — ورنہ میں یہیں کھڑا گھورتا رہوں گا! آم یا غلط تصویر ڈالی تو باؤنسر باہر پھینک دے گا! 😎📸',
+    helpfulMood: 'happy',
+    helpfulEn: 'Ready to scan! Choose a test leaf, upload a photo, or open your live camera for two-stage AI verification. 📸✨',
+    helpfulUr: 'اسکین کے لیے تیار! نمونہ منتخب کریں، تصویر اپلوڈ کریں یا لائیو کیمرہ کھول کر دو مرحلہ جاتی تشخیص حاصل کریں۔ 📸✨',
   },
   {
     id: 'how-ai-sees',
@@ -103,9 +143,12 @@ const TOUR_STAGES: TourStageConfig[] = [
     side: 'left',
     verticalRatio: 0.55,
     point: 'right',
-    mood: 'guide',
-    en: "AI tukka nahi maarta bhai! Pehle rang aur shape check karta hai, phir doctor ban ke ilaj batata hai! 🧠✨",
-    ur: 'اے آئی تکا نہیں مارتا بھائی! پہلے رنگ اور شکل چیک کرتا ہے، پھر ڈاکٹر بن کر علاج بتاتا ہے! 🧠✨',
+    mood: 'sarcastic',
+    en: "AI tumhari tarah tukka nahi maarta bhai! Pehle check karta hai ke tamatar hai bhi ya nahi, phir doctor ban ke ilaj batata hai! 🧠✨",
+    ur: 'اے آئی تمہاری طرح تکا نہیں مارتا بھائی! پہلے چیک کرتا ہے کہ ٹماٹر ہے بھی یا نہیں، پھر ڈاکٹر بن کر علاج بتاتا ہے! 🧠✨',
+    helpfulMood: 'guide',
+    helpfulEn: 'Step-by-step look inside our two-stage botanical filter and Vision Transformer pathology classifier. 🧠🔬',
+    helpfulUr: 'ہمارے دو مرحلہ جاتی نباتاتی فلٹر اور وژن ٹرانسفارمر تشخیصی نظام کے کام کرنے کا طریقہ یہاں دیکھیں۔ 🧠🔬',
   },
   {
     id: 'questions',
@@ -114,8 +157,11 @@ const TOUR_STAGES: TourStageConfig[] = [
     verticalRatio: 0.52,
     point: 'left',
     mood: 'guide',
-    en: "Dimagh mein sawal ghoom rahe hain? Yahan saare jugadu aur scientific jawab likhe hain — parh lo! 💡🤓",
-    ur: 'دماغ میں سوال گھوم رہے ہیں؟ یہاں سارے جگاڑو اور سائنسی جواب لکھے ہیں — پڑھ لو! 💡🤓',
+    en: "Dimagh mein sawal ghoom rahe hain? Yahan saare scientific aur desi jawab likhe hain — thoda parh bhi liya karo! 💡🤓",
+    ur: 'دماغ میں سوال گھوم رہے ہیں؟ یہاں سارے سائنسی اور دیسی جواب لکھے ہیں — تھوڑا پڑھ بھی لیا کرو! 💡🤓',
+    helpfulMood: 'guide',
+    helpfulEn: 'Find clear answers about AI accuracy, non-tomato leaf rejection, offline reliability, and field treatments. 💡📘',
+    helpfulUr: 'اے آئی کی درستگی، غیر متعلقہ پتوں کے اصول اور علاج سے متعلق عام سوالات کے جوابات یہاں ملاحظہ کریں۔ 💡📘',
   },
   {
     id: 'project-credits',
@@ -124,8 +170,11 @@ const TOUR_STAGES: TourStageConfig[] = [
     verticalRatio: 0.56,
     point: 'right',
     mood: 'happy',
-    en: "Milo hamare boss Sir Abdul Razak aur genius team se! Card pe touch karo to palat ke secret bio niklega! 🎓🔥",
-    ur: 'ملو ہمارے باس سر عبدالرزاق اور جینئس ٹیم سے! کارڈ پر ٹچ کرو تو پلٹ کر سیکرٹ بائیو نکلے گا! 🎓🔥',
+    en: "Milo hamare boss Sir Abdul Razak aur genius team se! Inhon ne din raat mehnat ki — aur tum bas screen ghoor rahe ho? Card pe touch toh karo! 🎓🔥",
+    ur: 'ملو ہمارے باس سر عبدالرزاق اور جینئس ٹیم سے! انہوں نے دن رات محنت کی — کارڈ پر ٹچ کر کے بائیو تو پڑھو! 🎓🔥',
+    helpfulMood: 'happy',
+    helpfulEn: 'Meet the AgroVision AI research & engineering team. Hover or tap any card to flip and read their role. 🎓✨',
+    helpfulUr: 'ایگرو وژن اے آئی کی تحقیقی اور انجینئرنگ ٹیم سے ملیے—تفصیل جاننے کے لیے کسی بھی کارڈ پر کلک کریں۔ 🎓✨',
   },
   {
     id: 'investors',
@@ -134,8 +183,11 @@ const TOUR_STAGES: TourStageConfig[] = [
     verticalRatio: 0.46,
     point: 'left',
     mood: 'happy',
-    en: "VIP section! Ye crop experts aur supporters hamare AgroVision rocket ko upar urra rahe hain! 🚀🌱",
-    ur: 'وی آئی پی سیکشن! یہ ماہرین اور سپورٹرز ہمارے ایگرو وژن راکٹ کو اوپر اڑا رہے ہیں! 🚀🌱',
+    en: "VIP section! Ye crop experts hamare AgroVision rocket ko upar urra rahe hain — tum bhi ek patta scan karke hissa dalo! 🚀🌱",
+    ur: 'وی آئی پی سیکشن! یہ ماہرین ہمارے ایگرو وژن راکٹ کو اوپر اڑا رہے ہیں — تم بھی ایک پتہ اسکین کر کے حصہ ڈالو! 🚀🌱',
+    helpfulMood: 'happy',
+    helpfulEn: 'Supported by agricultural experts and advisors advancing accessible plant pathology diagnostics. 🚀🌱',
+    helpfulUr: 'زرعی ماہرین اور مشیران کا شکریہ جو کسانوں کے لیے جدید تشخیصی ٹیکنالوجی کو ممکن بنا رہے ہیں۔ 🚀🌱',
   },
   {
     id: 'footer',
@@ -144,67 +196,145 @@ const TOUR_STAGES: TourStageConfig[] = [
     verticalRatio: 0.58,
     point: 'wave',
     mood: 'laugh',
-    en: "Safar khatam bhai! Ab upar ja ke ek tamatar ka patta to scan kar lo — Tata Bye-Bye hahahaha! 👋😂",
-    ur: 'سفر ختم بھائی! اب اوپر جا کر ایک ٹماٹر کا پتہ تو اسکین کر لو — ٹاٹا بائے بائے ہاہاہا! 👋😂',
+    en: "Safar khatam bhai! Ab upar ja ke ek tamatar ka patta toh scan kar lo — warna sirf scroll karke kya medal jeetoge?! Tata hahahaha! 👋😂",
+    ur: 'سفر ختم بھائی! اب اوپر جا کر ایک ٹماٹر کا پتہ تو اسکین کر لو — صرف اسکرول کر کے کیا تمغہ جیتو گے؟! ٹاٹا ہاہاہا! 👋😂',
+    helpfulMood: 'happy',
+    helpfulEn: 'Thanks for exploring AgroVision AI! Scroll back up anytime to scan a leaf or inspect the care library. 👋🍅',
+    helpfulUr: 'ایگرو وژن اے آئی دیکھنے کا شکریہ! پتے کا معائنہ کرنے کے لیے کسی بھی وقت اوپر جا سکتے ہیں۔ 👋🍅',
   },
 ];
 
-const TOUCH_INTERACTION_LINES: Array<{
+interface PersonaLine {
   mood: MascotMood;
   en: string;
   ur: string;
-}> = [
+  tags: string[];
+}
+
+const TOUCH_SARCASTIC_LINES: PersonaLine[] = [
   {
     mood: 'laugh',
-    en: "Hehe! Don't tease me yaar! Mujhe gudgudi hoti hai — go bother your overwatered basil instead! 😂🌿",
-    ur: 'ہاہاہا! مجھے چھیڑو مت یار! مجھے گدگدی ہوتی ہے — جا کر اپنے زیادہ پانی والے پودے کو دیکھو! 😂🌿',
+    en: "Hehe! Hihi! Don't tease me yaar! Mujhe gudgudi hoti hai — apni overwatered tulsi ko ja ke sambhalo pehle! 😂🌿",
+    ur: 'ہی ہی! مجھے چھیڑو مت یار! مجھے گدگدی ہوتی ہے — پہلے اپنے زیادہ پانی والے پودے کو سنبھالو! 😂🌿',
+    tags: ['HEHE!', 'HIHI!', '🤭'],
   },
   {
     mood: 'sarcastic',
-    en: "Oh look, 'Plant Parent of the Year'! Subah shaam balti bhar paani daal ke kehte ho 'pata nahi roots kyun sadh gayin' — classic! 🙄💧",
-    ur: 'واہ پلانٹ پیرنٹ آف دی ایئر! صبح شام بالٹی بھر پانی ڈال کر کہتے ہو پتا نہیں جڑیں کیوں گل گئیں — کمال ہے! 🙄💧',
+    en: "Wah 'Plant Parent of the Year'! Subah shaam balti bhar paani daal ke kehte ho 'pata nahi roots kyun sadh gayin' — hadh hoti hai! 🙄💧",
+    ur: 'واہ پلانٹ پیرنٹ آف دی ایئر! صبح شام بالٹی بھر پانی ڈال کر کہتے ہو پتا نہیں جڑیں کیوں گل گئیں — حد ہوتی ہے! 🙄💧',
+    tags: ['BRUH...', '🙄', '💧'],
+  },
+  {
+    mood: 'sarcastic',
+    en: "Bhai tumhein dekh ke lagta hai cactus bhi tumhare ghar mein pyaas ya flooding se mar jaega! Jao Scan button dabao chup chap! 🌵😏",
+    ur: 'بھائی تمہیں دیکھ کر لگتا ہے کیکٹس بھی تمہارے گھر میں مر جائے گا! جاؤ چپ چاپ اسکین بٹن دباؤ! 🌵😏',
+    tags: ['TAANA!', '🌵', '😏'],
   },
   {
     mood: 'laugh',
-    en: "Oye hath hatao! Don't tease me bro, main koi mint chutney ka patta nahi hoon hahaha! 🤣🍅",
+    en: "Oye hath hatao! Don't tease me bro, main koi pudine ki chatni ka patta nahi hoon jo masal rahe ho hahahaha! 🤣🍅",
     ur: 'اوئے ہاتھ ہٹاؤ! مجھے تنگ مت کرو بھائی، میں کوئی پودینے کی چٹنی کا پتہ نہیں ہوں ہاہاہا! 🤣🍅',
+    tags: ['HAHA!', 'GIGGLE!', '🍅'],
   },
   {
     mood: 'sarcastic',
-    en: "Seriously? Ek din paani bhool ke agle din poori swimming pool daalne ko 'plant care' nahi kehte, bestie! 🪣😒",
-    ur: 'سچ میں؟ ایک دن پانی بھول کر اگلے دن پورا سوئمنگ پول ڈالنے کو پودوں کی دیکھ بھال نہیں کہتے! 🪣😒',
+    en: "Tomato plant drama level: 1000. Aur tumhara gardening talent level: 'Google pe why is leaf yellow search karna'! Classic bestie! 🎭😒",
+    ur: 'ٹماٹر کا ڈرامہ لیول 1000، اور تمہارا گارڈننگ ٹیلنٹ: گوگل پر پتے پیلے ہونے کی وجہ ڈھونڈنا! کمال ہے یار! 🎭😒',
+    tags: ['DRAMA!', '🎭', '😒'],
   },
   {
     mood: 'sarcastic',
-    en: "Tomato plant drama level: 1000. Ek hawa ka jhonka aaya nahi aur patte aise latak jaate hain jaise Oscar jeetna ho! 🎭🌱",
-    ur: 'ٹماٹر کے پودے کا ڈرامہ لیول 1000۔ ذرا سی ہوا چلی نہیں اور پتے ایسے لٹک جاتے ہیں جیسے آسکر جیتنا ہو! 🎭🌱',
-  },
-  {
-    mood: 'laugh',
-    en: "Hahaha bas kar bhai! Touch karne se pehle 'Scan a Tomato Leaf' dabao — Google pe 'why is leaf yellow' search mat karo! 😆🔍",
-    ur: 'ہاہاہا بس کر بھائی! مجھے چھیڑنے سے پہلے اسکین بٹن دباؤ — گوگل پر پتے پیلے ہونے کی وجہ مت ڈھونڈو! 😆🔍',
+    en: "Ek din paani bhool ke agle din poora swimming pool daalne ko 'care' nahi kehte bhai! Thoda sharminda ho lo aur soil sensor dekho! 🪣🙈",
+    ur: 'ایک دن پانی بھول کر اگلے دن پورا سوئمنگ پول ڈالنے کو دیکھ بھال نہیں کہتے بھائی! جا کر سینسر چیک کرو! 🪣🙈',
+    tags: ['SERIOUSLY?!', '🪣', '🙈'],
   },
 ];
 
-const POKE_SARCASTIC_LINES: Array<{
-  mood: MascotMood;
-  en: string;
-  ur: string;
-}> = [
+const TOUCH_HELPFUL_LINES: PersonaLine[] = [
+  {
+    mood: 'happy',
+    en: "Hi there! I'm Tomy, your AgroVision guide. Tap 'Scan a Tomato Leaf' or try the soil sensors below anytime! 🌱😊",
+    ur: 'سلام! میں ٹومی ہوں، آپ کا ایگرو وژن گائیڈ۔ پتے کی جانچ کے لیے اسکین بٹن یا نیچے مٹی کے سینسرز آزمائیں! 🌱😊',
+    tags: ['HELLO!', '🌱', '✨'],
+  },
+  {
+    mood: 'guide',
+    en: 'Tip: Hold your tomato leaf in bright daylight without shadows for the sharpest Stage 1 and Stage 2 AI results! ☀️📸',
+    ur: 'مشورہ: بہترین اے آئی نتائج کے لیے ٹماٹر کے پتے کی تصویر صاف دن کی روشنی میں سائے کے بغیر لیں! ☀️📸',
+    tags: ['TIP!', '☀️', '📸'],
+  },
+  {
+    mood: 'happy',
+    en: 'Need organic recipes? Check the Care Library section for safe neem oil, baking soda, and spacing remedies! 💚🌿',
+    ur: 'نامیاتی علاج چاہیے؟ نیم آئل اور محفوظ گھریلو اسپرے کی تراکیب کے لیے کیئر لائبریری سیکشن دیکھیں! 💚🌿',
+    tags: ['CARE!', '💚', '🌿'],
+  },
+];
+
+const POKE_SARCASTIC_LINES: PersonaLine[] = [
   {
     mood: 'laugh',
-    en: "Haha! Don't tease me yaar! Jao apni 'I totally watered it yesterday' wali story kisi aur ko sunao! 😂💧",
-    ur: 'ہاہا! مجھے چھیڑو مت یار! جاؤ اپنی کل پانی دینے والی جھوٹی کہانی کسی اور کو سناؤ! 😂💧',
+    en: "Hihi! Don't tease me yaar! Mujhe chhedne se patta theek nahi hoga — jao apni 'kal paani diya tha' wali jhooti story kisi aur ko sunao! 😂💧",
+    ur: 'ہی ہی! مجھے چھیڑو مت یار! مجھے چھیڑنے سے پتہ ٹھیک نہیں ہوگا — جاؤ اپنی کل پانی دینے والی جھوٹی کہانی کسی اور کو سناؤ! 😂💧',
+    tags: ['HIHI!', 'JIGGLE!', '😂'],
   },
   {
     mood: 'sarcastic',
-    en: "Bhai main AI plant scanner hoon, tumhara emotional support Tamatar nahi! Thodi dhoop aur drainage de do bas! 🙄☀️",
-    ur: 'بھائی میں اے آئی پلانٹ اسکینر ہوں، تمہارا ایموشنل سپورٹ ٹماٹر نہیں! بس تھوڑی دھوپ اور نکاسی دے دو! 🙄☀️',
+    en: "Oye phir ungli ki?! Kaam dhandha nahi hai kya bhai? Poora din Tamatar ko hi dabate rahoge ya scan bhi karoge kuch?! 😏🍅",
+    ur: 'اوئے پھر انگلی کی؟! کوئی کام دھندہ نہیں ہے کیا بھائی؟ سارا دن ٹماٹر کو ہی دباتے رہو گے یا اسکین بھی کرو گے کچھ؟! 😏🍅',
+    tags: ['OYE!', 'TAANA!', '😏'],
   },
   {
     mood: 'sarcastic',
-    en: "Waah, 3rd tap! Itna effort agar pruning aur soil pH check karne pe laga lete to ab tak salsa ban chuka hota! 😏🧪",
-    ur: 'واہ تیسری بار کلک! اتنی محنت اگر پودے کی کانٹ چھانٹ اور مٹی کے پی ایچ پر کر لیتے تو اب تک چٹنی بن چکی ہوتی! 😏🧪',
+    en: "Yaar kya karoon main tumhara?! Itni besharmi se dabaye ja rahe ho — ek baar aur chheda na toh mera meter ghoom jaega! Warning de raha hoon! 😒🔥",
+    ur: 'یار کیا کروں میں تمہارا؟! اتنی بے شرمی سے دبائے جا رہے ہو — ایک بار اور چھیڑا نا تو میرا میٹر گھوم جائے گا! وارننگ دے رہا ہوں! 😒🔥',
+    tags: ['LAST CHANCE!', '😒', '🔥'],
+  },
+];
+
+const POKE_HELPFUL_LINES: PersonaLine[] = [
+  {
+    mood: 'happy',
+    en: "Hehe! I'm always happy to help. Scroll to the Diagnostic Studio to upload a tomato leaf or test a sample specimen! 🌱🍅",
+    ur: 'ہی ہی! میں مدد کے لیے ہمیشہ تیار ہوں۔ پتے کی تصویر یا نمونہ ٹیسٹ کرنے کے لیے اسکینر پر جائیں! 🌱🍅',
+    tags: ['HELLO!', '🍅', '✨'],
+  },
+  {
+    mood: 'guide',
+    en: 'Did you know? Toggle Moisture or pH sensors below to see how root stress updates your disease confidence score! 🧪💧',
+    ur: 'کیا آپ جانتے ہیں؟ نیچے نمی اور پی ایچ سینسر تبدیل کر کے دیکھیں کہ جڑوں کی حالت تشخیص کو کیسے متاثر کرتی ہے! 🧪💧',
+    tags: ['TIP!', '🧪', '💧'],
+  },
+];
+
+const IDLE_SARCASTIC_LINES: Array<{ mood: MascotMood; en: string; ur: string }> = [
+  {
+    mood: 'tease',
+    en: "Oye hello?! Chai peene chale gaye kya? Ek tamatar ka patta toh scan karo — ya darr lag raha hai ke tumhari galti pakdi jaegi? 😏☕🍅",
+    ur: 'اوئے ہیلو؟! چائے پینے چلے گئے کیا؟ ایک ٹماٹر کا پتہ تو اسکین کرو — یا ڈر لگ رہا ہے کہ تمہاری غلطی پکڑی جائے گی؟ 😏☕🍅',
+  },
+  {
+    mood: 'sarcastic',
+    en: "Main yahin khara bore ho raha hoon yaar... koi Mango ya ajeeb photo hi daal ke dekh lo mera drama! Khali screen kya ghoor rahe ho?! 🙄📸",
+    ur: 'میں یہیں کھڑا بور ہو رہا ہوں یار... کوئی آم یا عجیب فوٹو ہی ڈال کر دیکھ لو میرا ڈرامہ! خالی اسکرین کیا گھور رہے ہو؟! 🙄📸',
+  },
+  {
+    mood: 'laugh',
+    en: "Psst! Mujhe double-click karke toh dekho, ya 'Scan' button dabao — warna main yahin khara ghoorta rahunga hahahaha! 🤭👀",
+    ur: 'اوئے سنو! مجھے ڈبل کلک کر کے تو دیکھو، یا اسکین بٹن دباؤ — ورنہ میں یہیں کھڑا گھورتا رہوں گا ہاہاہا! 🤭👀',
+  },
+];
+
+const IDLE_HELPFUL_LINES: Array<{ mood: MascotMood; en: string; ur: string }> = [
+  {
+    mood: 'happy',
+    en: 'Ready whenever you are! Tap "Scan a Tomato Leaf" or pick a test sample in the Diagnostic Studio to see AI results. 🌱✨',
+    ur: 'جب چاہیں شروع کریں! اے آئی نتائج دیکھنے کے لیے اسکین بٹن دبائیں یا کوئی نمونہ منتخب کریں۔ 🌱✨',
+  },
+  {
+    mood: 'guide',
+    en: 'You can switch between English and Urdu anytime from the top navbar, or click Listen above to hear my guidance! 🔊🌿',
+    ur: 'آپ اوپر نیویگیشن بار سے اردو یا انگریزی منتخب کر سکتے ہیں، یا میری آواز سننے کے لیے اوپر Listen دبائیں! 🔊🌿',
   },
 ];
 
@@ -212,13 +342,13 @@ export const BotanicalMascot: React.FC = () => {
   const { isUrdu } = useLanguage();
   const { calmMode } = useMotion();
 
+  const [personaMode, setPersonaMode] = useState<MascotPersonaMode>(() => getMascotPersona());
   const [viewport, setViewport] = useState<{ w: number; h: number }>({
     w: typeof window !== 'undefined' ? window.innerWidth : 1280,
     h: typeof window !== 'undefined' ? window.innerHeight : 800,
   });
   const [activeStageIdx, setActiveStageIdx] = useState(0);
   const [scrollYPos, setScrollYPos] = useState(0);
-  const [isCollapsed, setIsCollapsed] = useState(false);
   const [hasModalOpen, setHasModalOpen] = useState(false);
   const [isSpinning, setIsSpinning] = useState(false);
   const [reactionOverride, setReactionOverride] = useState<{
@@ -229,31 +359,48 @@ export const BotanicalMascot: React.FC = () => {
   } | null>(null);
   const [isGliding, setIsGliding] = useState(false);
   const [airParticles, setAirParticles] = useState<AirParticle[]>([]);
+  const [giggleBursts, setGiggleBursts] = useState<GiggleBurst[]>([]);
 
   const wrapperRef = useRef<HTMLDivElement | null>(null);
   const svgRef = useRef<SVGSVGElement | null>(null);
+  const jiggleGroupRef = useRef<SVGGElement | null>(null);
   const pupilLeftRef = useRef<SVGGElement | null>(null);
   const pupilRightRef = useRef<SVGGElement | null>(null);
   const overrideTimerRef = useRef<number | null>(null);
   const glideTimerRef = useRef<number | null>(null);
   const spinTimerRef = useRef<number | null>(null);
+  const idleTimerRef = useRef<number | null>(null);
+  const lastReactionTimeRef = useRef<number>(0);
+  const lastReactionPriorityRef = useRef<'high' | 'passive'>('passive');
   const pokeCountRef = useRef(0);
   const touchIdxRef = useRef(0);
+  const idleIdxRef = useRef(0);
   const lastTouchReactRef = useRef(0);
   const pokeResetTimerRef = useRef<number | null>(null);
   const particleIdRef = useRef(1);
+  const burstIdRef = useRef(1);
   const prevPosRef = useRef<{ left: number; top: number } | null>(null);
   const lastScrollSpawnRef = useRef(0);
   const prevScrollYRef = useRef(0);
+  const personaModeRef = useRef<MascotPersonaMode>(personaMode);
+  personaModeRef.current = personaMode;
+
   const positionRef = useRef({
     left: 0,
     top: 0,
-    bubbleW: 268,
+    bubbleW: 280,
     charW: 124,
     charH: 136,
-    totalH: 242,
+    totalH: 256,
     alignSide: 'right' as 'left' | 'right',
   });
+
+  // Sync persona across tabs/components via localStorage event
+  useEffect(() => {
+    return subscribeMascotPersona((mode) => {
+      setPersonaMode(mode);
+    });
+  }, []);
 
   // Track viewport size cleanly
   useEffect(() => {
@@ -317,7 +464,67 @@ export const BotanicalMascot: React.FC = () => {
     [calmMode, viewport.w]
   );
 
-  // Helper to show temporary reaction cleanly
+  // Spawn floating giggle/drama text & emoji bursts around Tomy
+  const spawnGiggleBursts = useCallback(
+    (tags: string[], mood: MascotMood) => {
+      if (calmMode) return;
+      if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+        return;
+      }
+      const el = wrapperRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const pos = positionRef.current;
+      const charCenterX =
+        pos.alignSide === 'left' ? rect.left + pos.charW * 0.5 : rect.right - pos.charW * 0.5;
+      const charCenterY = rect.bottom - pos.charH * 0.58;
+
+      const color =
+        mood === 'angry'
+          ? '#dc2626'
+          : mood === 'sarcastic'
+          ? '#92400e'
+          : mood === 'shocked'
+          ? '#0284c7'
+          : '#166534';
+
+      const items: GiggleBurst[] = tags.slice(0, 4).map((text, idx) => ({
+        id: burstIdRef.current++,
+        text,
+        x: charCenterX + (idx - (tags.length - 1) / 2) * 26 + (Math.random() - 0.5) * 14,
+        y: charCenterY - 12 + (Math.random() - 0.5) * 18,
+        dx: (idx % 2 === 0 ? -1 : 1) * (18 + Math.random() * 26),
+        dy: -(42 + Math.random() * 34),
+        color,
+      }));
+
+      setGiggleBursts((prev) => [...prev.slice(-14), ...items]);
+      window.setTimeout(() => {
+        const ids = new Set(items.map((item) => item.id));
+        setGiggleBursts((prev) => prev.filter((item) => !ids.has(item.id)));
+      }, 1020);
+    },
+    [calmMode]
+  );
+
+  // Trigger squishy jelly jiggle on SVG group WITHOUT remounting DOM/pupils
+  const triggerJiggle = useCallback(
+    (tags?: string[], mood: MascotMood = 'laugh') => {
+      if (!calmMode && jiggleGroupRef.current) {
+        const g = jiggleGroupRef.current;
+        g.classList.remove('mascot-jelly-jiggle');
+        // Force style flush so rapid pokes cleanly replay animation without React unmount
+        void g.getBoundingClientRect();
+        g.classList.add('mascot-jelly-jiggle');
+      }
+      if (tags && tags.length > 0) {
+        spawnGiggleBursts(tags, mood);
+      }
+    },
+    [calmMode, spawnGiggleBursts]
+  );
+
+  // Helper to show temporary reaction with reading-time protection (won't get wiped mid-read!)
   const triggerReaction = useCallback(
     (
       payload: {
@@ -326,27 +533,49 @@ export const BotanicalMascot: React.FC = () => {
         ur: string;
         pointDirection?: 'left' | 'right' | 'wave';
       },
-      durationMs = 4200
-    ) => {
+      durationMs = 9500,
+      priority: 'high' | 'passive' = 'high'
+    ): boolean => {
+      const now = performance.now();
+      const elapsed = now - lastReactionTimeRef.current;
+
+      // Protect active high-priority / recent message from passive hover/scroll interruption
+      if (priority === 'passive' && elapsed < 5500) {
+        return false;
+      }
+
+      lastReactionTimeRef.current = now;
+      lastReactionPriorityRef.current = priority;
+
       if (overrideTimerRef.current) {
         window.clearTimeout(overrideTimerRef.current);
       }
       setReactionOverride(payload);
       overrideTimerRef.current = window.setTimeout(() => {
         setReactionOverride(null);
+        lastReactionPriorityRef.current = 'passive';
       }, durationMs);
+      return true;
     },
     []
   );
 
   // Compute current scroll-choreographed position
   const stage = TOUR_STAGES[activeStageIdx] ?? TOUR_STAGES[0];
-  const activeMood: MascotMood = reactionOverride?.mood ?? stage.mood;
-  const activePoint: 'left' | 'right' | 'wave' = reactionOverride?.pointDirection ?? stage.point;
+  const isHelpful = personaMode === 'helpful';
+
+  const activeMood: MascotMood =
+    reactionOverride?.mood ?? (isHelpful ? stage.helpfulMood : stage.mood);
+  const activePoint: 'left' | 'right' | 'wave' =
+    reactionOverride?.pointDirection ?? stage.point;
   const bubbleText = reactionOverride
     ? isUrdu
       ? reactionOverride.ur
       : reactionOverride.en
+    : isHelpful
+    ? isUrdu
+      ? stage.helpfulUr
+      : stage.helpfulEn
     : isUrdu
     ? stage.ur
     : stage.en;
@@ -358,24 +587,24 @@ export const BotanicalMascot: React.FC = () => {
 
     const charW = isMobile ? 102 : 124;
     const charH = isMobile ? 114 : 136;
-    const bubbleW = isCollapsed ? charW : isMobile ? 222 : 276;
-    const totalH = isCollapsed ? charH : isMobile ? 210 : 246;
+    const bubbleW = isMobile ? 248 : 300;
+    const totalH = isMobile ? 236 : 268;
 
-    // Gentle scroll-linked horizontal wander so it never sits static even inside tall sections
+    // Gentle scroll-linked horizontal wander so it never sits static
     const wanderX = isMobile
-      ? Math.sin(scrollYPos * 0.0065) * 18
-      : Math.sin(scrollYPos * 0.0042) * Math.min(72, vw * 0.06);
-    const wanderY = Math.cos(scrollYPos * 0.0055) * (isMobile ? 10 : 18);
+      ? Math.sin(scrollYPos * 0.006) * 16
+      : Math.sin(scrollYPos * 0.004) * Math.min(68, vw * 0.055);
+    const wanderY = Math.cos(scrollYPos * 0.005) * (isMobile ? 8 : 16);
 
     let baseLeft = vw - bubbleW - 28;
     if (stage.side === 'left') {
-      baseLeft = isMobile ? 12 : Math.max(24, vw * 0.035);
+      baseLeft = isMobile ? 10 : Math.max(24, vw * 0.035);
     } else if (stage.side === 'center-left') {
-      baseLeft = isMobile ? 16 : Math.max(24, vw * 0.24);
+      baseLeft = isMobile ? 14 : Math.max(24, vw * 0.24);
     } else if (stage.side === 'center-right') {
-      baseLeft = isMobile ? vw - bubbleW - 14 : Math.min(vw - bubbleW - 28, vw * 0.62);
+      baseLeft = isMobile ? vw - bubbleW - 12 : Math.min(vw - bubbleW - 28, vw * 0.62);
     } else {
-      baseLeft = isMobile ? vw - bubbleW - 14 : vw - bubbleW - Math.max(28, vw * 0.038);
+      baseLeft = isMobile ? vw - bubbleW - 12 : vw - bubbleW - Math.max(28, vw * 0.038);
     }
 
     let targetLeft = baseLeft + wanderX;
@@ -387,7 +616,7 @@ export const BotanicalMascot: React.FC = () => {
     // Strict vertical bounds: never overlap Navbar (76px -> clamp >= 88px)
     const minTop = 88;
     const isRightCornerZone = targetLeft + bubbleW > vw - 140;
-    const bottomSafePadding = scrollYPos > 200 && isRightCornerZone ? 112 : 18;
+    const bottomSafePadding = scrollYPos > 200 && isRightCornerZone ? 114 : 18;
     const maxTop = Math.max(minTop + 10, vh - totalH - bottomSafePadding);
     targetTop = Math.max(minTop, Math.min(maxTop, targetTop));
 
@@ -400,29 +629,39 @@ export const BotanicalMascot: React.FC = () => {
       totalH,
       alignSide: stage.side === 'left' || stage.side === 'center-left' ? ('left' as const) : ('right' as const),
     };
-  }, [viewport, stage.side, stage.verticalRatio, scrollYPos, isCollapsed]);
+  }, [viewport, stage.side, stage.verticalRatio, scrollYPos]);
 
   positionRef.current = position;
 
-  // Trigger white air burst & lean animation whenever mascot position changes meaningfully
+  // Trigger white air burst & lean animation whenever mascot glides across screen
   useEffect(() => {
     const prev = prevPosRef.current;
     if (prev) {
       const dx = position.left - prev.left;
       const dy = position.top - prev.top;
       const dist = Math.hypot(dx, dy);
-      if (dist > 34) {
+      if (dist > 45) {
         setIsGliding(true);
         if (glideTimerRef.current) window.clearTimeout(glideTimerRef.current);
         glideTimerRef.current = window.setTimeout(() => setIsGliding(false), 680);
 
-        const charCenterX = prev.left + (position.alignSide === 'left' ? position.charW * 0.5 : position.bubbleW - position.charW * 0.5);
+        const charCenterX =
+          prev.left + (position.alignSide === 'left' ? position.charW * 0.5 : position.bubbleW - position.charW * 0.5);
         const charCenterY = prev.top + position.totalH - position.charH * 0.45;
         spawnWhiteAirTrail(charCenterX, charCenterY, dx, dy, dist > 160 ? 6 : 4);
       }
     }
     prevPosRef.current = { left: position.left, top: position.top };
-  }, [position.left, position.top, position.alignSide, position.bubbleW, position.charW, position.charH, position.totalH, spawnWhiteAirTrail]);
+  }, [
+    position.left,
+    position.top,
+    position.alignSide,
+    position.bubbleW,
+    position.charW,
+    position.charH,
+    position.totalH,
+    spawnWhiteAirTrail,
+  ]);
 
   // Track scroll across window/containers + emit white air trail + fast-scroll shocked reaction
   useEffect(() => {
@@ -467,15 +706,21 @@ export const BotanicalMascot: React.FC = () => {
       const scrollDelta = currentY - prevScrollYRef.current;
       prevScrollYRef.current = currentY;
 
-      // Fast scroll comedic reaction
-      if (Math.abs(scrollDelta) > 210 && now - lastScrollSpawnRef.current > 240) {
+      // Fast scroll comedic reaction (passive priority so it won't cut off active scan/poke reads!)
+      if (Math.abs(scrollDelta) > 260 && now - lastScrollSpawnRef.current > 350) {
+        const isH = personaModeRef.current === 'helpful';
         triggerReaction(
           {
             mood: 'shocked',
-            en: "Whoa! Aaram se scroll karo bhai — hawa mein ud ke gir jaunga! 💨😲",
-            ur: 'اوئے! آرام سے سکرول کرو بھائی — ہوا میں اڑ کر گر جاؤں گا! 💨😲',
+            en: isH
+              ? 'Whoa, scrolling fast! Let me know if you want to jump straight to the scanner! 💨🍅'
+              : "Whoa! Aaram se scroll karo bhai — hawa mein ud ke gir jaunga! Kya train chhoot rahi hai?! 💨😲",
+            ur: isH
+              ? 'تیز اسکرولنگ! اگر آپ چاہیں تو سیدھے پتے کے اسکینر سیکشن پر جا سکتے ہیں! 💨🍅'
+              : 'اوئے! آرام سے سکرول کرو بھائی — ہوا میں اڑ کر گر جاؤں گا! کیا ٹرین چھوٹ رہی ہے؟! 💨😲',
           },
-          2100
+          5500,
+          'passive'
         );
       }
 
@@ -545,70 +790,145 @@ export const BotanicalMascot: React.FC = () => {
     };
   }, []);
 
-  // Subscribe to organic app events
+  // Subscribe to organic app events (respects personaMode + reading protection!)
   useEffect(() => {
     return subscribeMascotEvents((payload) => {
-      triggerReaction(
+      const isH = personaModeRef.current === 'helpful';
+      const resolvedMood: MascotMood =
+        isH && payload.helpful?.mood
+          ? payload.helpful.mood
+          : isH && (payload.mood === 'sarcastic' || payload.mood === 'angry')
+          ? 'guide'
+          : payload.mood;
+
+      const resolvedEn = isH && payload.helpful?.en ? payload.helpful.en : payload.en;
+      const resolvedUr = isH && payload.helpful?.ur ? payload.helpful.ur : payload.ur;
+
+      const priority = payload.priority ?? 'high';
+      const duration = Math.max(payload.durationMs ?? 9000, priority === 'high' ? 8500 : 7000);
+
+      const shown = triggerReaction(
         {
-          mood: payload.mood,
-          en: payload.en,
-          ur: payload.ur,
+          mood: resolvedMood,
+          en: resolvedEn,
+          ur: resolvedUr,
           pointDirection: payload.pointDirection,
         },
-        payload.durationMs ?? 4800
+        duration,
+        priority
       );
+
+      if (shown && (payload.jiggle || resolvedMood === 'laugh' || resolvedMood === 'angry' || resolvedMood === 'sarcastic')) {
+        const defaultTags =
+          resolvedMood === 'angry'
+            ? ['OYE!!', 'NOPE!', '💢']
+            : resolvedMood === 'sarcastic'
+            ? ['BRUH...', '🙄', '🍅']
+            : ['HEHE!', 'HIHI!', '✨'];
+        triggerJiggle(payload.burstTags ?? defaultTags, resolvedMood);
+      }
+
+      if (shown && payload.sound && !calmMode) {
+        playMascotSound(payload.sound);
+      }
     });
-  }, [triggerReaction]);
+  }, [triggerReaction, triggerJiggle, calmMode]);
+
+  // Idle provocation timer: fires only after 24s of zero interaction, lasts 9.5s so you can read cleanly!
+  useEffect(() => {
+    const resetIdleTimer = () => {
+      if (idleTimerRef.current) window.clearTimeout(idleTimerRef.current);
+      idleTimerRef.current = window.setTimeout(() => {
+        if (hasModalOpen || reactionOverride) return;
+        const pool = personaModeRef.current === 'helpful' ? IDLE_HELPFUL_LINES : IDLE_SARCASTIC_LINES;
+        const line = pool[idleIdxRef.current % pool.length];
+        idleIdxRef.current += 1;
+
+        const shown = triggerReaction(
+          {
+            mood: line.mood,
+            en: line.en,
+            ur: line.ur,
+            pointDirection: 'wave',
+          },
+          9500,
+          'passive'
+        );
+        if (shown) {
+          triggerJiggle(
+            personaModeRef.current === 'helpful' ? ['TIP!', '🌱'] : ['PSST!', 'OYE!', '👀'],
+            line.mood
+          );
+        }
+      }, 24000);
+    };
+
+    resetIdleTimer();
+    window.addEventListener('scroll', resetIdleTimer, { passive: true });
+    window.addEventListener('pointerdown', resetIdleTimer, { passive: true });
+    window.addEventListener('keydown', resetIdleTimer, { passive: true });
+
+    return () => {
+      if (idleTimerRef.current) window.clearTimeout(idleTimerRef.current);
+      window.removeEventListener('scroll', resetIdleTimer);
+      window.removeEventListener('pointerdown', resetIdleTimer);
+      window.removeEventListener('keydown', resetIdleTimer);
+    };
+  }, [hasModalOpen, reactionOverride, triggerReaction, triggerJiggle]);
 
   useEffect(() => {
     return () => {
       if (overrideTimerRef.current) window.clearTimeout(overrideTimerRef.current);
       if (glideTimerRef.current) window.clearTimeout(glideTimerRef.current);
       if (spinTimerRef.current) window.clearTimeout(spinTimerRef.current);
+      if (idleTimerRef.current) window.clearTimeout(idleTimerRef.current);
       if (pokeResetTimerRef.current) window.clearTimeout(pokeResetTimerRef.current);
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
     };
   }, []);
 
-  // Touching / Hovering Tomy triggers funny/sarcastic Roman Urdu + casual English banter
+  // Touching / Hovering Tomy triggers squishy jiggles & bursts, and updates text only after comfortable 4.5s cooldown!
   const handleMascotTouch = () => {
     const now = performance.now();
-    if (now - lastTouchReactRef.current < 900) return;
+    const el = wrapperRef.current;
+
+    if (now - lastTouchReactRef.current < 4500) {
+      // Still jiggle & giggle playfully on touch without wiping out text you're reading!
+      triggerJiggle(['HEHE!', '🤭'], activeMood);
+      return;
+    }
     lastTouchReactRef.current = now;
 
-    if (isCollapsed) {
-      setIsCollapsed(false);
-    }
-
-    const line = TOUCH_INTERACTION_LINES[touchIdxRef.current % TOUCH_INTERACTION_LINES.length];
+    const pool = isHelpful ? TOUCH_HELPFUL_LINES : TOUCH_SARCASTIC_LINES;
+    const line = pool[touchIdxRef.current % pool.length];
     touchIdxRef.current += 1;
 
-    const el = wrapperRef.current;
     if (el) {
       const rect = el.getBoundingClientRect();
       spawnWhiteAirTrail(rect.left + rect.width / 2, rect.bottom - 38, -32, -34, 4);
     }
 
-    triggerReaction(
+    const shown = triggerReaction(
       {
         mood: line.mood,
         en: line.en,
         ur: line.ur,
       },
-      4200
+      9500,
+      'passive'
     );
+    triggerJiggle(shown ? line.tags : ['HEHE!', '🤭'], line.mood);
   };
 
-  // Tapping / Poking Tomy cycles through sarcastic gardening roasts -> dramatic tomato-red anger!
+  // Tapping / Poking Tomy escalates teasing -> taunts -> FULL TOMATO-RED ANGER!
   const handleMascotPoke = () => {
-    if (isCollapsed) {
-      setIsCollapsed(false);
-    }
-
     pokeCountRef.current += 1;
     if (pokeResetTimerRef.current) window.clearTimeout(pokeResetTimerRef.current);
     pokeResetTimerRef.current = window.setTimeout(() => {
       pokeCountRef.current = 0;
-    }, 7000);
+    }, 14000);
 
     const el = wrapperRef.current;
     if (el) {
@@ -616,29 +936,65 @@ export const BotanicalMascot: React.FC = () => {
       spawnWhiteAirTrail(rect.left + rect.width / 2, rect.bottom - 36, 40, -30, 5);
     }
 
-    if (pokeCountRef.current >= 4) {
-      triggerReaction(
-        {
-          mood: 'angry',
-          en: "BAS BHAI! Itna poke karoge to main full 'dramatic indoor plant' ban ke saari leaves drop kar dunga — ja ke leaf scan karo! 😤🔥",
-          ur: 'بس بھائی! اتنا تنگ کرو گے تو میں پورا ڈرامہ پلانٹ بن کر سارے پتے گرا دوں گا — جا کر اسکین کرو! 😤🔥',
-        },
-        4500
-      );
-    } else {
-      const line = POKE_SARCASTIC_LINES[(pokeCountRef.current - 1) % POKE_SARCASTIC_LINES.length];
+    if (isHelpful) {
+      const line = POKE_HELPFUL_LINES[(pokeCountRef.current - 1) % POKE_HELPFUL_LINES.length];
+      if (!calmMode) playMascotSound('giggle');
+      triggerJiggle(line.tags, line.mood);
       triggerReaction(
         {
           mood: line.mood,
           en: line.en,
           ur: line.ur,
         },
-        4200
+        9500,
+        'high'
+      );
+      return;
+    }
+
+    if (pokeCountRef.current === 4) {
+      if (!calmMode) playMascotSound('drama');
+      triggerJiggle(['BAS!!', 'GUSSA!', '😤', '🔥'], 'angry');
+      triggerReaction(
+        {
+          mood: 'angry',
+          en: "BAS KARO YAAR!! Itna chheda ke mera BP 200 cross kar gaya! Ab main hertaaal pe hoon — khud hi scan kar lo apna tamatar! 😤🔥",
+          ur: 'بس کرو یار!! اتنا چھیڑا کہ میرا بی پی 200 پار کر گیا! اب میں ہڑتال پر ہوں — خود ہی اسکین کر لو اپنا ٹماٹر! 😤🔥',
+        },
+        10500,
+        'high'
+      );
+    } else if (pokeCountRef.current >= 5) {
+      if (!calmMode) playMascotSound('drama');
+      triggerJiggle(['OHHH!!', 'MAARO!', '💢', '🔥'], 'angry');
+      triggerReaction(
+        {
+          mood: 'angry',
+          en: "OHHH BHAI MAARO MUJHE MAARO!! 🤦‍♂️🍅 Nahi chahiye tumhari dosti, jao apni sookhi tulsi ke paas! Itna kaun chhedta hai bhai?! 😤💢",
+          ur: 'اوہ بھائی مارو مجھے مارو!! 🤦‍♂️🍅 نہیں چاہیے تمہاری دوستی، جاؤ اپنے سوکھے پودے کے پاس! اتنا کون چھیڑتا ہے بھائی؟! 😤💢',
+        },
+        10500,
+        'high'
+      );
+    } else {
+      const line = POKE_SARCASTIC_LINES[(pokeCountRef.current - 1) % POKE_SARCASTIC_LINES.length];
+      if (!calmMode) {
+        playMascotSound(line.mood === 'laugh' ? 'giggle' : 'boop');
+      }
+      triggerJiggle(line.tags, line.mood);
+      triggerReaction(
+        {
+          mood: line.mood,
+          en: line.en,
+          ur: line.ur,
+        },
+        9500,
+        'high'
       );
     }
   };
 
-  // Double clicking Tomy makes him spin 360 degrees with a gardening roast
+  // Double clicking Tomy makes him spin 360 degrees with giggle trill + funny roast
   const handleMascotDoubleClick = () => {
     setIsSpinning(true);
     if (spinTimerRef.current) window.clearTimeout(spinTimerRef.current);
@@ -650,14 +1006,30 @@ export const BotanicalMascot: React.FC = () => {
       spawnWhiteAirTrail(rect.left + rect.width / 2, rect.bottom - 36, 0, -50, 7);
     }
 
-    triggerReaction(
-      {
-        mood: 'laugh',
-        en: "Weeeee!! 360 spin — bilkul uss ceiling fan ki tarah jo tum greenhouse mein lagana bhool gaye bestie! 🌀🤣",
-        ur: 'وِیییی!! 360 چکر — بالکل اس پنکھے کی طرح جو تم گرین ہاؤس میں لگانا بھول گئے بھائی! 🌀🤣',
-      },
-      4200
-    );
+    if (!calmMode) playMascotSound('spin');
+    triggerJiggle(['WEEEE!', '360°!', '🌀', '🤣'], 'laugh');
+
+    if (isHelpful) {
+      triggerReaction(
+        {
+          mood: 'laugh',
+          en: 'Weeeee! 360° greenhouse spin! Now scroll to the Diagnostic Studio to scan your tomato leaf! 🌀🍅',
+          ur: 'وِیییی! 360 ڈگری چکر! اب ٹماٹر کے پتے کا معائنہ کرنے کے لیے اسکینر پر جائیں! 🌀🍅',
+        },
+        9000,
+        'high'
+      );
+    } else {
+      triggerReaction(
+        {
+          mood: 'laugh',
+          en: "Weeeee!! 360 spin — bilkul uss ceiling fan ki tarah jo tum greenhouse mein lagana bhool gaye bestie! Hahaha ab scan bhi kar lo! 🌀🤣",
+          ur: 'وِیییی!! 360 چکر — بالکل اس پنکھے کی طرح جو تم گرین ہاؤس میں لگانا بھول گئے بھائی! ہاہاہا اب اسکین بھی کر لو! 🌀🤣',
+        },
+        9500,
+        'high'
+      );
+    }
   };
 
   // Theme colors strictly aligned with AgroVision AI palette per mood
@@ -847,6 +1219,32 @@ export const BotanicalMascot: React.FC = () => {
         })}
       </div>
 
+      {/* Floating Giggle & Drama Word/Emoji Bursts */}
+      <div
+        aria-hidden="true"
+        className={`fixed inset-0 pointer-events-none z-[56] overflow-hidden transition-opacity duration-200 ${
+          hasModalOpen ? 'opacity-0' : 'opacity-100'
+        }`}
+      >
+        {giggleBursts.map((b) => (
+          <span
+            key={b.id}
+            style={
+              {
+                left: `${b.x}px`,
+                top: `${b.y}px`,
+                color: b.color,
+                '--burst-dx': `${b.dx.toFixed(1)}px`,
+                '--burst-dy': `${b.dy.toFixed(1)}px`,
+              } as React.CSSProperties
+            }
+            className="fixed mascot-giggle-pop -translate-x-1/2 font-display text-xs font-extrabold px-2 py-0.5 rounded-full bg-white/95 border border-current shadow-sm whitespace-nowrap"
+          >
+            {b.text}
+          </span>
+        ))}
+      </div>
+
       {/* Main Moving Mascot Wrapper */}
       <div
         ref={wrapperRef}
@@ -856,52 +1254,38 @@ export const BotanicalMascot: React.FC = () => {
           top: `${position.top}px`,
           width: `${position.bubbleW}px`,
           transition:
-            'left 1.05s cubic-bezier(0.22, 1, 0.36, 1), top 1.05s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease',
+            'left 0.85s cubic-bezier(0.22, 1, 0.36, 1), top 0.85s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease',
         }}
         className={`fixed z-[55] flex flex-col select-none pointer-events-none ${
           alignRight ? 'items-end' : 'items-start'
         } ${hasModalOpen ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}
       >
-        {/* Dynamic Funny Bilingual Speech Bubble */}
-        {!isCollapsed && (
-          <div
-            dir={isUrdu ? 'rtl' : 'ltr'}
-            style={
-              {
-                borderColor: palette.bubbleBorder,
-                backgroundColor: palette.bubbleBg,
-                '--bubble-border': palette.bubbleBorder,
-                '--bubble-bg': palette.bubbleBg,
-                '--tail-right': alignRight ? '38px' : 'auto',
-                '--tail-left': alignRight ? 'auto' : '38px',
-                '--tail-inner-right': alignRight ? '40px' : 'auto',
-                '--tail-inner-left': alignRight ? 'auto' : '40px',
-              } as React.CSSProperties
-            }
-            className="mascot-speech-bubble pointer-events-auto relative mb-2.5 w-full rounded-2xl border-2 px-3.5 py-2.5 shadow-[0_12px_28px_rgba(19,40,28,0.16)] transition-colors duration-300"
+        {/* Dynamic Funny Bilingual Speech Bubble (Strictly Message Only) */}
+        <div
+          dir={isUrdu ? 'rtl' : 'ltr'}
+          style={
+            {
+              borderColor: palette.bubbleBorder,
+              backgroundColor: palette.bubbleBg,
+              '--bubble-border': palette.bubbleBorder,
+              '--bubble-bg': palette.bubbleBg,
+              '--tail-right': alignRight ? '38px' : 'auto',
+              '--tail-left': alignRight ? 'auto' : '38px',
+              '--tail-inner-right': alignRight ? '40px' : 'auto',
+              '--tail-inner-left': alignRight ? 'auto' : '40px',
+            } as React.CSSProperties
+          }
+          className="mascot-speech-bubble pointer-events-auto relative mb-2.5 w-full rounded-2xl border-2 px-3.5 py-2.5 shadow-[0_12px_28px_rgba(19,40,28,0.16)] transition-colors duration-300"
+        >
+          <p
+            style={{ color: palette.bubbleText }}
+            className={`text-xs sm:text-[13px] font-semibold leading-snug ${
+              isUrdu ? 'text-right font-urdu' : 'text-left'
+            }`}
           >
-            <div className="flex items-start justify-between gap-2">
-              <p
-                style={{ color: palette.bubbleText }}
-                className={`text-xs sm:text-[13px] font-semibold leading-snug ${
-                  isUrdu ? 'text-right font-urdu' : 'text-left'
-                }`}
-              >
-                {bubbleText}
-              </p>
-
-              <button
-                type="button"
-                onClick={() => setIsCollapsed(true)}
-                aria-label={isUrdu ? 'گائیڈ پیغام چھپائیں' : 'Minimize guide message'}
-                title={isUrdu ? 'چھپائیں' : 'Minimize message'}
-                className="p-0.5 rounded-md text-[#2f4739]/70 hover:text-[#13281c] hover:bg-black/5 shrink-0 cursor-pointer transition-colors"
-              >
-                <ChevronDown className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          </div>
-        )}
+            {bubbleText}
+          </p>
+        </div>
 
         {/* Original AgroVision Heirloom Tomato-Leaf Companion SVG */}
         <button
@@ -930,15 +1314,6 @@ export const BotanicalMascot: React.FC = () => {
           }}
           className={`pointer-events-auto relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#166534] rounded-full cursor-pointer drop-shadow-[0_12px_18px_rgba(19,40,28,0.22)] ${bodyAnimClass}`}
         >
-          {isCollapsed && (
-            <span
-              aria-hidden="true"
-              className="absolute -top-1.5 right-0 w-5 h-5 rounded-full bg-white border border-[#13281c] text-[#13281c] flex items-center justify-center shadow-sm"
-            >
-              <ChevronUp className="w-3 h-3" />
-            </span>
-          )}
-
           <svg
             ref={svgRef}
             viewBox="0 0 160 175"
@@ -963,388 +1338,429 @@ export const BotanicalMascot: React.FC = () => {
               fillOpacity="0.14"
             />
 
-            {/* Angry Ear Steam Puffs */}
-            {activeMood === 'angry' && (
-              <g>
-                <circle className="mascot-steam-1" cx="28" cy="60" r="7" fill="#ffffff" stroke="#fca5a5" strokeWidth="1.5" />
-                <circle className="mascot-steam-1" cx="20" cy="48" r="5" fill="#fee2e2" />
-                <circle className="mascot-steam-2" cx="132" cy="60" r="7" fill="#ffffff" stroke="#fca5a5" strokeWidth="1.5" />
-                <circle className="mascot-steam-2" cx="140" cy="48" r="5" fill="#fee2e2" />
-              </g>
-            )}
+            <g ref={jiggleGroupRef}>
+              {/* Angry Ear Steam Puffs & Drama Tags */}
+              {activeMood === 'angry' && (
+                <g>
+                  <circle className="mascot-steam-1" cx="28" cy="60" r="7" fill="#ffffff" stroke="#fca5a5" strokeWidth="1.5" />
+                  <circle className="mascot-steam-1" cx="20" cy="48" r="5" fill="#fee2e2" />
+                  <circle className="mascot-steam-2" cx="132" cy="60" r="7" fill="#ffffff" stroke="#fca5a5" strokeWidth="1.5" />
+                  <circle className="mascot-steam-2" cx="140" cy="48" r="5" fill="#fee2e2" />
+                  <text
+                    x="14"
+                    y="38"
+                    fill="#dc2626"
+                    stroke="#ffffff"
+                    strokeWidth="2.5"
+                    paintOrder="stroke"
+                    fontSize="12"
+                    fontWeight="800"
+                    className="mascot-haha-1"
+                  >
+                    OYE!!
+                  </text>
+                  <text
+                    x="112"
+                    y="34"
+                    fill="#991b1b"
+                    stroke="#ffffff"
+                    strokeWidth="2.5"
+                    paintOrder="stroke"
+                    fontSize="11.5"
+                    fontWeight="800"
+                    className="mascot-haha-2"
+                  >
+                    NOPE!
+                  </text>
+                </g>
+              )}
 
-            {/* Sarcastic Floating "SERIOUSLY?!" Tag */}
-            {activeMood === 'sarcastic' && (
-              <g>
-                <text
-                  x="96"
-                  y="38"
-                  fill="#92400e"
-                  stroke="#ffffff"
-                  strokeWidth="2.5"
-                  paintOrder="stroke"
-                  fontSize="11.5"
-                  fontWeight="800"
-                  className="mascot-haha-1"
-                >
-                  BRUH...
-                </text>
-              </g>
-            )}
-
-            {/* Laughing Floating "HAHA!" Popups */}
-            {activeMood === 'laugh' && (
-              <g>
-                <text
-                  x="6"
-                  y="44"
-                  fill="#d97706"
-                  stroke="#ffffff"
-                  strokeWidth="2.5"
-                  paintOrder="stroke"
-                  fontSize="14"
-                  fontWeight="800"
-                  className="mascot-haha-1"
-                >
-                  HAHA!
-                </text>
-                <text
-                  x="114"
-                  y="38"
-                  fill="#166534"
-                  stroke="#ffffff"
-                  strokeWidth="2.5"
-                  paintOrder="stroke"
-                  fontSize="13"
-                  fontWeight="800"
-                  className="mascot-haha-2"
-                >
-                  HEHE!
-                </text>
-              </g>
-            )}
-
-            {/* Happy Celebration Sparkles */}
-            {(activeMood === 'happy' || activeMood === 'laugh') && (
-              <g>
+              {/* Dramatic Sweat Drop when shocked or fuming */}
+              {(activeMood === 'shocked' || activeMood === 'angry') && (
                 <path
-                  className="mascot-sparkle-1"
-                  d="M22 40 L25 48 L33 51 L25 54 L22 62 L19 54 L11 51 L19 48 Z"
-                  fill="#f59e0b"
-                />
-                <path
-                  className="mascot-sparkle-2"
-                  d="M138 34 L140 41 L147 43 L140 45 L138 52 L136 45 L129 43 L136 41 Z"
-                  fill="#16a34a"
-                />
-                <path
-                  className="mascot-sparkle-3"
-                  d="M134 86 L136 91 L141 93 L136 95 L134 100 L132 95 L127 93 L132 91 Z"
-                  fill="#f59e0b"
-                />
-              </g>
-            )}
-
-            {/* Tomato Vine Stem & Twin Serrated Botanical Leaflets */}
-            <g>
-              <path
-                d="M80 49 C80 36, 77 25, 81 15"
-                stroke="#13281c"
-                strokeWidth="5"
-                strokeLinecap="round"
-                fill="none"
-              />
-              <path
-                d="M78 29 C65 13, 42 16, 40 31 C45 36, 54 34, 58 38 C66 37, 73 34, 78 29 Z"
-                fill={palette.leafLeft}
-                stroke="#13281c"
-                strokeWidth="3"
-                strokeLinejoin="round"
-                className="transition-colors duration-300"
-              />
-              <path
-                d="M82 25 C95 9, 118 12, 120 27 C115 32, 106 30, 102 34 C94 33, 87 30, 82 25 Z"
-                fill={palette.leafRight}
-                stroke="#13281c"
-                strokeWidth="3"
-                strokeLinejoin="round"
-                className="transition-colors duration-300"
-              />
-            </g>
-
-            {/* Cute Forest-Green Botanical Root Boots */}
-            <ellipse cx="62" cy="153" rx="12" ry="7" fill="#13281c" />
-            <ellipse cx="98" cy="153" rx="12" ry="7" fill="#13281c" />
-
-            {/* Left Leaf Arm */}
-            <g className={activePoint === 'left' || activeMood === 'laugh' ? 'mascot-arm-point-left' : ''}>
-              <path
-                d="M36 99 C18 95, 11 83, 18 74 C24 67, 34 78, 41 88"
-                fill={palette.bodyMain}
-                stroke="#13281c"
-                strokeWidth="3.5"
-                strokeLinecap="round"
-                className="transition-colors duration-300"
-              />
-              {activePoint === 'left' && (
-                <circle
-                  cx="16"
-                  cy="73"
-                  r="5.2"
-                  fill="#faf8f2"
-                  stroke="#13281c"
-                  strokeWidth="2.4"
+                  d="M126 74 C126 74, 132 82, 129 87 C127.5 89.5, 124.5 89.5, 123 87 C120 82, 126 74, 126 74 Z"
+                  fill="#38bdf8"
+                  stroke="#0369a1"
+                  strokeWidth="1.3"
+                  className="mascot-sweat-drop"
                 />
               )}
-            </g>
 
-            {/* Right Leaf Arm */}
-            <g
-              className={
-                activePoint === 'wave' || activeMood === 'laugh'
-                  ? 'mascot-arm-wave'
-                  : activePoint === 'right'
-                  ? 'mascot-arm-point-right'
-                  : ''
-              }
-            >
+              {/* Sarcastic Floating "SERIOUSLY?!" Tag */}
+              {activeMood === 'sarcastic' && (
+                <g>
+                  <text
+                    x="96"
+                    y="38"
+                    fill="#92400e"
+                    stroke="#ffffff"
+                    strokeWidth="2.5"
+                    paintOrder="stroke"
+                    fontSize="11.5"
+                    fontWeight="800"
+                    className="mascot-haha-1"
+                  >
+                    BRUH...
+                  </text>
+                </g>
+              )}
+
+              {/* Laughing Floating "HAHA!" & "HIHI!" Popups */}
+              {activeMood === 'laugh' && (
+                <g>
+                  <text
+                    x="6"
+                    y="44"
+                    fill="#d97706"
+                    stroke="#ffffff"
+                    strokeWidth="2.5"
+                    paintOrder="stroke"
+                    fontSize="14"
+                    fontWeight="800"
+                    className="mascot-haha-1"
+                  >
+                    HAHA!
+                  </text>
+                  <text
+                    x="112"
+                    y="38"
+                    fill="#166534"
+                    stroke="#ffffff"
+                    strokeWidth="2.5"
+                    paintOrder="stroke"
+                    fontSize="13"
+                    fontWeight="800"
+                    className="mascot-haha-2"
+                  >
+                    HIHI!
+                  </text>
+                </g>
+              )}
+
+              {/* Happy Celebration Sparkles */}
+              {(activeMood === 'happy' || activeMood === 'laugh') && (
+                <g>
+                  <path
+                    className="mascot-sparkle-1"
+                    d="M22 40 L25 48 L33 51 L25 54 L22 62 L19 54 L11 51 L19 48 Z"
+                    fill="#f59e0b"
+                  />
+                  <path
+                    className="mascot-sparkle-2"
+                    d="M138 34 L140 41 L147 43 L140 45 L138 52 L136 45 L129 43 L136 41 Z"
+                    fill="#16a34a"
+                  />
+                  <path
+                    className="mascot-sparkle-3"
+                    d="M134 86 L136 91 L141 93 L136 95 L134 100 L132 95 L127 93 L132 91 Z"
+                    fill="#f59e0b"
+                  />
+                </g>
+              )}
+
+              {/* Tomato Vine Stem & Twin Serrated Botanical Leaflets */}
+              <g className="mascot-leaf-bob">
+                <path
+                  d="M80 49 C80 36, 77 25, 81 15"
+                  stroke="#13281c"
+                  strokeWidth="5"
+                  strokeLinecap="round"
+                  fill="none"
+                />
+                <path
+                  d="M78 29 C65 13, 42 16, 40 31 C45 36, 54 34, 58 38 C66 37, 73 34, 78 29 Z"
+                  fill={palette.leafLeft}
+                  stroke="#13281c"
+                  strokeWidth="3"
+                  strokeLinejoin="round"
+                  className="transition-colors duration-300"
+                />
+                <path
+                  d="M82 25 C95 9, 118 12, 120 27 C115 32, 106 30, 102 34 C94 33, 87 30, 82 25 Z"
+                  fill={palette.leafRight}
+                  stroke="#13281c"
+                  strokeWidth="3"
+                  strokeLinejoin="round"
+                  className="transition-colors duration-300"
+                />
+              </g>
+
+              {/* Cute Forest-Green Botanical Root Boots */}
+              <g className={activeMood === 'laugh' || activeMood === 'happy' || activeMood === 'tease' ? 'mascot-feet-tap' : ''}>
+                <ellipse cx="62" cy="153" rx="12" ry="7" fill="#13281c" />
+                <ellipse cx="98" cy="153" rx="12" ry="7" fill="#13281c" />
+              </g>
+
+              {/* Left Leaf Arm */}
+              <g className={activePoint === 'left' || activeMood === 'laugh' ? 'mascot-arm-point-left' : ''}>
+                <path
+                  d="M36 99 C18 95, 11 83, 18 74 C24 67, 34 78, 41 88"
+                  fill={palette.bodyMain}
+                  stroke="#13281c"
+                  strokeWidth="3.5"
+                  strokeLinecap="round"
+                  className="transition-colors duration-300"
+                />
+                {activePoint === 'left' && (
+                  <circle
+                    cx="16"
+                    cy="73"
+                    r="5.2"
+                    fill="#faf8f2"
+                    stroke="#13281c"
+                    strokeWidth="2.4"
+                  />
+                )}
+              </g>
+
+              {/* Right Leaf Arm */}
+              <g
+                className={
+                  activePoint === 'wave' || activeMood === 'laugh'
+                    ? 'mascot-arm-wave'
+                    : activePoint === 'right'
+                    ? 'mascot-arm-point-right'
+                    : ''
+                }
+              >
+                <path
+                  d="M124 99 C142 95, 149 83, 142 74 C136 67, 126 78, 119 88"
+                  fill={palette.bodyMain}
+                  stroke="#13281c"
+                  strokeWidth="3.5"
+                  strokeLinecap="round"
+                  className="transition-colors duration-300"
+                />
+                {activePoint === 'right' && (
+                  <circle
+                    cx="144"
+                    cy="73"
+                    r="5.2"
+                    fill="#faf8f2"
+                    stroke="#13281c"
+                    strokeWidth="2.4"
+                  />
+                )}
+              </g>
+
+              {/* Plump Heirloom Tomato Silhouette */}
               <path
-                d="M124 99 C142 95, 149 83, 142 74 C136 67, 126 78, 119 88"
+                d="M80 48 C96 42, 128 50, 133 88 C137 123, 115 151, 80 151 C45 151, 23 123, 27 88 C32 50, 64 42, 80 48 Z"
                 fill={palette.bodyMain}
                 stroke="#13281c"
-                strokeWidth="3.5"
-                strokeLinecap="round"
+                strokeWidth="4"
                 className="transition-colors duration-300"
               />
-              {activePoint === 'right' && (
-                <circle
-                  cx="144"
-                  cy="73"
-                  r="5.2"
-                  fill="#faf8f2"
-                  stroke="#13281c"
-                  strokeWidth="2.4"
-                />
+
+              {/* Specular Botanical Glaze */}
+              <path
+                d="M80 48 C96 42, 128 50, 133 88 C137 123, 115 151, 80 151 C45 151, 23 123, 27 88 C32 50, 64 42, 80 48 Z"
+                fill="url(#tomyGlaze)"
+              />
+
+              {/* Star-Shaped Tomato Calyx Collar */}
+              <path
+                d="M54 54 L68 58 L80 45 L92 58 L106 54 L96 64 L80 61 L64 64 Z"
+                fill={palette.calyx}
+                stroke="#13281c"
+                strokeWidth="2.2"
+                strokeLinejoin="round"
+              />
+
+              {/* AgroVision Accent Scarf */}
+              <path
+                d="M44 134 Q80 146 116 134 L110 144 Q80 154 50 144 Z"
+                fill={palette.scarf}
+                stroke="#13281c"
+                strokeWidth="2.5"
+                className="transition-colors duration-300"
+              />
+
+              {/* Rosy Cheeks (extra rosy when laughing!) */}
+              <ellipse
+                cx="47"
+                cy="109"
+                rx={activeMood === 'laugh' ? 9.5 : 7.5}
+                ry={activeMood === 'laugh' ? 5.5 : 4.5}
+                fill={activeMood === 'laugh' ? '#fb7185' : '#fda4af'}
+                opacity={activeMood === 'laugh' ? 0.88 : 0.7}
+              />
+              <ellipse
+                cx="113"
+                cy="109"
+                rx={activeMood === 'laugh' ? 9.5 : 7.5}
+                ry={activeMood === 'laugh' ? 5.5 : 4.5}
+                fill={activeMood === 'laugh' ? '#fb7185' : '#fda4af'}
+                opacity={activeMood === 'laugh' ? 0.88 : 0.7}
+              />
+
+              {/* Expressive Eyes (Laughing > <, Happy ^ ^, Sarcastic half-lidded side-eye, OR Cursor-Tracking) */}
+              {activeMood === 'laugh' ? (
+                <g>
+                  <path
+                    d="M51 83 L69 91 L51 99"
+                    stroke="#13281c"
+                    strokeWidth="4.2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    fill="none"
+                  />
+                  <path
+                    d="M109 83 L91 91 L109 99"
+                    stroke="#13281c"
+                    strokeWidth="4.2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    fill="none"
+                  />
+                </g>
+              ) : activeMood === 'happy' ? (
+                <g>
+                  <path
+                    d="M50 92 Q62 79 74 92"
+                    stroke="#13281c"
+                    strokeWidth="4"
+                    strokeLinecap="round"
+                    fill="none"
+                  />
+                  <path
+                    d="M86 92 Q98 79 110 92"
+                    stroke="#13281c"
+                    strokeWidth="4"
+                    strokeLinecap="round"
+                    fill="none"
+                  />
+                </g>
+              ) : activeMood === 'sarcastic' ? (
+                <g>
+                  {/* Deadpan half-lidded side-eye look */}
+                  <circle cx="62" cy="91" r="12.5" fill="#ffffff" stroke="#13281c" strokeWidth="3" />
+                  <circle cx="66" cy="92" r="5" fill="#13281c" />
+                  <circle cx="64.5" cy="90" r="1.8" fill="#ffffff" />
+                  <path
+                    d="M49 90 A13 13 0 0 1 75 90 Z"
+                    fill={palette.bodyMain}
+                    stroke="#13281c"
+                    strokeWidth="2.8"
+                  />
+
+                  <circle cx="98" cy="91" r="12.5" fill="#ffffff" stroke="#13281c" strokeWidth="3" />
+                  <circle cx="102" cy="92" r="5" fill="#13281c" />
+                  <circle cx="100.5" cy="90" r="1.8" fill="#ffffff" />
+                  <path
+                    d="M85 90 A13 13 0 0 1 111 90 Z"
+                    fill={palette.bodyMain}
+                    stroke="#13281c"
+                    strokeWidth="2.8"
+                  />
+                </g>
+              ) : (
+                <g>
+                  <circle
+                    cx="62"
+                    cy="91"
+                    r={activeMood === 'shocked' ? 14 : 12.5}
+                    fill="#ffffff"
+                    stroke="#13281c"
+                    strokeWidth="3"
+                  />
+                  <g ref={pupilLeftRef}>
+                    <circle cx="62" cy="91" r={activeMood === 'shocked' ? 4.2 : 5.8} fill="#13281c" />
+                    <circle cx="60" cy="88.5" r="2.1" fill="#ffffff" />
+                  </g>
+
+                  <circle
+                    cx="98"
+                    cy="91"
+                    r={activeMood === 'shocked' ? 14 : 12.5}
+                    fill="#ffffff"
+                    stroke="#13281c"
+                    strokeWidth="3"
+                  />
+                  <g ref={pupilRightRef}>
+                    <circle cx="98" cy="91" r={activeMood === 'shocked' ? 4.2 : 5.8} fill="#13281c" />
+                    <circle cx="96" cy="88.5" r="2.1" fill="#ffffff" />
+                  </g>
+                </g>
               )}
-            </g>
 
-            {/* Plump Heirloom Tomato Silhouette */}
-            <path
-              d="M80 48 C96 42, 128 50, 133 88 C137 123, 115 151, 80 151 C45 151, 23 123, 27 88 C32 50, 64 42, 80 48 Z"
-              fill={palette.bodyMain}
-              stroke="#13281c"
-              strokeWidth="4"
-              className="transition-colors duration-300"
-            />
-
-            {/* Specular Botanical Glaze */}
-            <path
-              d="M80 48 C96 42, 128 50, 133 88 C137 123, 115 151, 80 151 C45 151, 23 123, 27 88 C32 50, 64 42, 80 48 Z"
-              fill="url(#tomyGlaze)"
-            />
-
-            {/* Star-Shaped Tomato Calyx Collar */}
-            <path
-              d="M54 54 L68 58 L80 45 L92 58 L106 54 L96 64 L80 61 L64 64 Z"
-              fill={palette.calyx}
-              stroke="#13281c"
-              strokeWidth="2.2"
-              strokeLinejoin="round"
-            />
-
-            {/* AgroVision Accent Scarf */}
-            <path
-              d="M44 134 Q80 146 116 134 L110 144 Q80 154 50 144 Z"
-              fill={palette.scarf}
-              stroke="#13281c"
-              strokeWidth="2.5"
-              className="transition-colors duration-300"
-            />
-
-            {/* Rosy Cheeks (extra rosy when laughing!) */}
-            <ellipse
-              cx="47"
-              cy="109"
-              rx={activeMood === 'laugh' ? 9.5 : 7.5}
-              ry={activeMood === 'laugh' ? 5.5 : 4.5}
-              fill={activeMood === 'laugh' ? '#fb7185' : '#fda4af'}
-              opacity={activeMood === 'laugh' ? 0.88 : 0.7}
-            />
-            <ellipse
-              cx="113"
-              cy="109"
-              rx={activeMood === 'laugh' ? 9.5 : 7.5}
-              ry={activeMood === 'laugh' ? 5.5 : 4.5}
-              fill={activeMood === 'laugh' ? '#fb7185' : '#fda4af'}
-              opacity={activeMood === 'laugh' ? 0.88 : 0.7}
-            />
-
-            {/* Expressive Eyes (Laughing > <, Happy ^ ^, Sarcastic half-lidded side-eye, OR Cursor-Tracking) */}
-            {activeMood === 'laugh' ? (
-              <g>
-                <path
-                  d="M51 83 L69 91 L51 99"
-                  stroke="#13281c"
-                  strokeWidth="4.2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  fill="none"
-                />
-                <path
-                  d="M109 83 L91 91 L109 99"
-                  stroke="#13281c"
-                  strokeWidth="4.2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  fill="none"
-                />
-              </g>
-            ) : activeMood === 'happy' ? (
-              <g>
-                <path
-                  d="M50 92 Q62 79 74 92"
-                  stroke="#13281c"
-                  strokeWidth="4"
-                  strokeLinecap="round"
-                  fill="none"
-                />
-                <path
-                  d="M86 92 Q98 79 110 92"
-                  stroke="#13281c"
-                  strokeWidth="4"
-                  strokeLinecap="round"
-                  fill="none"
-                />
-              </g>
-            ) : activeMood === 'sarcastic' ? (
-              <g>
-                {/* Deadpan half-lidded side-eye look */}
-                <circle cx="62" cy="91" r="12.5" fill="#ffffff" stroke="#13281c" strokeWidth="3" />
-                <circle cx="66" cy="92" r="5" fill="#13281c" />
-                <circle cx="64.5" cy="90" r="1.8" fill="#ffffff" />
-                <path
-                  d="M49 90 A13 13 0 0 1 75 90 Z"
-                  fill={palette.bodyMain}
-                  stroke="#13281c"
-                  strokeWidth="2.8"
-                />
-
-                <circle cx="98" cy="91" r="12.5" fill="#ffffff" stroke="#13281c" strokeWidth="3" />
-                <circle cx="102" cy="92" r="5" fill="#13281c" />
-                <circle cx="100.5" cy="90" r="1.8" fill="#ffffff" />
-                <path
-                  d="M85 90 A13 13 0 0 1 111 90 Z"
-                  fill={palette.bodyMain}
-                  stroke="#13281c"
-                  strokeWidth="2.8"
-                />
-              </g>
-            ) : (
-              <g>
-                <circle
-                  cx="62"
-                  cy="91"
-                  r={activeMood === 'shocked' ? 14 : 12.5}
-                  fill="#ffffff"
-                  stroke="#13281c"
-                  strokeWidth="3"
-                />
-                <g ref={pupilLeftRef}>
-                  <circle cx="62" cy="91" r={activeMood === 'shocked' ? 4.2 : 5.8} fill="#13281c" />
-                  <circle cx="60" cy="88.5" r="2.1" fill="#ffffff" />
+              {/* Dynamic Eyebrows */}
+              {activeMood === 'angry' ? (
+                <g>
+                  <path d="M49 69 L72 79" stroke="#450a0a" strokeWidth="3.8" strokeLinecap="round" fill="none" />
+                  <path d="M111 69 L88 79" stroke="#450a0a" strokeWidth="3.8" strokeLinecap="round" fill="none" />
                 </g>
-
-                <circle
-                  cx="98"
-                  cy="91"
-                  r={activeMood === 'shocked' ? 14 : 12.5}
-                  fill="#ffffff"
-                  stroke="#13281c"
-                  strokeWidth="3"
-                />
-                <g ref={pupilRightRef}>
-                  <circle cx="98" cy="91" r={activeMood === 'shocked' ? 4.2 : 5.8} fill="#13281c" />
-                  <circle cx="96" cy="88.5" r="2.1" fill="#ffffff" />
+              ) : activeMood === 'sarcastic' ? (
+                <g>
+                  {/* One skeptical raised brow, one flat deadpan brow */}
+                  <path d="M49 69 Q61 60 73 71" stroke="#13281c" strokeWidth="3.6" strokeLinecap="round" fill="none" />
+                  <path d="M87 74 L111 73" stroke="#13281c" strokeWidth="3.6" strokeLinecap="round" fill="none" />
                 </g>
-              </g>
-            )}
+              ) : activeMood === 'laugh' || activeMood === 'shocked' ? (
+                <g>
+                  <path d="M49 67 Q62 59 73 67" stroke="#13281c" strokeWidth="3.6" strokeLinecap="round" fill="none" />
+                  <path d="M87 67 Q98 59 111 67" stroke="#13281c" strokeWidth="3.6" strokeLinecap="round" fill="none" />
+                </g>
+              ) : activeMood === 'tease' ? (
+                <g>
+                  <path d="M50 69 Q62 63 72 72" stroke="#13281c" strokeWidth="3.5" strokeLinecap="round" fill="none" />
+                  <path d="M88 75 Q98 72 110 75" stroke="#13281c" strokeWidth="3.5" strokeLinecap="round" fill="none" />
+                </g>
+              ) : (
+                <g>
+                  <path d="M50 73 Q62 68 72 74" stroke="#13281c" strokeWidth="3.5" strokeLinecap="round" fill="none" />
+                  <path d="M88 74 Q98 68 110 73" stroke="#13281c" strokeWidth="3.5" strokeLinecap="round" fill="none" />
+                </g>
+              )}
 
-            {/* Dynamic Eyebrows */}
-            {activeMood === 'angry' ? (
-              <g>
-                <path d="M49 69 L72 79" stroke="#450a0a" strokeWidth="3.8" strokeLinecap="round" fill="none" />
-                <path d="M111 69 L88 79" stroke="#450a0a" strokeWidth="3.8" strokeLinecap="round" fill="none" />
-              </g>
-            ) : activeMood === 'sarcastic' ? (
-              <g>
-                {/* One skeptical raised brow, one flat deadpan brow */}
-                <path d="M49 69 Q61 60 73 71" stroke="#13281c" strokeWidth="3.6" strokeLinecap="round" fill="none" />
-                <path d="M87 74 L111 73" stroke="#13281c" strokeWidth="3.6" strokeLinecap="round" fill="none" />
-              </g>
-            ) : activeMood === 'laugh' || activeMood === 'shocked' ? (
-              <g>
-                <path d="M49 67 Q62 59 73 67" stroke="#13281c" strokeWidth="3.6" strokeLinecap="round" fill="none" />
-                <path d="M87 67 Q98 59 111 67" stroke="#13281c" strokeWidth="3.6" strokeLinecap="round" fill="none" />
-              </g>
-            ) : activeMood === 'tease' ? (
-              <g>
-                <path d="M50 69 Q62 63 72 72" stroke="#13281c" strokeWidth="3.5" strokeLinecap="round" fill="none" />
-                <path d="M88 75 Q98 72 110 75" stroke="#13281c" strokeWidth="3.5" strokeLinecap="round" fill="none" />
-              </g>
-            ) : (
-              <g>
-                <path d="M50 73 Q62 68 72 74" stroke="#13281c" strokeWidth="3.5" strokeLinecap="round" fill="none" />
-                <path d="M88 74 Q98 68 110 73" stroke="#13281c" strokeWidth="3.5" strokeLinecap="round" fill="none" />
-              </g>
-            )}
-
-            {/* Mouth States */}
-            {activeMood === 'laugh' ? (
-              <g>
+              {/* Mouth States */}
+              {activeMood === 'laugh' ? (
+                <g>
+                  <path
+                    d="M60 110 Q80 138 100 110 Z"
+                    fill="#991b1b"
+                    stroke="#13281c"
+                    strokeWidth="3"
+                    strokeLinejoin="round"
+                  />
+                  <path d="M70 124 Q80 118 90 124 Q80 130 70 124 Z" fill="#fb7185" />
+                </g>
+              ) : activeMood === 'sarcastic' ? (
                 <path
-                  d="M60 110 Q80 138 100 110 Z"
+                  d="M66 119 Q82 120 96 112"
+                  stroke="#13281c"
+                  strokeWidth="3.6"
+                  strokeLinecap="round"
+                  fill="none"
+                />
+              ) : activeMood === 'shocked' ? (
+                <ellipse cx="80" cy="120" rx="7.5" ry="9.5" fill="#991b1b" stroke="#13281c" strokeWidth="3" />
+              ) : activeMood === 'happy' ? (
+                <path
+                  d="M64 112 Q80 133 96 112 Z"
                   fill="#991b1b"
                   stroke="#13281c"
                   strokeWidth="3"
                   strokeLinejoin="round"
                 />
-                <path d="M70 124 Q80 118 90 124 Q80 130 70 124 Z" fill="#fb7185" />
-              </g>
-            ) : activeMood === 'sarcastic' ? (
-              <path
-                d="M66 119 Q82 120 96 112"
-                stroke="#13281c"
-                strokeWidth="3.6"
-                strokeLinecap="round"
-                fill="none"
-              />
-            ) : activeMood === 'shocked' ? (
-              <ellipse cx="80" cy="120" rx="7.5" ry="9.5" fill="#991b1b" stroke="#13281c" strokeWidth="3" />
-            ) : activeMood === 'happy' ? (
-              <path
-                d="M64 112 Q80 133 96 112 Z"
-                fill="#991b1b"
-                stroke="#13281c"
-                strokeWidth="3"
-                strokeLinejoin="round"
-              />
-            ) : activeMood === 'angry' ? (
-              <path
-                d="M64 123 Q80 109 96 123"
-                stroke="#450a0a"
-                strokeWidth="4"
-                strokeLinecap="round"
-                fill="none"
-              />
-            ) : (
-              <path
-                d="M67 115 Q80 125 94 113"
-                stroke="#13281c"
-                strokeWidth="3.5"
-                strokeLinecap="round"
-                fill="none"
-              />
-            )}
+              ) : activeMood === 'angry' ? (
+                <path
+                  d="M64 123 Q80 109 96 123"
+                  stroke="#450a0a"
+                  strokeWidth="4"
+                  strokeLinecap="round"
+                  fill="none"
+                />
+              ) : (
+                <path
+                  d="M67 115 Q80 125 94 113"
+                  stroke="#13281c"
+                  strokeWidth="3.5"
+                  strokeLinecap="round"
+                  fill="none"
+                />
+              )}
+            </g>
           </svg>
         </button>
       </div>

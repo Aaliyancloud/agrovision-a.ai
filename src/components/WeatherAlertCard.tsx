@@ -83,25 +83,44 @@ export const WeatherAlertCard: React.FC = () => {
                   emitMascotEvent({
                     mood: 'angry',
                     pointDirection: 'left',
-                    en: 'Haye garmi!! Sindh mein 78% humidity se fungus nachne lagi hai — pankha chalao bhai! 🥵🔥',
-                    ur: 'ہائے گرمی!! سندھ میں 78% نمی سے فنگس ناچنے لگی ہے — پنکھا چلاؤ بھائی! 🥵🔥',
-                    durationMs: 4800,
+                    jiggle: true,
+                    sound: 'drama',
+                    en: 'Haye garmi!! Sindh mein 78% humidity se fungus nachne lagi hai — aur tum aaram se baithe ho? Pankha chalao bhai! 🥵🔥',
+                    ur: 'ہائے گرمی!! سندھ میں 78% نمی سے فنگس ناچنے لگی ہے — اور تم آرام سے بیٹھے ہو؟ پنکھا چلاؤ بھائی! 🥵🔥',
+                    helpful: {
+                      mood: 'guide',
+                      en: 'High Alert: 78% humidity in the Sindh belt raises Late Blight risk. Improve airflow and avoid evening misting. 🌦️⚠️',
+                      ur: 'الرٹ: سندھ بیلٹ میں 78% نمی جھلساؤ کا خطرہ بڑھاتی ہے۔ ہوا کی آمدورفت بہتر بنائیں اور شام کو اسپرے نہ کریں۔ 🌦️⚠️',
+                    },
+                    durationMs: 9500,
                   });
                 } else if (zKey === 'greenhouse') {
                   emitMascotEvent({
                     mood: 'laugh',
                     pointDirection: 'left',
-                    en: 'Wah AC wala Greenhouse! 52% mausam bilkul VIP hai — maza aa gaya hahaha! 😎❄️',
-                    ur: 'واہ اے سی والا گرین ہاؤس! 52% موسم بالکل وی آئی پی ہے — مزہ آ گیا ہاہاہا! 😎❄️',
-                    durationMs: 4200,
+                    jiggle: true,
+                    sound: 'giggle',
+                    en: 'Wah AC wala Greenhouse! 52% mausam bilkul VIP hai — kaash bahar wale tamataron ki bhi aisi qismat hoti hahaha! 😎❄️',
+                    ur: 'واہ اے سی والا گرین ہاؤس! 52% موسم بالکل وی آئی پی ہے — کاش باہر والے ٹماٹروں کی بھی ایسی قسمت ہوتی ہاہاہا! 😎❄️',
+                    helpful: {
+                      mood: 'happy',
+                      en: 'Greenhouse climate sits at a balanced 52% humidity—ideal low blight pressure for tomato foliage. ✅🌿',
+                      ur: 'گرین ہاؤس کی 52% متوازن نمی ٹماٹر کے پودوں کے لیے بہترین اور کم خطرے والی ہے۔ ✅🌿',
+                    },
+                    durationMs: 9000,
                   });
                 } else {
                   emitMascotEvent({
-                    mood: 'guide',
+                    mood: 'sarcastic',
                     pointDirection: 'left',
-                    en: 'Punjab Belt theek thak hai, bas shaam ko patton pe shawar mat maarna warna blight pakdegi! 🚿',
-                    ur: 'پنجاب بیلٹ ٹھیک ٹھاک ہے، بس شام کو پتوں پر شاور مت مارنا ورنہ بیماری لگے گی! 🚿',
-                    durationMs: 4000,
+                    en: 'Punjab Belt theek thak hai, bas shaam ko patton pe shawar maarne ki gandi aadat chhod do warna blight pakdegi! 🚿🙄',
+                    ur: 'پنجاب بیلٹ ٹھیک ٹھاک ہے، بس شام کو پتوں پر شاور مارنے کی عادت چھوڑ دو ورنہ بیماری لگے گی! 🚿🙄',
+                    helpful: {
+                      mood: 'guide',
+                      en: 'Punjab Belt shows moderate conditions—water directly at the soil base in the morning to protect leaves. 💧🌿',
+                      ur: 'پنجاب بیلٹ میں حالات معتدل ہیں—پتوں کو بچانے کے لیے صبح کے وقت صرف جڑوں میں پانی دیں۔ 💧🌿',
+                    },
+                    durationMs: 9000,
                   });
                 }
               }}
