@@ -2019,6 +2019,46 @@ img,
   animation: mascot-feet-tap 0.85s ease-in-out infinite;
 }
 
+@keyframes mascot-walk-stomp {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(-5deg);
+  }
+  25% {
+    transform: translate3d(0, -7px, 0) rotate(2deg);
+  }
+  50% {
+    transform: translate3d(0, 0, 0) rotate(5deg);
+  }
+  75% {
+    transform: translate3d(0, -7px, 0) rotate(-2deg);
+  }
+}
+
+.mascot-anim-walk-off {
+  animation: mascot-walk-stomp 0.38s ease-in-out infinite;
+}
+
+@keyframes mascot-walk-foot-step {
+  0%, 100% {
+    transform: translate3d(-4px, 0, 0) rotate(-8deg);
+  }
+  50% {
+    transform: translate3d(5px, -6px, 0) rotate(10deg);
+  }
+}
+
+.mascot-walk-foot-l {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mascot-walk-foot-step 0.36s ease-in-out infinite;
+}
+
+.mascot-walk-foot-r {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mascot-walk-foot-step 0.36s ease-in-out 0.18s infinite;
+}
+
 @keyframes mascot-sweat-drop {
   0% {
     opacity: 0;
@@ -2145,6 +2185,9 @@ img,
 .calm-mode .mascot-jelly-jiggle,
 .calm-mode .mascot-leaf-bob,
 .calm-mode .mascot-feet-tap,
+.calm-mode .mascot-anim-walk-off,
+.calm-mode .mascot-walk-foot-l,
+.calm-mode .mascot-walk-foot-r,
 .calm-mode .mascot-sweat-drop,
 .calm-mode .mascot-arm-point-left,
 .calm-mode .mascot-arm-point-right,
@@ -2179,6 +2222,9 @@ img,
   .mascot-jelly-jiggle,
   .mascot-leaf-bob,
   .mascot-feet-tap,
+  .mascot-anim-walk-off,
+  .mascot-walk-foot-l,
+  .mascot-walk-foot-r,
   .mascot-sweat-drop,
   .mascot-arm-point-left,
   .mascot-arm-point-right,

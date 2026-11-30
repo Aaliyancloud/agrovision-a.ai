@@ -436,6 +436,19 @@ const FLEE_SARCASTIC_LINES: Array<{ en: string; ur: string; tags: string[] }> = 
   },
 ];
 
+const WALK_OFF_REMARKS: Array<{ en: string; ur: string; tags: string[] }> = [
+  {
+    en: "Bas bohat ho gaya!! 5 baar se ziyada tang kar diya — main ja raha hoon, khud sambhalo apni kheti! Khuda hafiz! 🚶‍♂️💢🍅",
+    ur: 'بس بہت ہو گیا!! 5 بار سے زیادہ تنگ کر دیا — میں جا رہا ہوں، خود سنبھالو اپنی کھیتی! خدا حافظ! 🚶‍♂️💢🍅',
+    tags: ['KHUDA HAFIZ!', '🚶', '💢'],
+  },
+  {
+    en: "Had hoti hai yaar!! Ghusse mein bhi sukoon nahi lene diya — 30 second ke liye chhutti pe ja raha hoon, bye! 🚶‍♂️🔥",
+    ur: 'حد ہوتی ہے یار!! غصے میں بھی سکون نہیں لینے دیا — 30 سیکنڈ کے لیے چھٹی پر جا رہا ہوں، بائے! 🚶‍♂️🔥',
+    tags: ['BYE!!', '🚶', '🔥'],
+  },
+];
+
 export const BotanicalMascot: React.FC = () => {
   const { isUrdu } = useLanguage();
   const { calmMode } = useMotion();
@@ -464,6 +477,13 @@ export const BotanicalMascot: React.FC = () => {
   } | null>(null);
   const [dragPos, setDragPos] = useState<{ left: number; top: number } | null>(null);
   const [isDragging, setIsDragging] = useState(false);
+  const [touches, setTouches] = useState(0);
+  const [walkOffState, setWalkOffState] = useState<{
+    phase: 'walking' | 'gone';
+    side: 'left' | 'right';
+    top: number;
+    lineIdx: number;
+  } | null>(null);
   const [airParticles, setAirParticles] = useState<AirParticle[]>([]);
   const [giggleBursts, setGiggleBursts] = useState<GiggleBurst[]>([]);
 
@@ -478,6 +498,9 @@ export const BotanicalMascot: React.FC = () => {
   const idleTimerRef = useRef<number | null>(null);
   const idleFunnyTimerRef = useRef<number | null>(null);
   const scanTauntTimerRef = useRef<number | null>(null);
+  const walkOffTimerRef = useRef<number | null>(null);
+  const walkOffCooldownRef = useRef<number | null>(null);
+  const walkOffIdxRef = useRef(0);
   const hasScannedLeafRef = useRef(false);
   const lastScanTauntAtRef = useRef(0);
   const lastReactionTimeRef = useRef<number>(0);
@@ -492,6 +515,9 @@ export const BotanicalMascot: React.FC = () => {
   const dragIdxRef = useRef(0);
   const lastTouchReactRef = useRef(0);
   const pokeResetTimerRef = useRef<number | null>(null);
+  const walkOffStateRef = useRef(walkOffState);
+  walkOffStateRef.current = walkOffState;
+  const isInteractionDisabled = walkOffState !== null;
   const particleIdRef = useRef(1);
   const burstIdRef = useRef(1);
   const prevPosRef = useRef<{ left: number; top: number } | null>(null);
@@ -754,6 +780,68 @@ export const BotanicalMascot: React.FC = () => {
     );
   }, [calmMode, spawnWhiteAirTrail, triggerJiggle, triggerReaction]);
 
+  // Walk off-screen with a final dismissive Roman Urdu remark and disable interactions for 30 seconds
+  const triggerWalkOffExit = useCallback(() => {
+    if (walkOffStateRef.current) return;
+    if (overrideTimerRef.current) window.clearTimeout(overrideTimerRef.current);
+    if (pokeResetTimerRef.current) window.clearTimeout(pokeResetTimerRef.current);
+    if (walkOffTimerRef.current) window.clearTimeout(walkOffTimerRef.current);
+    if (walkOffCooldownRef.current) window.clearTimeout(walkOffCooldownRef.current);
+
+    const vw = typeof window !== 'undefined' ? window.innerWidth : 1280;
+    const pos = positionRef.current;
+    const side: 'left' | 'right' = pos.left + pos.bubbleW / 2 < vw / 2 ? 'left' : 'right';
+    const lineIdx = walkOffIdxRef.current % WALK_OFF_REMARKS.length;
+    walkOffIdxRef.current += 1;
+    const remark = WALK_OFF_REMARKS[lineIdx];
+
+    setIsSleepy(false);
+    setIdleFunnyState(null);
+    setIsDragging(false);
+    dragStartRef.current = null;
+    setWalkOffState({ phase: 'walking', side, top: pos.top, lineIdx });
+
+    if (!calmMode) playMascotSound('drama');
+    triggerJiggle(remark.tags, 'angry');
+    triggerReaction(
+      {
+        mood: 'angry',
+        en: remark.en,
+        ur: remark.ur,
+        pointDirection: side === 'left' ? 'left' : 'right',
+      },
+      6000,
+      'high'
+    );
+
+    const el = wrapperRef.current;
+    if (el) {
+      const rect = el.getBoundingClientRect();
+      spawnWhiteAirTrail(
+        rect.left + rect.width / 2,
+        rect.bottom - 36,
+        side === 'left' ? -80 : 80,
+        -18,
+        8
+      );
+    }
+
+    // Complete off-screen exit after 2.4s walk animation, stay hidden & disabled for remainder of 30s
+    walkOffTimerRef.current = window.setTimeout(() => {
+      setWalkOffState((prev) => (prev ? { ...prev, phase: 'gone' } : null));
+    }, 2400);
+
+    walkOffCooldownRef.current = window.setTimeout(() => {
+      setWalkOffState(null);
+      setTouches(0);
+      pokeCountRef.current = 0;
+      angryTouchCountRef.current = 0;
+      setDragPos(null);
+      setReactionOverride(null);
+      lastReactionPriorityRef.current = 'passive';
+    }, 30000);
+  }, [calmMode, spawnWhiteAirTrail, triggerJiggle, triggerReaction]);
+
   // Compute current scroll-choreographed position
   const stage = TOUR_STAGES[activeStageIdx] ?? TOUR_STAGES[0];
   const isHelpful = personaMode === 'helpful';
@@ -803,6 +891,20 @@ export const BotanicalMascot: React.FC = () => {
     const totalH = isMobile ? 236 : 268;
 
     const minTop = 88;
+
+    // If walking off-screen after >5 angry clicks, stride cleanly past the viewport edge
+    if (walkOffState) {
+      const exitLeft = walkOffState.side === 'left' ? -bubbleW - 96 : vw + 96;
+      return {
+        left: exitLeft,
+        top: walkOffState.top,
+        bubbleW,
+        charW,
+        charH,
+        totalH,
+        alignSide: walkOffState.side,
+      };
+    }
 
     // If user manually dragged Tomy aside, honor dragged position (safely clamped to viewport)
     if (dragPos) {
@@ -860,9 +962,16 @@ export const BotanicalMascot: React.FC = () => {
       totalH,
       alignSide: stage.side === 'left' || stage.side === 'center-left' ? ('left' as const) : ('right' as const),
     };
-  }, [viewport, stage.side, stage.verticalRatio, scrollYPos, dragPos]);
+  }, [viewport, stage.side, stage.verticalRatio, scrollYPos, dragPos, walkOffState]);
 
   positionRef.current = position;
+
+  // Reset angry 'touches' counter cleanly whenever Tomy leaves the angry state
+  useEffect(() => {
+    if (activeMood !== 'angry' && !walkOffState && touches !== 0) {
+      setTouches(0);
+    }
+  }, [activeMood, walkOffState, touches]);
 
   // Trigger white air burst & lean animation whenever mascot glides across screen
   useEffect(() => {
@@ -1042,6 +1151,7 @@ export const BotanicalMascot: React.FC = () => {
   // Subscribe to organic app events (respects personaMode + reading protection!)
   useEffect(() => {
     return subscribeMascotEvents((payload) => {
+      if (walkOffStateRef.current) return;
       setIsSleepy(false);
       setIdleFunnyState(null);
       if (payload.isScanEvent) {
@@ -1124,9 +1234,9 @@ export const BotanicalMascot: React.FC = () => {
     });
   }, [triggerReaction, triggerJiggle, calmMode]);
 
-  // Idle Scan Button Taunt (~9s), Sleepy Mode (~20s), and Idle-Funny Stretch/Confused (>30s)
+  // Idle Scan Button Taunt (~12s), Sleepy Mode (~50s), and Idle-Funny Stretch/Confused (~85s)
   useEffect(() => {
-    if (hasModalOpen) {
+    if (hasModalOpen || isInteractionDisabled) {
       setIsSleepy(false);
       setIdleFunnyState(null);
       if (idleTimerRef.current) window.clearTimeout(idleTimerRef.current);
@@ -1247,7 +1357,7 @@ export const BotanicalMascot: React.FC = () => {
       window.removeEventListener('pointerdown', handlePageActivity);
       window.removeEventListener('keydown', handlePageActivity);
     };
-  }, [hasModalOpen, calmMode, triggerReaction, triggerJiggle]);
+  }, [hasModalOpen, isInteractionDisabled, calmMode, triggerReaction, triggerJiggle]);
 
   // Keep muttering funny sleepy lines calmly while Tomy stays asleep
   useEffect(() => {
@@ -1397,6 +1507,8 @@ export const BotanicalMascot: React.FC = () => {
       if (idleTimerRef.current) window.clearTimeout(idleTimerRef.current);
       if (idleFunnyTimerRef.current) window.clearTimeout(idleFunnyTimerRef.current);
       if (scanTauntTimerRef.current) window.clearTimeout(scanTauntTimerRef.current);
+      if (walkOffTimerRef.current) window.clearTimeout(walkOffTimerRef.current);
+      if (walkOffCooldownRef.current) window.clearTimeout(walkOffCooldownRef.current);
       if (pokeResetTimerRef.current) window.clearTimeout(pokeResetTimerRef.current);
       if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
         window.speechSynthesis.cancel();
@@ -1405,6 +1517,7 @@ export const BotanicalMascot: React.FC = () => {
   }, []);
 
   const handleMascotPointerDown = (e: React.PointerEvent<HTMLButtonElement>) => {
+    if (isInteractionDisabled) return;
     if (e.button !== 0 && e.pointerType === 'mouse') return;
     dragStartRef.current = {
       pointerX: e.clientX,
@@ -1417,7 +1530,7 @@ export const BotanicalMascot: React.FC = () => {
 
   // Repeatedly touching / hovering Tomy triggers playful tongue-out teasing OR flees if already red angry!
   const handleMascotTouch = () => {
-    if (isDragging || isSleepy) return;
+    if (isInteractionDisabled || isDragging || isSleepy) return;
     if (idleFunnyState) setIdleFunnyState(null);
     const now = performance.now();
 
@@ -1478,9 +1591,9 @@ export const BotanicalMascot: React.FC = () => {
     triggerJiggle(shown ? line.tags : ['BLEHH!', '😜'], line.mood);
   };
 
-  // Tapping / Poking Tomy wakes him from sleep/idle-funny OR escalates -> FULL TOMATO-RED ANGER -> FLEES AWAY!
+  // Tapping / Poking Tomy wakes him OR escalates -> FULL TOMATO-RED ANGER -> counts angry touches (>5 walks off-screen for 30s!)
   const handleMascotPoke = () => {
-    if (wasDraggedRef.current) return;
+    if (isInteractionDisabled || wasDraggedRef.current) return;
 
     const el = wrapperRef.current;
     if (isSleepy || idleFunnyState) {
@@ -1515,6 +1628,7 @@ export const BotanicalMascot: React.FC = () => {
     pokeResetTimerRef.current = window.setTimeout(() => {
       pokeCountRef.current = 0;
       angryTouchCountRef.current = 0;
+      setTouches(0);
     }, 10000);
 
     if (el) {
@@ -1538,8 +1652,36 @@ export const BotanicalMascot: React.FC = () => {
       return;
     }
 
-    if (pokeCountRef.current === 4) {
+    // Track clicks/touches while Tomy is ALREADY in the 'angry/red' state
+    if (activeMood === 'angry') {
+      const nextTouches = touches + 1;
+      setTouches(nextTouches);
+      if (nextTouches > 5) {
+        triggerWalkOffExit();
+        return;
+      }
+      if (nextTouches === 1) {
+        if (!calmMode) playMascotSound('drama');
+        triggerJiggle(['OHHH!!', 'MAARO!', '💢', '🔥'], 'angry');
+        triggerReaction(
+          {
+            mood: 'angry',
+            en: "OHHH BHAI MAARO MUJHE MAARO!! 🤦‍♂️🍅 Nahi chahiye tumhari dosti, jao apni sookhi tulsi ke paas! Itna kaun chhedta hai bhai?! 😤💢",
+            ur: 'اوہ بھائی مارو مجھے مارو!! 🤦‍♂️🍅 نہیں چاہیے تمہاری دوستی، جاؤ اپنے سوکھے پودے کے پاس! اتنا کون چھیڑتا ہے بھائی؟! 😤💢',
+          },
+          5500,
+          'high'
+        );
+      } else {
+        // Clicks 2..5 while angry: Tomy dodges away across screen while staying fuming red
+        fleeAwayFromUser();
+      }
+      return;
+    }
+
+    if (pokeCountRef.current >= 4) {
       angryTouchCountRef.current = 0;
+      setTouches(0);
       if (!calmMode) playMascotSound('drama');
       triggerJiggle(['BAS!!', 'GUSSA!', '😤', '🔥'], 'angry');
       triggerReaction(
@@ -1551,21 +1693,6 @@ export const BotanicalMascot: React.FC = () => {
         5500,
         'high'
       );
-    } else if (pokeCountRef.current === 5) {
-      if (!calmMode) playMascotSound('drama');
-      triggerJiggle(['OHHH!!', 'MAARO!', '💢', '🔥'], 'angry');
-      triggerReaction(
-        {
-          mood: 'angry',
-          en: "OHHH BHAI MAARO MUJHE MAARO!! 🤦‍♂️🍅 Nahi chahiye tumhari dosti, jao apni sookhi tulsi ke paas! Itna kaun chhedta hai bhai?! 😤💢",
-          ur: 'اوہ بھائی مارو مجھے مارو!! 🤦‍♂️🍅 نہیں چاہیے تمہاری دوستی، جاؤ اپنے سوکھے پودے کے پاس! اتنا کون چھیڑتا ہے بھائی؟! 😤💢',
-        },
-        5500,
-        'high'
-      );
-    } else if (pokeCountRef.current >= 6) {
-      // 2+ pokes after turning angry -> Tomy automatically flees across the screen!
-      fleeAwayFromUser();
     } else {
       const line = POKE_SARCASTIC_LINES[(pokeCountRef.current - 1) % POKE_SARCASTIC_LINES.length];
       if (!calmMode) {
@@ -1586,6 +1713,7 @@ export const BotanicalMascot: React.FC = () => {
 
   // Double clicking Tomy recalls him smoothly back to the tour (if dragged aside) OR spins 360 degrees
   const handleMascotDoubleClick = () => {
+    if (isInteractionDisabled) return;
     const wasDraggedAside = dragPos !== null;
     setIsSleepy(false);
     setIdleFunnyState(null);
@@ -1781,7 +1909,9 @@ export const BotanicalMascot: React.FC = () => {
   }, [activeMood]);
 
   const bodyAnimClass =
-    activeMood === 'idle-funny'
+    walkOffState?.phase === 'walking'
+      ? 'mascot-anim-walk-off'
+      : activeMood === 'idle-funny'
       ? idleFunnyState?.action === 'stretch'
         ? 'mascot-anim-stretch'
         : 'mascot-anim-confused'
@@ -1804,14 +1934,15 @@ export const BotanicalMascot: React.FC = () => {
       : 'mascot-anim-idle';
 
   const alignRight = position.alignSide === 'right';
+  const isMascotHidden = hasModalOpen || walkOffState?.phase === 'gone';
 
   return (
-    <div className="no-print" aria-live="polite">
+    <div className="no-print" aria-live="polite" aria-hidden={isMascotHidden || undefined}>
       {/* White Air / Vapor / Mist Trail Particle Layer */}
       <div
         aria-hidden="true"
         className={`fixed inset-0 pointer-events-none z-[54] overflow-hidden transition-opacity duration-300 ${
-          hasModalOpen ? 'opacity-0' : 'opacity-100'
+          isMascotHidden ? 'opacity-0' : 'opacity-100'
         }`}
       >
         {airParticles.map((p) => {
@@ -1885,7 +2016,7 @@ export const BotanicalMascot: React.FC = () => {
       <div
         aria-hidden="true"
         className={`fixed inset-0 pointer-events-none z-[56] overflow-hidden transition-opacity duration-200 ${
-          hasModalOpen ? 'opacity-0' : 'opacity-100'
+          isMascotHidden ? 'opacity-0' : 'opacity-100'
         }`}
       >
         {giggleBursts.map((b) => (
@@ -1915,13 +2046,16 @@ export const BotanicalMascot: React.FC = () => {
           left: `${position.left}px`,
           top: `${position.top}px`,
           width: `${position.bubbleW}px`,
-          transition: isDragging
-            ? 'opacity 0.28s ease'
-            : 'left 0.85s cubic-bezier(0.22, 1, 0.36, 1), top 0.85s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease',
+          transition:
+            walkOffState?.phase === 'walking'
+              ? 'left 2.35s cubic-bezier(0.32, 0.06, 0.32, 1), top 0.4s ease, opacity 0.35s ease'
+              : isDragging
+              ? 'opacity 0.28s ease'
+              : 'left 0.85s cubic-bezier(0.22, 1, 0.36, 1), top 0.85s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease',
         }}
         className={`fixed z-[55] flex flex-col select-none pointer-events-none ${
           alignRight ? 'items-end' : 'items-start'
-        } ${hasModalOpen ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}
+        } ${isMascotHidden ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}
       >
         {/* Dynamic Funny Bilingual Speech Bubble (Strictly Message Only) */}
         <div
@@ -1938,7 +2072,9 @@ export const BotanicalMascot: React.FC = () => {
               '--tail-inner-left': alignRight ? 'auto' : '40px',
             } as React.CSSProperties
           }
-          className="mascot-speech-bubble pointer-events-auto relative mb-2.5 w-full rounded-2xl border-2 px-3.5 py-2.5 shadow-[0_12px_28px_rgba(19,40,28,0.16)] transition-colors duration-300"
+          className={`mascot-speech-bubble relative mb-2.5 w-full rounded-2xl border-2 px-3.5 py-2.5 shadow-[0_12px_28px_rgba(19,40,28,0.16)] transition-colors duration-300 ${
+            isInteractionDisabled ? 'pointer-events-none' : 'pointer-events-auto'
+          }`}
         >
           <p
             style={{ color: palette.bubbleText }}
@@ -1953,6 +2089,8 @@ export const BotanicalMascot: React.FC = () => {
         {/* Original AgroVision Heirloom Tomato-Leaf Companion SVG */}
         <button
           type="button"
+          disabled={isInteractionDisabled}
+          tabIndex={isInteractionDisabled ? -1 : 0}
           onPointerDown={handleMascotPointerDown}
           onMouseEnter={handleMascotTouch}
           onTouchStart={handleMascotTouch}
@@ -1978,8 +2116,12 @@ export const BotanicalMascot: React.FC = () => {
               ? 'transform 0.72s cubic-bezier(0.22, 1, 0.36, 1)'
               : 'transform 0.45s cubic-bezier(0.22, 1, 0.36, 1)',
           }}
-          className={`pointer-events-auto touch-none relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#166534] rounded-full drop-shadow-[0_12px_18px_rgba(19,40,28,0.22)] ${
-            isDragging ? 'cursor-grabbing' : 'cursor-grab'
+          className={`touch-none relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#166534] rounded-full drop-shadow-[0_12px_18px_rgba(19,40,28,0.22)] ${
+            isInteractionDisabled
+              ? 'pointer-events-none cursor-default'
+              : isDragging
+              ? 'pointer-events-auto cursor-grabbing'
+              : 'pointer-events-auto cursor-grab'
           } ${bodyAnimClass}`}
         >
           <svg
@@ -2231,9 +2373,31 @@ export const BotanicalMascot: React.FC = () => {
               </g>
 
               {/* Cute Forest-Green Botanical Root Boots */}
-              <g className={activeMood === 'laugh' || activeMood === 'happy' || activeMood === 'tease' || activeMood === 'tongue' ? 'mascot-feet-tap' : ''}>
-                <ellipse cx="62" cy="153" rx="12" ry="7" fill="#13281c" />
-                <ellipse cx="98" cy="153" rx="12" ry="7" fill="#13281c" />
+              <g
+                className={
+                  walkOffState?.phase === 'walking'
+                    ? ''
+                    : activeMood === 'laugh' || activeMood === 'happy' || activeMood === 'tease' || activeMood === 'tongue'
+                    ? 'mascot-feet-tap'
+                    : ''
+                }
+              >
+                <ellipse
+                  cx="62"
+                  cy="153"
+                  rx="12"
+                  ry="7"
+                  fill="#13281c"
+                  className={walkOffState?.phase === 'walking' ? 'mascot-walk-foot-l' : ''}
+                />
+                <ellipse
+                  cx="98"
+                  cy="153"
+                  rx="12"
+                  ry="7"
+                  fill="#13281c"
+                  className={walkOffState?.phase === 'walking' ? 'mascot-walk-foot-r' : ''}
+                />
               </g>
 
               {/* Left Leaf Arm */}
