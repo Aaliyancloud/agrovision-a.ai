@@ -510,6 +510,7 @@ export const BotanicalMascot: React.FC = () => {
   const angryTouchCountRef = useRef(0);
   const fleeIdxRef = useRef(0);
   const lastAngryTouchAtRef = useRef(0);
+  const lastGrumpySoundAtRef = useRef(0);
   const lastTouchStartAtRef = useRef(0);
   const lastFleeAtRef = useRef(0);
   const touchCountRef = useRef(0);
@@ -522,6 +523,7 @@ export const BotanicalMascot: React.FC = () => {
   const isInteractionDisabled = walkOffState !== null;
   const particleIdRef = useRef(1);
   const burstIdRef = useRef(1);
+  const prevMoodRef = useRef<MascotMood>('guide');
   const prevPosRef = useRef<{ left: number; top: number } | null>(null);
   const prevStageIdxRef = useRef(0);
   const lastScrollSpawnRef = useRef(0);
@@ -682,6 +684,15 @@ export const BotanicalMascot: React.FC = () => {
     [calmMode, spawnGiggleBursts]
   );
 
+  // Subtle Web Audio API steam-hiss + grumpy murmur when Tomy enters/triggers the angry red state
+  const playAngryHissSound = useCallback(() => {
+    if (calmMode) return;
+    const now = performance.now();
+    if (now - lastGrumpySoundAtRef.current < 240) return;
+    lastGrumpySoundAtRef.current = now;
+    playMascotSound('grumpy');
+  }, [calmMode]);
+
   // Helper to show temporary reaction with reading-time protection (won't get wiped mid-read!)
   const triggerReaction = useCallback(
     (
@@ -777,7 +788,7 @@ export const BotanicalMascot: React.FC = () => {
         fleeIdxRef.current += 1;
       }
 
-      if (!calmMode) playMascotSound('drama');
+      playAngryHissSound();
       triggerJiggle(line.tags, 'angry');
       triggerReaction(
         {
@@ -790,7 +801,7 @@ export const BotanicalMascot: React.FC = () => {
         'high'
       );
     },
-    [calmMode, spawnWhiteAirTrail, triggerJiggle, triggerReaction]
+    [playAngryHissSound, spawnWhiteAirTrail, triggerJiggle, triggerReaction]
   );
 
   // Walk off-screen with a final dismissive Roman Urdu remark and disable interactions for 30 seconds
@@ -814,6 +825,7 @@ export const BotanicalMascot: React.FC = () => {
     dragStartRef.current = null;
     setWalkOffState({ phase: 'walking', side, top: pos.top, lineIdx });
 
+    playAngryHissSound();
     if (!calmMode) playMascotSound('drama');
     triggerJiggle(remark.tags, 'angry');
     triggerReaction(
@@ -978,6 +990,14 @@ export const BotanicalMascot: React.FC = () => {
   }, [viewport, stage.side, stage.verticalRatio, scrollYPos, dragPos, walkOffState]);
 
   positionRef.current = position;
+
+  // Play subtle grumpy/hiss feedback whenever Tomy transitions into the angry/red state
+  useEffect(() => {
+    if (activeMood === 'angry' && prevMoodRef.current !== 'angry') {
+      playAngryHissSound();
+    }
+    prevMoodRef.current = activeMood;
+  }, [activeMood, playAngryHissSound]);
 
   // Reset angry touch counter cleanly whenever Tomy leaves the angry state
   useEffect(() => {
@@ -1242,11 +1262,15 @@ export const BotanicalMascot: React.FC = () => {
         triggerJiggle(effectiveBurstTags ?? defaultTags, resolvedMood);
       }
 
-      if (shown && effectiveSound && !calmMode) {
-        playMascotSound(effectiveSound);
+      if (shown && !calmMode) {
+        if (resolvedMood === 'angry') {
+          playAngryHissSound();
+        } else if (effectiveSound) {
+          playMascotSound(effectiveSound);
+        }
       }
     });
-  }, [triggerReaction, triggerJiggle, calmMode]);
+  }, [triggerReaction, triggerJiggle, playAngryHissSound, calmMode]);
 
   // Idle Scan Button Taunt (~12s), Sleepy Mode (~50s), and Idle-Funny Stretch/Confused (~85s)
   useEffect(() => {
@@ -1431,7 +1455,7 @@ export const BotanicalMascot: React.FC = () => {
         }
 
         if (personaModeRef.current !== 'helpful' && pokeCountRef.current >= 4) {
-          if (!calmMode) playMascotSound('drama');
+          playAngryHissSound();
           triggerJiggle(['BAS!!', 'GUSSA!', '😤', '🔥'], 'angry');
           triggerReaction(
             pokeCountRef.current >= 5
@@ -1521,7 +1545,7 @@ export const BotanicalMascot: React.FC = () => {
       window.removeEventListener('pointerup', handlePointerUp);
       window.removeEventListener('pointercancel', handlePointerUp);
     };
-  }, [calmMode, fleeAwayFromUser, spawnWhiteAirTrail, triggerJiggle, triggerReaction, triggerWalkOffExit]);
+  }, [calmMode, fleeAwayFromUser, playAngryHissSound, spawnWhiteAirTrail, triggerJiggle, triggerReaction, triggerWalkOffExit]);
 
   useEffect(() => {
     return () => {
@@ -1711,7 +1735,7 @@ export const BotanicalMascot: React.FC = () => {
       angryTouchCountRef.current = 0;
       setAngryTouchCount(0);
       lastAngryTouchAtRef.current = 0;
-      if (!calmMode) playMascotSound('drama');
+      playAngryHissSound();
       triggerJiggle(['BAS!!', 'GUSSA!', '😤', '🔥'], 'angry');
       triggerReaction(
         {

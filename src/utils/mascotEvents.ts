@@ -42,7 +42,7 @@ export interface MascotEventPayload {
   /** Custom floating burst tags e.g. ['HEHE!', 'OYE!!', '🍅'] */
   burstTags?: string[];
   /** Optional cute synth chime kind */
-  sound?: 'giggle' | 'drama' | 'boop' | 'spin';
+  sound?: 'giggle' | 'drama' | 'boop' | 'spin' | 'grumpy';
   /** Marks event as coming from an actual leaf scan so idle scan-taunts stop */
   isScanEvent?: boolean;
   /** Dynamic Project Credits card interaction metadata */
