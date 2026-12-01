@@ -142,7 +142,7 @@ export const Hero: React.FC<HeroProps> = ({
   const [is3DReady, setIs3DReady] = useState(false);
   const heroFileInputRef = useRef<HTMLInputElement>(null);
 
-  // Defer 3D Tomato Plant initialization until after initial Hero paint so FCP/LCP stay instant
+  // Defer 3D Tomato Plant initialization cleanly past initial FCP/LCP, or immediately on user interaction
   useEffect(() => {
     let cancelled = false;
     const win = window as Window & {
@@ -150,34 +150,47 @@ export const Hero: React.FC<HeroProps> = ({
       cancelIdleCallback?: (id: number) => void;
     };
     let idleId: number | null = null;
+    let startTimer = 0;
+
+    const cleanupTriggers = () => {
+      window.removeEventListener('pointerdown', mount3D);
+      window.removeEventListener('touchstart', mount3D);
+      window.removeEventListener('keydown', mount3D);
+      window.removeEventListener('scroll', mount3D);
+    };
 
     const mount3D = () => {
       if (cancelled) return;
+      cancelled = true;
+      window.clearTimeout(startTimer);
+      if (idleId !== null && typeof win.cancelIdleCallback === 'function') {
+        win.cancelIdleCallback(idleId);
+      }
+      cleanupTriggers();
       void import('./3d/HeroPlantCanvas');
       setShouldMount3D(true);
     };
 
-    const startTimer = window.setTimeout(() => {
+    window.addEventListener('pointerdown', mount3D, { passive: true, once: true });
+    window.addEventListener('touchstart', mount3D, { passive: true, once: true });
+    window.addEventListener('keydown', mount3D, { passive: true, once: true });
+    window.addEventListener('scroll', mount3D, { passive: true, once: true });
+
+    startTimer = window.setTimeout(() => {
       if (typeof win.requestIdleCallback === 'function') {
-        idleId = win.requestIdleCallback(mount3D, { timeout: 900 });
+        idleId = win.requestIdleCallback(mount3D, { timeout: 1400 });
       } else {
         mount3D();
       }
-    }, 350);
-
-    // Guarantee crossfade completes cleanly even on slow/throttled mobile GPUs
-    const safetyTimer = window.setTimeout(() => {
-      setShouldMount3D(true);
-      setIs3DReady(true);
-    }, 2400);
+    }, 1100);
 
     return () => {
       cancelled = true;
       window.clearTimeout(startTimer);
-      window.clearTimeout(safetyTimer);
       if (idleId !== null && typeof win.cancelIdleCallback === 'function') {
         win.cancelIdleCallback(idleId);
       }
+      cleanupTriggers();
     };
   }, []);
 
@@ -272,7 +285,7 @@ export const Hero: React.FC<HeroProps> = ({
                   });
                   onScanClick();
                 }}
-                className="btn-botanical-sheen group inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#166534] hover:bg-[#14532d] text-white font-semibold text-sm shadow-lg shadow-[#13281c]/15 transition-all duration-200 hover:-translate-y-0.5 active:scale-95 cursor-pointer whitespace-nowrap shrink-0"
+                className="btn-botanical-sheen group inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#166534] hover:bg-[#14532d] text-white font-semibold text-sm shadow-lg shadow-[#13281c]/15 transition-[transform,background-color,box-shadow] duration-200 hover:-translate-y-0.5 active:scale-95 cursor-pointer whitespace-nowrap shrink-0"
               >
                 <Sparkles className="w-4 h-4 text-[#bbf7d0] shrink-0" />
                 <span>{t.hero.scanBtn}</span>
@@ -312,7 +325,7 @@ export const Hero: React.FC<HeroProps> = ({
                   });
                   onOpenCameraClick();
                 }}
-                className="inline-flex items-center gap-2 px-4.5 py-3 rounded-xl bg-white hover:bg-[#edf5ef] text-[#13281c] border border-[#cbdcd0] font-semibold text-sm transition-all duration-200 hover:-translate-y-0.5 active:scale-95 cursor-pointer whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-2 px-4.5 py-3 rounded-xl bg-white hover:bg-[#edf5ef] text-[#13281c] border border-[#cbdcd0] font-semibold text-sm transition-[transform,background-color] duration-200 hover:-translate-y-0.5 active:scale-95 cursor-pointer whitespace-nowrap shrink-0"
               >
                 <Camera className="w-4 h-4 text-[#166534] shrink-0" />
                 <span>{isUrdu ? 'کیمرہ کھولیں' : 'Camera Scan'}</span>
@@ -336,7 +349,7 @@ export const Hero: React.FC<HeroProps> = ({
                   });
                   heroFileInputRef.current?.click();
                 }}
-                className="inline-flex items-center gap-2 px-4.5 py-3 rounded-xl bg-white hover:bg-[#edf5ef] text-[#13281c] border border-[#cbdcd0] font-semibold text-sm transition-all duration-200 hover:-translate-y-0.5 active:scale-95 cursor-pointer whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-2 px-4.5 py-3 rounded-xl bg-white hover:bg-[#edf5ef] text-[#13281c] border border-[#cbdcd0] font-semibold text-sm transition-[transform,background-color] duration-200 hover:-translate-y-0.5 active:scale-95 cursor-pointer whitespace-nowrap shrink-0"
               >
                 <Upload className="w-4 h-4 text-[#166534] shrink-0" />
                 <span>{isUrdu ? 'تصویر اپلوڈ' : 'Upload Photo'}</span>
@@ -359,7 +372,7 @@ export const Hero: React.FC<HeroProps> = ({
                   });
                   setIsVideoModalOpen(true);
                 }}
-                className="inline-flex items-center gap-2 px-3.5 py-3 rounded-xl text-[#14532d] hover:bg-[#edf5ef] text-sm font-medium transition-all duration-200 cursor-pointer whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-2 px-3.5 py-3 rounded-xl text-[#14532d] hover:bg-[#edf5ef] text-sm font-medium transition-colors duration-200 cursor-pointer whitespace-nowrap shrink-0"
               >
                 <Play className="w-3.5 h-3.5 fill-[#166534] text-[#166534] shrink-0" />
                 <span>{t.hero.videoGuideBtn}</span>
@@ -412,6 +425,7 @@ export const Hero: React.FC<HeroProps> = ({
               </div>
 
               <div
+                onPointerEnter={() => setShouldMount3D(true)}
                 className={`w-full h-full transition-opacity duration-500 ${
                   is3DReady ? 'opacity-100' : 'opacity-0'
                 }`}

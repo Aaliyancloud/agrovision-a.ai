@@ -46,83 +46,85 @@ function fillPatternTile(
 /**
  * Generates crisp procedural botanical textures using fast tiled grain patterns (~100x fewer draw calls).
  */
-function createBotanicalTextures(maxAnisotropy: number): BotanicalTextures {
-  const aniso = Math.min(4, Math.max(1, maxAnisotropy));
+function createBotanicalTextures(maxAnisotropy: number, isLowPower: boolean): BotanicalTextures {
+  const aniso = Math.min(isLowPower ? 2 : 4, Math.max(1, maxAnisotropy));
+  const res = isLowPower ? 256 : 512;
+  const s = res / 512;
 
-  // 1. High-resolution Compound Tomato Leaflet Albedo (512x512, SRGB)
+  // 1. Compound Tomato Leaflet Albedo (SRGB)
   const leafAlbedoCanvas = document.createElement('canvas');
-  leafAlbedoCanvas.width = 512;
-  leafAlbedoCanvas.height = 512;
+  leafAlbedoCanvas.width = res;
+  leafAlbedoCanvas.height = res;
   const lCtx = leafAlbedoCanvas.getContext('2d');
   if (lCtx) {
-    const baseGrad = lCtx.createLinearGradient(0, 512, 0, 0);
+    const baseGrad = lCtx.createLinearGradient(0, res, 0, 0);
     baseGrad.addColorStop(0, '#1e6e35');
     baseGrad.addColorStop(0.45, '#278240');
     baseGrad.addColorStop(0.85, '#339249');
     baseGrad.addColorStop(1, '#43a451');
     lCtx.fillStyle = baseGrad;
-    lCtx.fillRect(0, 0, 512, 512);
+    lCtx.fillRect(0, 0, res, res);
 
     // Rich mesophyll mottling & sunlit leaf margin highlights
-    const marginGlow = lCtx.createRadialGradient(256, 260, 40, 256, 260, 270);
+    const marginGlow = lCtx.createRadialGradient(256 * s, 260 * s, 40 * s, 256 * s, 260 * s, 270 * s);
     marginGlow.addColorStop(0, 'rgba(20, 74, 34, 0.28)');
     marginGlow.addColorStop(0.65, 'rgba(62, 148, 66, 0.14)');
     marginGlow.addColorStop(1, 'rgba(134, 210, 102, 0.24)');
     lCtx.fillStyle = marginGlow;
-    lCtx.fillRect(0, 0, 512, 512);
+    lCtx.fillRect(0, 0, res, res);
 
     // Fine organic trichome/cellular grain via fast tiled 64x64 pattern
-    fillPatternTile(lCtx, 512, 512, 64, (tCtx, sz) => {
-      for (let i = 0; i < 42; i++) {
+    fillPatternTile(lCtx, res, res, 64, (tCtx, sz) => {
+      for (let i = 0; i < 32; i++) {
         tCtx.fillStyle = i % 3 === 0 ? 'rgba(187, 247, 208, 0.06)' : 'rgba(12, 50, 22, 0.06)';
         tCtx.fillRect(Math.random() * sz, Math.random() * sz, 2, 2);
       }
     });
 
     // Feathered midrib vein
-    const midribGrad = lCtx.createLinearGradient(0, 500, 0, 20);
+    const midribGrad = lCtx.createLinearGradient(0, 500 * s, 0, 20 * s);
     midribGrad.addColorStop(0, '#8ad468');
     midribGrad.addColorStop(0.6, '#6cc058');
     midribGrad.addColorStop(1, '#58ad4f');
     lCtx.strokeStyle = midribGrad;
     lCtx.lineCap = 'round';
-    lCtx.lineWidth = 7.5;
+    lCtx.lineWidth = 7.5 * s;
     lCtx.beginPath();
-    lCtx.moveTo(256, 506);
-    lCtx.lineTo(256, 16);
+    lCtx.moveTo(256 * s, 506 * s);
+    lCtx.lineTo(256 * s, 16 * s);
     lCtx.stroke();
 
     // Pinnate lateral veins + delicate tertiary branches
     const veinPairs = 8;
     for (let i = 0; i < veinPairs; i++) {
       const t = (i + 0.7) / (veinPairs + 0.6);
-      const y = 470 - t * 410;
-      const span = 120 + Math.sin(t * Math.PI) * 115;
-      const rise = 46 + t * 28;
-      const w = 3.8 - t * 1.8;
+      const y = (470 - t * 410) * s;
+      const span = (120 + Math.sin(t * Math.PI) * 115) * s;
+      const rise = (46 + t * 28) * s;
+      const w = (3.8 - t * 1.8) * s;
 
       [-1, 1].forEach((dir) => {
         lCtx.strokeStyle = 'rgba(138, 214, 114, 0.72)';
         lCtx.lineWidth = w;
         lCtx.beginPath();
-        lCtx.moveTo(256, y);
+        lCtx.moveTo(256 * s, y);
         lCtx.quadraticCurveTo(
-          256 + dir * span * 0.48,
+          256 * s + dir * span * 0.48,
           y - rise * 0.38,
-          256 + dir * span,
+          256 * s + dir * span,
           y - rise
         );
         lCtx.stroke();
 
         // Fine secondary veinlet offshoots
         lCtx.strokeStyle = 'rgba(155, 226, 134, 0.42)';
-        lCtx.lineWidth = Math.max(1.0, w * 0.48);
+        lCtx.lineWidth = Math.max(0.8, w * 0.48);
         lCtx.beginPath();
-        lCtx.moveTo(256 + dir * span * 0.45, y - rise * 0.34);
+        lCtx.moveTo(256 * s + dir * span * 0.45, y - rise * 0.34);
         lCtx.quadraticCurveTo(
-          256 + dir * span * 0.72,
+          256 * s + dir * span * 0.72,
           y - rise * 0.72,
-          256 + dir * span * 0.9,
+          256 * s + dir * span * 0.9,
           y - rise * 1.15
         );
         lCtx.stroke();
@@ -133,33 +135,33 @@ function createBotanicalTextures(maxAnisotropy: number): BotanicalTextures {
   leafAlbedo.colorSpace = THREE.SRGBColorSpace;
   leafAlbedo.anisotropy = aniso;
 
-  // 1b. Blighted Tomato Leaf Texture (512x512: chlorotic yellowing + Early/Late Blight target lesions)
+  // 1b. Blighted Tomato Leaf Texture (chlorotic yellowing + Early/Late Blight target lesions)
   const blightCanvas = document.createElement('canvas');
-  blightCanvas.width = 512;
-  blightCanvas.height = 512;
+  blightCanvas.width = res;
+  blightCanvas.height = res;
   const blCtx = blightCanvas.getContext('2d');
   if (blCtx) {
-    const bgGrad = blCtx.createLinearGradient(0, 512, 0, 0);
+    const bgGrad = blCtx.createLinearGradient(0, res, 0, 0);
     bgGrad.addColorStop(0, '#5f7328');
     bgGrad.addColorStop(0.5, '#869432');
     bgGrad.addColorStop(0.82, '#b3a338');
     bgGrad.addColorStop(1, '#8c6124');
     blCtx.fillStyle = bgGrad;
-    blCtx.fillRect(0, 0, 512, 512);
+    blCtx.fillRect(0, 0, res, res);
 
-    const edgeScorch = blCtx.createRadialGradient(256, 280, 90, 256, 260, 265);
+    const edgeScorch = blCtx.createRadialGradient(256 * s, 280 * s, 90 * s, 256 * s, 260 * s, 265 * s);
     edgeScorch.addColorStop(0, 'rgba(130, 146, 48, 0.1)');
     edgeScorch.addColorStop(0.68, 'rgba(198, 174, 46, 0.35)');
     edgeScorch.addColorStop(1, 'rgba(92, 48, 18, 0.72)');
     blCtx.fillStyle = edgeScorch;
-    blCtx.fillRect(0, 0, 512, 512);
+    blCtx.fillRect(0, 0, res, res);
 
     blCtx.strokeStyle = 'rgba(196, 198, 102, 0.75)';
     blCtx.lineCap = 'round';
-    blCtx.lineWidth = 6;
+    blCtx.lineWidth = 6 * s;
     blCtx.beginPath();
-    blCtx.moveTo(256, 504);
-    blCtx.lineTo(256, 18);
+    blCtx.moveTo(256 * s, 504 * s);
+    blCtx.lineTo(256 * s, 18 * s);
     blCtx.stroke();
 
     const spots = [
@@ -173,29 +175,32 @@ function createBotanicalTextures(maxAnisotropy: number): BotanicalTextures {
       { x: 262, y: 74, r: 34 },
     ];
     for (const sp of spots) {
-      const halo = blCtx.createRadialGradient(sp.x, sp.y, sp.r * 0.45, sp.x, sp.y, sp.r * 1.48);
+      const sx = sp.x * s;
+      const sy = sp.y * s;
+      const sr = sp.r * s;
+      const halo = blCtx.createRadialGradient(sx, sy, sr * 0.45, sx, sy, sr * 1.48);
       halo.addColorStop(0, 'rgba(220, 194, 48, 0.88)');
       halo.addColorStop(0.55, 'rgba(208, 176, 42, 0.55)');
       halo.addColorStop(1, 'rgba(180, 150, 40, 0)');
       blCtx.fillStyle = halo;
       blCtx.beginPath();
-      blCtx.arc(sp.x, sp.y, sp.r * 1.48, 0, Math.PI * 2);
+      blCtx.arc(sx, sy, sr * 1.48, 0, Math.PI * 2);
       blCtx.fill();
 
       blCtx.fillStyle = '#4a2510';
       blCtx.beginPath();
-      blCtx.ellipse(sp.x, sp.y, sp.r * 0.92, sp.r * 0.78, 0.35, 0, Math.PI * 2);
+      blCtx.ellipse(sx, sy, sr * 0.92, sr * 0.78, 0.35, 0, Math.PI * 2);
       blCtx.fill();
 
       blCtx.strokeStyle = '#733c18';
-      blCtx.lineWidth = 3.2;
+      blCtx.lineWidth = 3.2 * s;
       blCtx.beginPath();
-      blCtx.ellipse(sp.x, sp.y, sp.r * 0.62, sp.r * 0.52, 0.35, 0, Math.PI * 2);
+      blCtx.ellipse(sx, sy, sr * 0.62, sr * 0.52, 0.35, 0, Math.PI * 2);
       blCtx.stroke();
 
       blCtx.fillStyle = '#240f05';
       blCtx.beginPath();
-      blCtx.ellipse(sp.x, sp.y, sp.r * 0.36, sp.r * 0.3, 0.2, 0, Math.PI * 2);
+      blCtx.ellipse(sx, sy, sr * 0.36, sr * 0.3, 0.2, 0, Math.PI * 2);
       blCtx.fill();
     }
   }
@@ -203,17 +208,17 @@ function createBotanicalTextures(maxAnisotropy: number): BotanicalTextures {
   blightedLeafAlbedo.colorSpace = THREE.SRGBColorSpace;
   blightedLeafAlbedo.anisotropy = aniso;
 
-  // 2. Crisp Linear Leaflet Bump Map (512x512, NoColorSpace)
+  // 2. Crisp Linear Leaflet Bump Map (NoColorSpace)
   const leafBumpCanvas = document.createElement('canvas');
-  leafBumpCanvas.width = 512;
-  leafBumpCanvas.height = 512;
+  leafBumpCanvas.width = res;
+  leafBumpCanvas.height = res;
   const bCtx = leafBumpCanvas.getContext('2d');
   if (bCtx) {
     bCtx.fillStyle = '#787878';
-    bCtx.fillRect(0, 0, 512, 512);
+    bCtx.fillRect(0, 0, res, res);
 
-    fillPatternTile(bCtx, 512, 512, 64, (tCtx, sz) => {
-      for (let i = 0; i < 14; i++) {
+    fillPatternTile(bCtx, res, res, 64, (tCtx, sz) => {
+      for (let i = 0; i < 12; i++) {
         const rx = Math.random() * sz;
         const ry = Math.random() * sz;
         const rad = 5 + Math.random() * 10;
@@ -229,29 +234,29 @@ function createBotanicalTextures(maxAnisotropy: number): BotanicalTextures {
 
     bCtx.lineCap = 'round';
     bCtx.strokeStyle = '#e5e5e5';
-    bCtx.lineWidth = 8.5;
+    bCtx.lineWidth = 8.5 * s;
     bCtx.beginPath();
-    bCtx.moveTo(256, 506);
-    bCtx.lineTo(256, 16);
+    bCtx.moveTo(256 * s, 506 * s);
+    bCtx.lineTo(256 * s, 16 * s);
     bCtx.stroke();
 
     const veinPairs = 8;
     for (let i = 0; i < veinPairs; i++) {
       const t = (i + 0.7) / (veinPairs + 0.6);
-      const y = 470 - t * 410;
-      const span = 120 + Math.sin(t * Math.PI) * 115;
-      const rise = 46 + t * 28;
-      const w = 4.4 - t * 2.0;
+      const y = (470 - t * 410) * s;
+      const span = (120 + Math.sin(t * Math.PI) * 115) * s;
+      const rise = (46 + t * 28) * s;
+      const w = (4.4 - t * 2.0) * s;
 
       [-1, 1].forEach((dir) => {
         bCtx.strokeStyle = '#cfcfcf';
         bCtx.lineWidth = w;
         bCtx.beginPath();
-        bCtx.moveTo(256, y);
+        bCtx.moveTo(256 * s, y);
         bCtx.quadraticCurveTo(
-          256 + dir * span * 0.48,
+          256 * s + dir * span * 0.48,
           y - rise * 0.38,
-          256 + dir * span,
+          256 * s + dir * span,
           y - rise
         );
         bCtx.stroke();
@@ -565,6 +570,7 @@ export const HeroPlantCanvas: React.FC<HeroPlantCanvasProps> = ({
   const mountRef = useRef<HTMLDivElement>(null);
   const onSceneReadyRef = useRef(onSceneReady);
   onSceneReadyRef.current = onSceneReady;
+  const wakeLoopRef = useRef<(() => void) | null>(null);
 
   const [isRotating, setIsRotating] = useState(true);
   const [activeView, setActiveView] = useState<'full' | 'fruit' | 'leaves'>('full');
@@ -602,10 +608,12 @@ export const HeroPlantCanvas: React.FC<HeroPlantCanvasProps> = ({
     targetLeafColor: new THREE.Color(0xffffff),
     currentLeafColor: new THREE.Color(0xffffff),
     camera: null as THREE.PerspectiveCamera | null,
+    reducedMotionSettleUntil: 0,
   });
 
   useEffect(() => {
     stateRef.current.isRotating = isRotating;
+    wakeLoopRef.current?.();
   }, [isRotating]);
 
   // Camera framing presets kept safely within canvas bounds so leaves never clip off the left edge
@@ -621,6 +629,7 @@ export const HeroPlantCanvas: React.FC<HeroPlantCanvasProps> = ({
       stateRef.current.targetCamPos.set(-0.2, 1.56, 3.06 + zBoost * 0.55);
       stateRef.current.targetLookAt.set(-0.02, 1.36, 0.02);
     }
+    wakeLoopRef.current?.();
   }, [activeView]);
 
   // Healthy vs blighted disease visualization state
@@ -635,6 +644,7 @@ export const HeroPlantCanvas: React.FC<HeroPlantCanvasProps> = ({
       stateRef.current.isBlighted = true;
       stateRef.current.targetLeafColor.setHex(0xf2e4aa);
     }
+    wakeLoopRef.current?.();
   }, [plantHealth]);
 
   const handleFruitZoom = () => {
@@ -663,6 +673,7 @@ export const HeroPlantCanvas: React.FC<HeroPlantCanvasProps> = ({
     stateRef.current.scanBeamProgress = 0;
     setActiveView('leaves');
     setIsRotating(false);
+    wakeLoopRef.current?.();
 
     emitMascotEvent({
       mood: 'tease',
@@ -678,12 +689,14 @@ export const HeroPlantCanvas: React.FC<HeroPlantCanvasProps> = ({
       setPlantHealth('healthy');
       stateRef.current.isBlighted = false;
       stateRef.current.targetLeafColor.setHex(0xffffff);
+      wakeLoopRef.current?.();
     }, 1850);
 
     window.setTimeout(() => {
       stateRef.current.isScanningActive = false;
       setActiveView('full');
       setIsRotating(true);
+      wakeLoopRef.current?.();
       emitMascotEvent({
         mood: 'happy',
         pointDirection: 'left',
@@ -731,20 +744,28 @@ export const HeroPlantCanvas: React.FC<HeroPlantCanvasProps> = ({
       return;
     }
 
+    let isDisposed = false;
+    let initCancelled = false;
+    const yieldFrame = () => new Promise<void>((resolve) => window.setTimeout(resolve, 0));
+
     const gl = renderer.getContext();
     const ext = gl?.getExtension('WEBGL_debug_renderer_info');
     const rendererInfo = ext && gl ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : '';
     const isSoftwareGl =
       !gl || /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(rendererInfo);
+    const lowHardwareCores =
+      typeof navigator !== 'undefined' && (navigator.hardwareConcurrency || 4) <= 4;
+    const isLowPowerDevice = isSoftwareGl || width < 768 || lowHardwareCores;
+    const enableDynamicShadows = !isLowPowerDevice;
 
     renderer.setClearColor(0x000000, 0);
     renderer.setSize(width, height);
-    const maxDpr = width < 768 ? 1.5 : 2;
+    const maxDpr = width < 768 ? 1.25 : 1.5;
     renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, maxDpr));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.1;
-    renderer.shadowMap.enabled = !isSoftwareGl;
+    renderer.shadowMap.enabled = enableDynamicShadows;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.domElement.style.background = 'transparent';
 
@@ -768,9 +789,9 @@ export const HeroPlantCanvas: React.FC<HeroPlantCanvasProps> = ({
     sunKeyLight.position.set(3.8, 7.2, 4.4);
     sunKeyLight.target.position.set(0, 0.85, 0);
     scene.add(sunKeyLight.target);
-    sunKeyLight.castShadow = !isSoftwareGl;
+    sunKeyLight.castShadow = enableDynamicShadows;
     if (sunKeyLight.castShadow) {
-      const shadowDim = width < 768 ? 1024 : 1536;
+      const shadowDim = 1024;
       sunKeyLight.shadow.mapSize.width = shadowDim;
       sunKeyLight.shadow.mapSize.height = shadowDim;
       sunKeyLight.shadow.camera.near = 1.5;
@@ -779,7 +800,7 @@ export const HeroPlantCanvas: React.FC<HeroPlantCanvasProps> = ({
       sunKeyLight.shadow.camera.right = 2.6;
       sunKeyLight.shadow.camera.top = 2.6;
       sunKeyLight.shadow.camera.bottom = -2.6;
-      sunKeyLight.shadow.radius = 3.2;
+      sunKeyLight.shadow.radius = 2.8;
       sunKeyLight.shadow.bias = -0.0003;
       sunKeyLight.shadow.normalBias = 0.018;
     }
@@ -793,156 +814,188 @@ export const HeroPlantCanvas: React.FC<HeroPlantCanvasProps> = ({
     fillLight.position.set(-2.5, 1.8, 3.2);
     scene.add(fillLight);
 
-    const textures = createBotanicalTextures(renderer.capabilities.getMaxAnisotropy());
+    let textures: BotanicalTextures | null = null;
+    let envTexture: THREE.Texture | null = null;
+    let animationFrameId = 0;
+    let isVisible = true;
+    let isDocumentVisible = !document.hidden;
+    let hasNotifiedReady = false;
+    let lastBlightedState = false;
+    let lastRenderMs = 0;
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+    const clock = new THREE.Clock();
 
-    // Real-Time Directional Shadow-Receiving Floor Plane
-    const floorShadowGeo = new THREE.PlaneGeometry(7.2, 7.2);
-    const floorShadowMat = new THREE.ShadowMaterial({
-      color: 0x102819,
-      opacity: 0.22,
-      transparent: true,
-      depthWrite: false,
-    });
-    const floorShadowMesh = new THREE.Mesh(floorShadowGeo, floorShadowMat);
-    floorShadowMesh.rotation.x = -Math.PI / 2;
-    floorShadowMesh.position.y = -0.024;
-    floorShadowMesh.receiveShadow = !isSoftwareGl;
-    floorShadowMesh.renderOrder = 1;
-    scene.add(floorShadowMesh);
-
-    // Tight Contact AO & Ambient Penumbra Disc
-    const shadowGeo = new THREE.PlaneGeometry(2.85, 2.85);
-    const shadowMat = new THREE.MeshBasicMaterial({
-      map: textures.contactShadow,
-      transparent: true,
-      depthWrite: false,
-      polygonOffset: true,
-      polygonOffsetFactor: -1,
-      polygonOffsetUnits: -1,
-    });
-    const shadowMesh = new THREE.Mesh(shadowGeo, shadowMat);
-    shadowMesh.rotation.x = -Math.PI / 2;
-    shadowMesh.position.y = -0.001;
-    shadowMesh.renderOrder = 2;
-    scene.add(shadowMesh);
-
-    // Natural Scale Plant Assembly (pot bottom rests flush at y = 0)
-    const plantGroup = new THREE.Group();
-    plantGroup.scale.setScalar(1.02);
-    scene.add(plantGroup);
-
-    // Sculpted Terracotta Planter Pot + Grounded Foot Ring + Collar + Rounded Rim
-    const potMat = new THREE.MeshStandardMaterial({
-      map: textures.potAlbedo,
-      roughness: 0.74,
-      metalness: 0.03,
-    });
-    const potBodyGeo = new THREE.CylinderGeometry(0.6, 0.43, 0.58, 32);
-    const potMesh = new THREE.Mesh(potBodyGeo, potMat);
-    potMesh.position.y = 0.29;
-    potMesh.castShadow = !isSoftwareGl;
-    potMesh.receiveShadow = !isSoftwareGl;
-    plantGroup.add(potMesh);
-
-    const potFootGeo = new THREE.CylinderGeometry(0.435, 0.445, 0.028, 32);
-    const potFootMesh = new THREE.Mesh(potFootGeo, potMat);
-    potFootMesh.position.y = 0.014;
-    potFootMesh.castShadow = !isSoftwareGl;
-    potFootMesh.receiveShadow = !isSoftwareGl;
-    plantGroup.add(potFootMesh);
-
-    const potCollarGeo = new THREE.CylinderGeometry(0.64, 0.6, 0.11, 32);
-    const potCollarMesh = new THREE.Mesh(potCollarGeo, potMat);
-    potCollarMesh.position.y = 0.56;
-    potCollarMesh.castShadow = !isSoftwareGl;
-    potCollarMesh.receiveShadow = !isSoftwareGl;
-    plantGroup.add(potCollarMesh);
-
-    const rimGeo = new THREE.TorusGeometry(0.62, 0.044, 12, 34);
-    const rimMesh = new THREE.Mesh(rimGeo, potMat);
-    rimMesh.rotation.x = Math.PI / 2;
-    rimMesh.position.y = 0.61;
-    rimMesh.castShadow = !isSoftwareGl;
-    plantGroup.add(rimMesh);
-
-    const soilMat = new THREE.MeshStandardMaterial({
-      map: textures.soilAlbedo,
-      roughness: 0.94,
-    });
-    const soilGeo = new THREE.CylinderGeometry(0.58, 0.58, 0.07, 28);
-    const soilMesh = new THREE.Mesh(soilGeo, soilMat);
-    soilMesh.position.y = 0.575;
-    soilMesh.receiveShadow = !isSoftwareGl;
-    plantGroup.add(soilMesh);
-
-    const soilMoundGeo = new THREE.SphereGeometry(0.46, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.45);
-    const soilMound = new THREE.Mesh(soilMoundGeo, soilMat);
-    soilMound.scale.set(1.18, 0.24, 1.18);
-    soilMound.position.y = 0.585;
-    soilMound.receiveShadow = !isSoftwareGl;
-    plantGroup.add(soilMound);
-
-    const crumbGeo = new THREE.DodecahedronGeometry(0.022, 0);
-    const crumbDarkMat = new THREE.MeshStandardMaterial({ color: 0x3a2417, roughness: 0.95 });
-    const crumbPerliteMat = new THREE.MeshStandardMaterial({ color: 0xe7e1d3, roughness: 0.85 });
-    for (let c = 0; c < 18; c++) {
-      const ang = (c / 18) * Math.PI * 2 + (c % 3) * 0.25;
-      const rad = 0.14 + ((c * 17) % 38) * 0.01;
-      const crumb = new THREE.Mesh(crumbGeo, c % 5 === 0 ? crumbPerliteMat : crumbDarkMat);
-      crumb.scale.set(1.2, 0.65, 1.0);
-      crumb.position.set(Math.cos(ang) * rad, 0.61 + (1 - rad) * 0.05, Math.sin(ang) * rad);
-      crumb.rotation.set(c * 0.4, c * 0.9, 0);
-      plantGroup.add(crumb);
-    }
-
-    // Natural Bamboo Support Stake & Jute Twine Ties
-    const stakeGeo = new THREE.CylinderGeometry(0.021, 0.027, 1.94, 12);
-    const stakeMat = new THREE.MeshStandardMaterial({
-      color: 0xcfa06e,
-      roughness: 0.76,
-    });
-    const stakeMesh = new THREE.Mesh(stakeGeo, stakeMat);
-    stakeMesh.position.set(-0.075, 1.54, -0.055);
-    stakeMesh.castShadow = !isSoftwareGl;
-    plantGroup.add(stakeMesh);
-
-    const twineMat = new THREE.MeshStandardMaterial({ color: 0xa17c52, roughness: 0.9 });
-    const twineGeo = new THREE.TorusGeometry(0.068, 0.0085, 8, 18);
-    [1.06, 1.62].forEach((ty) => {
-      const tie = new THREE.Mesh(twineGeo, twineMat);
-      tie.position.set(-0.035, ty, -0.022);
-      tie.rotation.x = Math.PI / 2.2;
-      tie.rotation.y = 0.35;
-      plantGroup.add(tie);
-    });
-
-    // Shared Elastic Breeze Uniforms
-    const breezeUniforms = {
-      uTime: { value: 0 },
-      uBreeze: { value: 1.0 },
+    const win = window as Window & {
+      requestIdleCallback?: (fn: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
     };
 
-    const attachElasticBreezeShader = (
-      mat: THREE.Material,
-      cacheKey: string,
-      amplitude: number,
-      frequency: number
-    ) => {
-      mat.customProgramCacheKey = () => cacheKey;
-      mat.onBeforeCompile = (shader) => {
-        shader.uniforms.uTime = breezeUniforms.uTime;
-        shader.uniforms.uBreeze = breezeUniforms.uBreeze;
+    let envIdleHandle: { id: number; isIdle: boolean } | null = null;
+    let visibilityObserver: IntersectionObserver | null = null;
+    let resizeObserver: ResizeObserver | null = null;
+    let cleanupInteractionListeners = () => {};
 
-        shader.vertexShader = shader.vertexShader
-          .replace(
-            '#include <common>',
-            `#include <common>
+    const initScene = async () => {
+      await yieldFrame();
+      if (isDisposed || initCancelled) return;
+
+      textures = createBotanicalTextures(renderer.capabilities.getMaxAnisotropy(), isLowPowerDevice);
+      await yieldFrame();
+      if (isDisposed || initCancelled) return;
+
+      // Real-Time Directional Shadow-Receiving Floor Plane
+      const floorShadowGeo = new THREE.PlaneGeometry(7.2, 7.2);
+      const floorShadowMat = new THREE.ShadowMaterial({
+        color: 0x102819,
+        opacity: 0.22,
+        transparent: true,
+        depthWrite: false,
+      });
+      const floorShadowMesh = new THREE.Mesh(floorShadowGeo, floorShadowMat);
+      floorShadowMesh.rotation.x = -Math.PI / 2;
+      floorShadowMesh.position.y = -0.024;
+      floorShadowMesh.receiveShadow = enableDynamicShadows;
+      floorShadowMesh.renderOrder = 1;
+      scene.add(floorShadowMesh);
+
+      // Tight Contact AO & Ambient Penumbra Disc
+      const shadowGeo = new THREE.PlaneGeometry(2.85, 2.85);
+      const shadowMat = new THREE.MeshBasicMaterial({
+        map: textures.contactShadow,
+        transparent: true,
+        depthWrite: false,
+        polygonOffset: true,
+        polygonOffsetFactor: -1,
+        polygonOffsetUnits: -1,
+      });
+      const shadowMesh = new THREE.Mesh(shadowGeo, shadowMat);
+      shadowMesh.rotation.x = -Math.PI / 2;
+      shadowMesh.position.y = -0.001;
+      shadowMesh.renderOrder = 2;
+      scene.add(shadowMesh);
+
+      // Natural Scale Plant Assembly (pot bottom rests flush at y = 0)
+      const plantGroup = new THREE.Group();
+      plantGroup.scale.setScalar(1.02);
+      scene.add(plantGroup);
+
+      // Sculpted Terracotta Planter Pot + Grounded Foot Ring + Collar + Rounded Rim
+      const potMat = new THREE.MeshStandardMaterial({
+        map: textures.potAlbedo,
+        roughness: 0.74,
+        metalness: 0.03,
+      });
+      const potBodyGeo = new THREE.CylinderGeometry(0.6, 0.43, 0.58, 32);
+      const potMesh = new THREE.Mesh(potBodyGeo, potMat);
+      potMesh.position.y = 0.29;
+      potMesh.castShadow = enableDynamicShadows;
+      potMesh.receiveShadow = enableDynamicShadows;
+      plantGroup.add(potMesh);
+
+      const potFootGeo = new THREE.CylinderGeometry(0.435, 0.445, 0.028, 32);
+      const potFootMesh = new THREE.Mesh(potFootGeo, potMat);
+      potFootMesh.position.y = 0.014;
+      potFootMesh.castShadow = enableDynamicShadows;
+      potFootMesh.receiveShadow = enableDynamicShadows;
+      plantGroup.add(potFootMesh);
+
+      const potCollarGeo = new THREE.CylinderGeometry(0.64, 0.6, 0.11, 32);
+      const potCollarMesh = new THREE.Mesh(potCollarGeo, potMat);
+      potCollarMesh.position.y = 0.56;
+      potCollarMesh.castShadow = enableDynamicShadows;
+      potCollarMesh.receiveShadow = enableDynamicShadows;
+      plantGroup.add(potCollarMesh);
+
+      const rimGeo = new THREE.TorusGeometry(0.62, 0.044, 12, 34);
+      const rimMesh = new THREE.Mesh(rimGeo, potMat);
+      rimMesh.rotation.x = Math.PI / 2;
+      rimMesh.position.y = 0.61;
+      rimMesh.castShadow = enableDynamicShadows;
+      plantGroup.add(rimMesh);
+
+      const soilMat = new THREE.MeshStandardMaterial({
+        map: textures.soilAlbedo,
+        roughness: 0.94,
+      });
+      const soilGeo = new THREE.CylinderGeometry(0.58, 0.58, 0.07, 28);
+      const soilMesh = new THREE.Mesh(soilGeo, soilMat);
+      soilMesh.position.y = 0.575;
+      soilMesh.receiveShadow = enableDynamicShadows;
+      plantGroup.add(soilMesh);
+
+      const soilMoundGeo = new THREE.SphereGeometry(0.46, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.45);
+      const soilMound = new THREE.Mesh(soilMoundGeo, soilMat);
+      soilMound.scale.set(1.18, 0.24, 1.18);
+      soilMound.position.y = 0.585;
+      soilMound.receiveShadow = enableDynamicShadows;
+      plantGroup.add(soilMound);
+
+      const crumbGeo = new THREE.DodecahedronGeometry(0.022, 0);
+      const crumbDarkMat = new THREE.MeshStandardMaterial({ color: 0x3a2417, roughness: 0.95 });
+      const crumbPerliteMat = new THREE.MeshStandardMaterial({ color: 0xe7e1d3, roughness: 0.85 });
+      for (let c = 0; c < 18; c++) {
+        const ang = (c / 18) * Math.PI * 2 + (c % 3) * 0.25;
+        const rad = 0.14 + ((c * 17) % 38) * 0.01;
+        const crumb = new THREE.Mesh(crumbGeo, c % 5 === 0 ? crumbPerliteMat : crumbDarkMat);
+        crumb.scale.set(1.2, 0.65, 1.0);
+        crumb.position.set(Math.cos(ang) * rad, 0.61 + (1 - rad) * 0.05, Math.sin(ang) * rad);
+        crumb.rotation.set(c * 0.4, c * 0.9, 0);
+        plantGroup.add(crumb);
+      }
+
+      // Natural Bamboo Support Stake & Jute Twine Ties
+      const stakeGeo = new THREE.CylinderGeometry(0.021, 0.027, 1.94, 12);
+      const stakeMat = new THREE.MeshStandardMaterial({
+        color: 0xcfa06e,
+        roughness: 0.76,
+      });
+      const stakeMesh = new THREE.Mesh(stakeGeo, stakeMat);
+      stakeMesh.position.set(-0.075, 1.54, -0.055);
+      stakeMesh.castShadow = enableDynamicShadows;
+      plantGroup.add(stakeMesh);
+
+      const twineMat = new THREE.MeshStandardMaterial({ color: 0xa17c52, roughness: 0.9 });
+      const twineGeo = new THREE.TorusGeometry(0.068, 0.0085, 8, 18);
+      [1.06, 1.62].forEach((ty) => {
+        const tie = new THREE.Mesh(twineGeo, twineMat);
+        tie.position.set(-0.035, ty, -0.022);
+        tie.rotation.x = Math.PI / 2.2;
+        tie.rotation.y = 0.35;
+        plantGroup.add(tie);
+      });
+
+      await yieldFrame();
+      if (isDisposed || initCancelled) return;
+
+      // Shared Elastic Breeze Uniforms
+      const breezeUniforms = {
+        uTime: { value: 0 },
+        uBreeze: { value: 1.0 },
+      };
+
+      const attachElasticBreezeShader = (
+        mat: THREE.Material,
+        cacheKey: string,
+        amplitude: number,
+        frequency: number
+      ) => {
+        mat.customProgramCacheKey = () => cacheKey;
+        mat.onBeforeCompile = (shader) => {
+          shader.uniforms.uTime = breezeUniforms.uTime;
+          shader.uniforms.uBreeze = breezeUniforms.uBreeze;
+
+          shader.vertexShader = shader.vertexShader
+            .replace(
+              '#include <common>',
+              `#include <common>
             uniform float uTime;
             uniform float uBreeze;`
-          )
-          .replace(
-            '#include <begin_vertex>',
-            `#include <begin_vertex>
+            )
+            .replace(
+              '#include <begin_vertex>',
+              `#include <begin_vertex>
             vec4 agroWorld = modelMatrix * vec4(transformed, 1.0);
             float elasticReach = clamp(transformed.y, 0.0, 1.4);
             float bendCurve = elasticReach * elasticReach;
@@ -950,53 +1003,54 @@ export const HeroPlantCanvas: React.FC<HeroPlantCanvasProps> = ({
             float waveB = cos(uTime * ${(frequency * 1.55).toFixed(2)} + agroWorld.x * 3.8 + agroWorld.z * 3.1);
             transformed.z += (waveA * 0.72 + waveB * 0.28) * ${amplitude.toFixed(4)} * bendCurve * uBreeze;
             transformed.x += waveB * ${(amplitude * 0.42).toFixed(4)} * bendCurve * uBreeze;`
-          );
+            );
+        };
       };
-    };
 
-    const stemMat = new THREE.MeshStandardMaterial({
-      color: 0x2f753c,
-      roughness: 0.52,
-      metalness: 0.02,
-    });
-
-    const stemPoints = [
-      new THREE.Vector3(0, 0.58, 0),
-      new THREE.Vector3(0.035, 0.9, 0.025),
-      new THREE.Vector3(-0.04, 1.24, -0.02),
-      new THREE.Vector3(0.03, 1.56, 0.025),
-      new THREE.Vector3(-0.02, 1.88, 0.01),
-      new THREE.Vector3(0.01, 2.14, -0.01),
-    ];
-    const stemCurve = new THREE.CatmullRomCurve3(stemPoints);
-    const stemGeo = new THREE.TubeGeometry(stemCurve, 32, 0.038, 12, false);
-    const stemMesh = new THREE.Mesh(stemGeo, stemMat);
-    stemMesh.castShadow = !isSoftwareGl;
-    plantGroup.add(stemMesh);
-
-    const makeLeafMaterial = (tintHex: number, keySuffix: string) => {
-      const mat = new THREE.MeshPhysicalMaterial({
-        color: 0xffffff,
-        map: textures.leafAlbedo,
-        bumpMap: textures.leafBump,
-        bumpScale: 0.02,
-        roughnessMap: textures.leafRoughness,
-        roughness: 0.46,
+      const stemMat = new THREE.MeshStandardMaterial({
+        color: 0x2f753c,
+        roughness: 0.52,
         metalness: 0.02,
-        sheen: 0.42,
-        sheenRoughness: 0.56,
-        sheenColor: new THREE.Color('#bbf7d0'),
-        side: THREE.DoubleSide,
       });
-      mat.userData.baseTint = new THREE.Color(tintHex);
-      attachElasticBreezeShader(mat, `tomato-leaf-${keySuffix}`, 0.068, 1.85);
-      return mat;
-    };
+
+      const stemPoints = [
+        new THREE.Vector3(0, 0.58, 0),
+        new THREE.Vector3(0.035, 0.9, 0.025),
+        new THREE.Vector3(-0.04, 1.24, -0.02),
+        new THREE.Vector3(0.03, 1.56, 0.025),
+        new THREE.Vector3(-0.02, 1.88, 0.01),
+        new THREE.Vector3(0.01, 2.14, -0.01),
+      ];
+      const stemCurve = new THREE.CatmullRomCurve3(stemPoints);
+      const stemGeo = new THREE.TubeGeometry(stemCurve, 32, 0.038, 12, false);
+      const stemMesh = new THREE.Mesh(stemGeo, stemMat);
+      stemMesh.castShadow = enableDynamicShadows;
+      plantGroup.add(stemMesh);
+
+      const makeLeafMaterial = (tintHex: number) => {
+        const mat = new THREE.MeshPhysicalMaterial({
+          color: 0xffffff,
+          map: textures!.leafAlbedo,
+          bumpMap: textures!.leafBump,
+          bumpScale: 0.02,
+          roughnessMap: textures!.leafRoughness,
+          roughness: 0.46,
+          metalness: 0.02,
+          sheen: 0.42,
+          sheenRoughness: 0.56,
+          sheenColor: new THREE.Color('#bbf7d0'),
+          side: THREE.DoubleSide,
+        });
+        mat.userData.baseTint = new THREE.Color(tintHex);
+        // Share single compiled program key across all leaf color variants
+        attachElasticBreezeShader(mat, 'tomato-leaf-breeze-v1', 0.068, 1.85);
+        return mat;
+      };
 
     const leafMaterials = [
-      makeLeafMaterial(0xf7fff7, 'v0'),
-      makeLeafMaterial(0xe3f7dc, 'v1'),
-      makeLeafMaterial(0xfcfee8, 'v2'),
+      makeLeafMaterial(0xf7fff7),
+      makeLeafMaterial(0xe3f7dc),
+      makeLeafMaterial(0xfcfee8),
     ];
 
     const leafGeo = createTomatoLeafletGeometry();
@@ -1017,7 +1071,7 @@ export const HeroPlantCanvas: React.FC<HeroPlantCanvasProps> = ({
 
       const pMesh = new THREE.Mesh(sharedPetioleGeo, stemMat);
       pMesh.scale.setScalar(scale);
-      pMesh.castShadow = !isSoftwareGl;
+      pMesh.castShadow = enableDynamicShadows;
       branchGroup.add(pMesh);
 
       const terminalLeaf = new THREE.Mesh(leafGeo, mat);
@@ -1025,8 +1079,8 @@ export const HeroPlantCanvas: React.FC<HeroPlantCanvasProps> = ({
       terminalLeaf.userData.baseScale = 0.6 * scale;
       terminalLeaf.position.set(0, 0.025 * scale, 0.69 * scale);
       terminalLeaf.rotation.x = Math.PI / 2.28;
-      terminalLeaf.castShadow = !isSoftwareGl;
-      terminalLeaf.receiveShadow = !isSoftwareGl;
+      terminalLeaf.castShadow = enableDynamicShadows;
+      terminalLeaf.receiveShadow = enableDynamicShadows;
       branchGroup.add(terminalLeaf);
       leafMeshes.push(terminalLeaf);
 
@@ -1049,8 +1103,8 @@ export const HeroPlantCanvas: React.FC<HeroPlantCanvasProps> = ({
         subLeaf.rotation.x = sp.rotX;
         subLeaf.rotation.y = sp.rotY;
         subLeaf.rotation.z = sp.rotZ;
-        subLeaf.castShadow = !isSoftwareGl;
-        subLeaf.receiveShadow = !isSoftwareGl;
+        subLeaf.castShadow = enableDynamicShadows;
+        subLeaf.receiveShadow = enableDynamicShadows;
         branchGroup.add(subLeaf);
         leafMeshes.push(subLeaf);
       });
@@ -1083,7 +1137,7 @@ export const HeroPlantCanvas: React.FC<HeroPlantCanvasProps> = ({
     crownLeaf1.userData.baseScale = 0.36;
     crownLeaf1.position.set(0.01, 2.12, 0.01);
     crownLeaf1.rotation.set(0.55, 0.4, -0.35);
-    crownLeaf1.castShadow = !isSoftwareGl;
+    crownLeaf1.castShadow = enableDynamicShadows;
     plantGroup.add(crownLeaf1);
     leafMeshes.push(crownLeaf1);
 
@@ -1092,11 +1146,14 @@ export const HeroPlantCanvas: React.FC<HeroPlantCanvasProps> = ({
     crownLeaf2.userData.baseScale = 0.32;
     crownLeaf2.position.set(-0.01, 2.13, -0.01);
     crownLeaf2.rotation.set(-0.5, 2.6, 0.3);
-    crownLeaf2.castShadow = !isSoftwareGl;
+    crownLeaf2.castShadow = enableDynamicShadows;
     plantGroup.add(crownLeaf2);
     leafMeshes.push(crownLeaf2);
 
     stateRef.current.leafMeshes = leafMeshes;
+
+    await yieldFrame();
+    if (isDisposed || initCancelled) return;
 
     // Delicate 5-Petal Tomato Blossoms
     const petalMat = new THREE.MeshStandardMaterial({
@@ -1157,23 +1214,22 @@ export const HeroPlantCanvas: React.FC<HeroPlantCanvasProps> = ({
     plantGroup.add(scanBeam);
     stateRef.current.scanBeam = scanBeam;
 
-    // Clearcoated Ribbed Vine Tomatoes with Curved Organic Calyx Sepals
+    // Clearcoated Ribbed Vine Tomatoes sharing identical shader flags for single WebGLProgram compilation
     const tomatoMat = new THREE.MeshPhysicalMaterial({
       color: 0xd92314,
-      map: textures.tomatoAlbedo,
-      bumpMap: textures.tomatoBump,
+      map: textures!.tomatoAlbedo,
+      bumpMap: textures!.tomatoBump,
       bumpScale: 0.004,
       roughness: 0.16,
       metalness: 0.02,
       clearcoat: 1.0,
       clearcoatRoughness: 0.06,
-      sheen: 0.14,
     });
 
     const tomatoRipeningMat = new THREE.MeshPhysicalMaterial({
       color: 0xea6d18,
-      map: textures.tomatoAlbedo,
-      bumpMap: textures.tomatoBump,
+      map: textures!.tomatoAlbedo,
+      bumpMap: textures!.tomatoBump,
       bumpScale: 0.004,
       roughness: 0.2,
       metalness: 0.02,
@@ -1183,8 +1239,8 @@ export const HeroPlantCanvas: React.FC<HeroPlantCanvasProps> = ({
 
     const tomatoUnripeMat = new THREE.MeshPhysicalMaterial({
       color: 0x6ea832,
-      map: textures.tomatoAlbedo,
-      bumpMap: textures.tomatoBump,
+      map: textures!.tomatoAlbedo,
+      bumpMap: textures!.tomatoBump,
       bumpScale: 0.004,
       roughness: 0.25,
       metalness: 0.02,
@@ -1207,8 +1263,8 @@ export const HeroPlantCanvas: React.FC<HeroPlantCanvasProps> = ({
           : tomatoUnripeMat;
       const mesh = new THREE.Mesh(sculptedTomatoGeo, mat);
       mesh.scale.setScalar(radius);
-      mesh.castShadow = !isSoftwareGl;
-      mesh.receiveShadow = !isSoftwareGl;
+      mesh.castShadow = enableDynamicShadows;
+      mesh.receiveShadow = enableDynamicShadows;
       fruitGroup.add(mesh);
       tomatoMeshes.push(mesh);
 
@@ -1305,7 +1361,7 @@ export const HeroPlantCanvas: React.FC<HeroPlantCanvasProps> = ({
     stateRef.current.tomatoMeshes = tomatoMeshes;
 
     // Gentle Floating Botanical Pollen/Dew Motes
-    const particleCount = 26;
+    const particleCount = 22;
     const particleGeo = new THREE.BufferGeometry();
     const particlePositions = new Float32Array(particleCount * 3);
     const particleSpeeds: number[] = [];
@@ -1327,40 +1383,39 @@ export const HeroPlantCanvas: React.FC<HeroPlantCanvasProps> = ({
     const particles = new THREE.Points(particleGeo, particleMat);
     scene.add(particles);
 
-    if (!isSoftwareGl) {
-      renderer.compile(scene, camera);
-    }
+    await yieldFrame();
+    if (isDisposed || initCancelled) return;
 
-    let isDisposed = false;
-    let envTexture: THREE.Texture | null = null;
-    const win = window as Window & {
-      requestIdleCallback?: (fn: () => void, opts?: { timeout: number }) => number;
-      cancelIdleCallback?: (id: number) => void;
-    };
-    const scheduleIdle = (cb: () => void): { id: number; isIdle: boolean } => {
-      if (typeof win.requestIdleCallback === 'function') {
-        return { id: win.requestIdleCallback(cb, { timeout: 350 }), isIdle: true };
+    // Defer PMREM RoomEnvironment cleanly outside startup TBT window (or trigger on user interaction)
+    let envLoaded = false;
+    const loadEnvLighting = async () => {
+      if (envLoaded || isDisposed || initCancelled || isLowPowerDevice) return;
+      envLoaded = true;
+      try {
+        const { RoomEnvironment } = await import('three/addons/environments/RoomEnvironment.js');
+        if (isDisposed || initCancelled) return;
+        const pmremGenerator = new THREE.PMREMGenerator(renderer);
+        const roomEnv = new RoomEnvironment();
+        const rt = pmremGenerator.fromScene(roomEnv, 0.04);
+        envTexture = rt.texture;
+        scene.environment = envTexture;
+        roomEnv.dispose();
+        pmremGenerator.dispose();
+      } catch {
+        // Directional + hemisphere conservatory lighting fallback
       }
-      return { id: globalThis.setTimeout(cb, 50) as unknown as number, isIdle: false };
     };
-    const envIdleHandle = !isSoftwareGl
-      ? scheduleIdle(async () => {
-          if (isDisposed) return;
-          try {
-            const { RoomEnvironment } = await import('three/addons/environments/RoomEnvironment.js');
-            if (isDisposed) return;
-            const pmremGenerator = new THREE.PMREMGenerator(renderer);
-            const roomEnv = new RoomEnvironment();
-            const rt = pmremGenerator.fromScene(roomEnv, 0.04);
-            envTexture = rt.texture;
-            scene.environment = envTexture;
-            roomEnv.dispose();
-            pmremGenerator.dispose();
-          } catch {
-            // Directional + hemisphere conservatory lighting fallback
+
+    const envTimer = !isLowPowerDevice
+      ? window.setTimeout(() => {
+          if (typeof win.requestIdleCallback === 'function') {
+            const id = win.requestIdleCallback(() => void loadEnvLighting(), { timeout: 2000 });
+            envIdleHandle = { id, isIdle: true };
+          } else {
+            void loadEnvLighting();
           }
-        })
-      : null;
+        }, 4200)
+      : 0;
 
     // Raycasting
     const raycaster = new THREE.Raycaster();
@@ -1381,12 +1436,14 @@ export const HeroPlantCanvas: React.FC<HeroPlantCanvasProps> = ({
     };
 
     const handlePointerDown = (e: MouseEvent) => {
+      void loadEnvLighting();
       cachedRect = container.getBoundingClientRect();
       rectNeedsRefresh = false;
       stateRef.current.isDragging = true;
       stateRef.current.dragStartX = e.clientX;
       stateRef.current.pointerDownX = e.clientX;
       stateRef.current.pointerDownY = e.clientY;
+      startLoopIfActive();
     };
 
     const handlePointerMove = (e: MouseEvent) => {
@@ -1482,9 +1539,11 @@ export const HeroPlantCanvas: React.FC<HeroPlantCanvasProps> = ({
 
     let touchStartX = 0;
     const handleTouchStart = (e: TouchEvent) => {
+      void loadEnvLighting();
       if (e.touches.length === 1) {
         touchStartX = e.touches[0].clientX;
         stateRef.current.isDragging = true;
+        startLoopIfActive();
       }
     };
     const handleTouchMove = (e: TouchEvent) => {
@@ -1502,26 +1561,23 @@ export const HeroPlantCanvas: React.FC<HeroPlantCanvasProps> = ({
     window.addEventListener('touchmove', handleTouchMove, { passive: true });
     window.addEventListener('touchend', handleTouchEnd);
 
-    // Smooth Animation Loop (throttled cleanly on software WebGL / headless to avoid main-thread starvation)
-    let animationFrameId = 0;
-    let isVisible = true;
-    let isDocumentVisible = !document.hidden;
-    let hasNotifiedReady = false;
-    let lastBlightedState = false;
-    let lastSoftRenderMs = 0;
-    const clock = new THREE.Clock();
-
     const animate = (rafNow = performance.now()) => {
       if (isDisposed || !isVisible || !isDocumentVisible) {
         animationFrameId = 0;
         return;
       }
 
-      if (isSoftwareGl && hasNotifiedReady && rafNow - lastSoftRenderMs < 48) {
+      const activeInteraction =
+        stateRef.current.isDragging ||
+        stateRef.current.isScanningActive ||
+        stateRef.current.isHoveringPlant;
+      const passiveFrameBudgetMs = isLowPowerDevice && !activeInteraction ? 33 : 16;
+
+      if (hasNotifiedReady && rafNow - lastRenderMs < passiveFrameBudgetMs) {
         animationFrameId = requestAnimationFrame(animate);
         return;
       }
-      lastSoftRenderMs = rafNow;
+      lastRenderMs = rafNow;
 
       const delta = Math.min(clock.getDelta(), 0.05);
       const time = clock.getElapsedTime();
@@ -1548,7 +1604,7 @@ export const HeroPlantCanvas: React.FC<HeroPlantCanvasProps> = ({
       );
       camera.lookAt(stateRef.current.targetLookAt);
 
-      if (stateRef.current.isRotating && !stateRef.current.isDragging) {
+      if (stateRef.current.isRotating && !stateRef.current.isDragging && !prefersReducedMotion) {
         stateRef.current.targetRotationY += 0.2 * delta;
       }
 
@@ -1569,15 +1625,15 @@ export const HeroPlantCanvas: React.FC<HeroPlantCanvasProps> = ({
       );
       const hoverAmt = stateRef.current.hoverPulseIntensity;
 
-      breezeUniforms.uTime.value = time;
-      breezeUniforms.uBreeze.value = 1.0 + hoverAmt * 0.55;
+      breezeUniforms.uTime.value = prefersReducedMotion ? 0 : time;
+      breezeUniforms.uBreeze.value = prefersReducedMotion ? 0 : 1.0 + hoverAmt * 0.55;
 
       const isBlightedNow = stateRef.current.isBlighted;
       if (isBlightedNow !== lastBlightedState) {
         lastBlightedState = isBlightedNow;
         for (let m = 0; m < leafMaterials.length; m++) {
           const lMat = leafMaterials[m];
-          lMat.map = isBlightedNow ? textures.blightedLeafAlbedo : textures.leafAlbedo;
+          lMat.map = isBlightedNow ? textures!.blightedLeafAlbedo : textures!.leafAlbedo;
           lMat.roughness = isBlightedNow ? 0.84 : 0.46;
           lMat.sheen = isBlightedNow ? 0.04 : 0.42;
         }
@@ -1624,25 +1680,27 @@ export const HeroPlantCanvas: React.FC<HeroPlantCanvasProps> = ({
 
       const wiltDroop = stateRef.current.blightWiltFactor * 0.15;
       leafGroupList.forEach((branch, idx) => {
-        const breezeGain = 1 + hoverAmt * 0.45;
+        const breezeGain = prefersReducedMotion ? 0 : 1 + hoverAmt * 0.45;
         const swayX = Math.sin(time * 1.65 + idx * 0.85) * 0.036 * breezeGain;
         const swayZ = Math.cos(time * 1.35 + idx * 1.1) * 0.026 * breezeGain;
         branch.rotation.z = swayZ;
         branch.rotation.x = leafConfigs[idx].rotX + swayX + wiltDroop;
       });
 
-      cluster1.rotation.z = Math.sin(time * 1.45) * 0.022;
-      cluster2.rotation.z = Math.sin(time * 1.3 + 1.2) * 0.018;
+      cluster1.rotation.z = prefersReducedMotion ? 0 : Math.sin(time * 1.45) * 0.022;
+      cluster2.rotation.z = prefersReducedMotion ? 0 : Math.sin(time * 1.3 + 1.2) * 0.018;
 
       particleMat.opacity = 0.45 + hoverAmt * 0.2;
-      const positions = particleGeo.attributes.position.array as Float32Array;
-      for (let i = 0; i < particleCount; i++) {
-        positions[i * 3 + 1] += particleSpeeds[i] * delta * (0.22 + hoverAmt * 0.12);
-        if (positions[i * 3 + 1] > 2.45) {
-          positions[i * 3 + 1] = 0.35;
+      if (!prefersReducedMotion) {
+        const positions = particleGeo.attributes.position.array as Float32Array;
+        for (let i = 0; i < particleCount; i++) {
+          positions[i * 3 + 1] += particleSpeeds[i] * delta * (0.22 + hoverAmt * 0.12);
+          if (positions[i * 3 + 1] > 2.45) {
+            positions[i * 3 + 1] = 0.35;
+          }
         }
+        particleGeo.attributes.position.needsUpdate = true;
       }
-      particleGeo.attributes.position.needsUpdate = true;
 
       renderer.render(scene, camera);
 
@@ -1651,17 +1709,30 @@ export const HeroPlantCanvas: React.FC<HeroPlantCanvasProps> = ({
         onSceneReadyRef.current?.();
       }
 
+      // If reduced motion is preferred and not dragging/scanning/settling, keep static frame instead of hot loop
+      if (
+        prefersReducedMotion &&
+        !stateRef.current.isDragging &&
+        !stateRef.current.isScanningActive &&
+        rafNow >= stateRef.current.reducedMotionSettleUntil
+      ) {
+        animationFrameId = 0;
+        return;
+      }
+
       animationFrameId = requestAnimationFrame(animate);
     };
 
     const startLoopIfActive = () => {
+      stateRef.current.reducedMotionSettleUntil = performance.now() + 950;
       if (!isDisposed && isVisible && isDocumentVisible && !animationFrameId) {
         clock.getDelta();
         animationFrameId = requestAnimationFrame(animate);
       }
     };
+    wakeLoopRef.current = startLoopIfActive;
 
-    const visibilityObserver =
+    visibilityObserver =
       typeof IntersectionObserver !== 'undefined'
         ? new IntersectionObserver(
             (entries) => {
@@ -1695,7 +1766,7 @@ export const HeroPlantCanvas: React.FC<HeroPlantCanvasProps> = ({
       renderer.setSize(w, h);
     };
 
-    const resizeObserver =
+    resizeObserver =
       typeof ResizeObserver !== 'undefined'
         ? new ResizeObserver(() => handleResize())
         : null;
@@ -1703,7 +1774,26 @@ export const HeroPlantCanvas: React.FC<HeroPlantCanvasProps> = ({
 
     window.addEventListener('resize', handleResize);
 
+    cleanupInteractionListeners = () => {
+      if (envTimer) window.clearTimeout(envTimer);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.removeEventListener('resize', handleResize);
+      window.removeEventListener('scroll', handleScroll);
+      container.removeEventListener('mousedown', handlePointerDown);
+      container.removeEventListener('mouseleave', handlePointerLeave);
+      window.removeEventListener('mousemove', handlePointerMove);
+      window.removeEventListener('mouseup', handlePointerUp);
+      container.removeEventListener('touchstart', handleTouchStart);
+      window.removeEventListener('touchmove', handleTouchMove);
+      window.removeEventListener('touchend', handleTouchEnd);
+    };
+    };
+
+    void initScene();
+
     return () => {
+      wakeLoopRef.current = null;
+      initCancelled = true;
       isDisposed = true;
       if (envIdleHandle !== null) {
         if (envIdleHandle.isIdle && typeof win.cancelIdleCallback === 'function') {
@@ -1714,17 +1804,8 @@ export const HeroPlantCanvas: React.FC<HeroPlantCanvasProps> = ({
       }
       visibilityObserver?.disconnect();
       resizeObserver?.disconnect();
-      document.removeEventListener('visibilitychange', handleVisibilityChange);
       if (animationFrameId) cancelAnimationFrame(animationFrameId);
-      window.removeEventListener('resize', handleResize);
-      window.removeEventListener('scroll', handleScroll);
-      container.removeEventListener('mousedown', handlePointerDown);
-      container.removeEventListener('mouseleave', handlePointerLeave);
-      window.removeEventListener('mousemove', handlePointerMove);
-      window.removeEventListener('mouseup', handlePointerUp);
-      container.removeEventListener('touchstart', handleTouchStart);
-      window.removeEventListener('touchmove', handleTouchMove);
-      window.removeEventListener('touchend', handleTouchEnd);
+      cleanupInteractionListeners();
       renderer.domElement.removeEventListener('webglcontextlost', handleContextLost);
       renderer.domElement.removeEventListener('webglcontextrestored', handleContextRestored);
 
@@ -1738,7 +1819,7 @@ export const HeroPlantCanvas: React.FC<HeroPlantCanvasProps> = ({
           }
         }
       });
-      textures.disposeAll();
+      textures?.disposeAll();
       envTexture?.dispose();
       renderer.dispose();
       if (container.contains(renderer.domElement)) {

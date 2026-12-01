@@ -4,8 +4,6 @@ import { SensorProvider } from './context/SensorContext';
 import { MotionProvider } from './context/MotionContext';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
-import { Footer } from './components/Footer';
-import { ScrollToTopButton } from './components/ScrollToTopButton';
 import { FloatingLeavesBackground } from './components/FloatingLeavesBackground';
 import { AnimatedFavicon } from './components/AnimatedFavicon';
 import { InitialSiteLoader } from './components/InitialSiteLoader';
@@ -14,6 +12,12 @@ import type { DiagnosticExternalAction } from './components/DiagnosticStudio';
 
 const BotanicalMascot = lazy(() =>
   import('./components/BotanicalMascot').then((m) => ({ default: m.BotanicalMascot }))
+);
+const Footer = lazy(() =>
+  import('./components/Footer').then((m) => ({ default: m.Footer }))
+);
+const ScrollToTopButton = lazy(() =>
+  import('./components/ScrollToTopButton').then((m) => ({ default: m.ScrollToTopButton }))
 );
 const SmartSensorSection = lazy(() =>
   import('./components/SmartSensorSection').then((m) => ({ default: m.SmartSensorSection }))
@@ -59,6 +63,7 @@ function MainAppContent() {
   const [forceLoadDiagnostic, setForceLoadDiagnostic] = useState(false);
   const [forceLoadWhyLeaves, setForceLoadWhyLeaves] = useState(false);
   const [mountMascot, setMountMascot] = useState(false);
+  const [mountScrollTop, setMountScrollTop] = useState(false);
   const [diagnosticAction, setDiagnosticAction] = useState<DiagnosticExternalAction | null>(null);
   const actionNonceRef = useRef(0);
 
@@ -88,11 +93,11 @@ function MainAppContent() {
     let idleId: number | null = null;
     const timer = window.setTimeout(() => {
       if (typeof win.requestIdleCallback === 'function') {
-        idleId = win.requestIdleCallback(activate, { timeout: 1200 });
+        idleId = win.requestIdleCallback(activate, { timeout: 2000 });
       } else {
         activate();
       }
-    }, 2200);
+    }, 4500);
 
     return () => {
       window.clearTimeout(timer);
@@ -101,6 +106,18 @@ function MainAppContent() {
       }
       cleanupListeners();
     };
+  }, []);
+
+  useEffect(() => {
+    const checkScroll = () => {
+      const y = window.scrollY || window.pageYOffset || document.documentElement?.scrollTop || 0;
+      if (y > 120) {
+        setMountScrollTop(true);
+      }
+    };
+    checkScroll();
+    window.addEventListener('scroll', checkScroll, { passive: true });
+    return () => window.removeEventListener('scroll', checkScroll);
   }, []);
 
   const scrollToDiagnostic = () => {
@@ -238,13 +255,22 @@ function MainAppContent() {
         </DeferredSection>
       </main>
 
-      <Footer />
+      <DeferredSection id="site-footer" minHeightClass="min-h-[540px]" bgClass="bg-[#071e12]">
+        <Suspense fallback={<div className="w-full min-h-[540px] bg-[#071e12]" />}>
+          <Footer />
+        </Suspense>
+      </DeferredSection>
+
       {mountMascot && (
         <Suspense fallback={null}>
           <BotanicalMascot />
         </Suspense>
       )}
-      <ScrollToTopButton />
+      {mountScrollTop && (
+        <Suspense fallback={null}>
+          <ScrollToTopButton />
+        </Suspense>
+      )}
     </div>
   );
 }

@@ -26,12 +26,11 @@ export const DeferredSection: React.FC<DeferredSectionProps> = ({
   const [shouldMount, setShouldMount] = useState<boolean>(() => {
     if (forceLoad) return true;
     if (typeof navigator !== 'undefined') {
-      const isCrawlerOrBot =
-        Boolean(navigator.webdriver) ||
-        /bot|googlebot|crawler|spider|bingbot|duckduckbot|baiduspider|yandex|slurp|lighthouse|pagespeed|chrome-lighthouse|headless/i.test(
+      const isSearchIndexer =
+        /\b(googlebot|bingbot|duckduckbot|baiduspider|yandexbot|slurp|applebot)\b/i.test(
           navigator.userAgent
         );
-      if (isCrawlerOrBot) return true;
+      if (isSearchIndexer) return true;
     }
     if (typeof window !== 'undefined' && window.location.hash === `#${id}`) {
       return true;

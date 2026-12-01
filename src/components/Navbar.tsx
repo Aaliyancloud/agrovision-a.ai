@@ -68,32 +68,21 @@ export const Navbar: React.FC<NavbarProps> = ({ onScanClick }) => {
         <div className="flex items-center justify-end gap-2 sm:gap-2.5 shrink-0">
           {/* Bilingual Switcher */}
           <div
-            className="hidden sm:flex relative items-center bg-[#faf8f2]/90 p-0.5 rounded-full border border-[#a5c6b1] shadow-2xs select-none cursor-pointer shrink-0"
-            onClick={() => {
-              toggleLanguage();
-              emitMascotEvent({
-                mood: 'laugh',
-                en: 'Wah bhai! Zuban badal li — chalo ab Urdu mein comedy karte hain haha! 🗣️😂',
-                ur: 'واہ بھائی! زبان بدل لی — اب رومن اردو میں کامیڈی سنو ہاہا! 🗣️😂',
-                durationMs: 3200,
-              });
-            }}
-            title={isUrdu ? 'Switch to English' : 'اردو میں تبدیل کریں'}
-            role="button"
-            tabIndex={0}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') toggleLanguage();
-            }}
+            role="group"
+            aria-label={isUrdu ? 'زبان منتخب کریں' : 'Language selector'}
+            className="hidden sm:flex relative items-center bg-[#faf8f2]/90 p-0.5 rounded-full border border-[#a5c6b1] shadow-2xs select-none shrink-0"
           >
             <div
-              className={`absolute top-0.5 bottom-0.5 w-[34px] sm:w-[38px] bg-[#166534] rounded-full shadow-xs transition-all duration-300 ease-out ${
-                language === 'ur' ? 'left-[35px] sm:left-[39px]' : 'left-0.5'
+              aria-hidden="true"
+              className={`pointer-events-none absolute top-0.5 bottom-0.5 left-0.5 w-[34px] sm:w-[38px] bg-[#166534] rounded-full shadow-xs transition-transform duration-300 ease-out ${
+                language === 'ur' ? 'translate-x-[34px] sm:translate-x-[38px]' : 'translate-x-0'
               }`}
             />
             <button
               type="button"
-              onClick={(e) => {
-                e.stopPropagation();
+              aria-pressed={language === 'en'}
+              aria-label="Switch language to English"
+              onClick={() => {
                 setLanguage('en');
                 emitMascotEvent({
                   mood: 'laugh',
@@ -102,7 +91,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onScanClick }) => {
                   durationMs: 3000,
                 });
               }}
-              className={`relative z-10 w-[34px] sm:w-[38px] py-1 text-[11px] sm:text-xs font-bold text-center rounded-full transition-colors ${
+              className={`relative z-10 w-[34px] sm:w-[38px] py-1 text-[11px] sm:text-xs font-bold text-center rounded-full transition-colors cursor-pointer ${
                 language === 'en' ? 'text-white' : 'text-[#1b3a27] hover:text-[#13281c]'
               }`}
             >
@@ -110,8 +99,9 @@ export const Navbar: React.FC<NavbarProps> = ({ onScanClick }) => {
             </button>
             <button
               type="button"
-              onClick={(e) => {
-                e.stopPropagation();
+              aria-pressed={language === 'ur'}
+              aria-label="زبان اردو میں تبدیل کریں"
+              onClick={() => {
                 setLanguage('ur');
                 emitMascotEvent({
                   mood: 'laugh',
@@ -120,7 +110,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onScanClick }) => {
                   durationMs: 3000,
                 });
               }}
-              className={`relative z-10 w-[34px] sm:w-[38px] py-1 text-[11px] sm:text-xs font-bold text-center rounded-full transition-colors ${
+              className={`relative z-10 w-[34px] sm:w-[38px] py-1 text-[11px] sm:text-xs font-bold text-center rounded-full transition-colors cursor-pointer ${
                 language === 'ur' ? 'text-white' : 'text-[#1b3a27] hover:text-[#13281c]'
               }`}
             >
@@ -146,7 +136,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onScanClick }) => {
                 durationMs: 8000,
               })
             }
-            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 sm:py-2 text-xs font-semibold text-[#14532d] bg-[#faf8f2] hover:bg-white border border-[#a5c6b1] rounded-xl shadow-2xs transition-all shrink-0 whitespace-nowrap"
+            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 sm:py-2 text-xs font-semibold text-[#14532d] bg-[#faf8f2] hover:bg-white border border-[#a5c6b1] rounded-xl shadow-2xs transition-colors shrink-0 whitespace-nowrap"
             title={isUrdu ? 'ایگرو وژن موبائل ایپ کھولیں' : 'Open AgroVision Mobile App'}
           >
             <Smartphone className="w-3.5 h-3.5 text-[#166534] shrink-0" />
@@ -158,7 +148,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onScanClick }) => {
           <button
             type="button"
             onClick={onScanClick}
-            className="hidden md:inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#166534] hover:bg-[#15803d] active:scale-95 rounded-xl shadow-xs transition-all shrink-0 whitespace-nowrap cursor-pointer"
+            className="hidden md:inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#166534] hover:bg-[#15803d] active:scale-95 rounded-xl shadow-xs transition-[background-color,transform] shrink-0 whitespace-nowrap cursor-pointer"
             title={t.nav.checkLeafBtn}
           >
             <Sparkles className="w-3.5 h-3.5 text-[#dcfce7] shrink-0" />

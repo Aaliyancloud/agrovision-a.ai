@@ -724,13 +724,13 @@ img,
   background-repeat: repeat-x;
 }
 
-/* Supervisor & Team Card Prestige Animations */
+/* Supervisor & Team Card Prestige Animations (GPU-composited) */
 @keyframes supervisor-prestige-pulse {
   0%, 100% {
-    box-shadow: 0 10px 30px -10px rgba(16, 185, 129, 0.25), 0 0 0 1px rgba(16, 185, 129, 0.35);
+    transform: translate3d(0, 0, 0);
   }
   50% {
-    box-shadow: 0 20px 45px -8px rgba(16, 185, 129, 0.42), 0 0 0 2.5px rgba(16, 185, 129, 0.55);
+    transform: translate3d(0, -3px, 0);
   }
 }
 
@@ -758,6 +758,7 @@ img,
 }
 
 .animate-supervisor-card {
+  box-shadow: 0 14px 36px -8px rgba(16, 185, 129, 0.34), 0 0 0 1.5px rgba(16, 185, 129, 0.45);
   animation: supervisor-prestige-pulse 4s ease-in-out infinite;
 }
 
@@ -788,19 +789,19 @@ img,
 
 @keyframes laser-pulse-glow {
   0%, 100% {
-    box-shadow: 0 0 15px rgba(16, 185, 129, 0.8), 0 0 30px rgba(6, 182, 212, 0.6);
+    opacity: 0.72;
   }
   50% {
-    box-shadow: 0 0 25px rgba(16, 185, 129, 1), 0 0 45px rgba(6, 182, 212, 0.95);
+    opacity: 1;
   }
 }
 
 @keyframes neural-grid-drift {
   0% {
-    background-position: 0 0;
+    transform: translate3d(-24px, -24px, 0);
   }
   100% {
-    background-position: 24px 24px;
+    transform: translate3d(0, 0, 0);
   }
 }
 
@@ -980,25 +981,19 @@ img,
   transform-origin: bottom left;
 }
 
-@keyframes footer-vine-draw {
-  from {
-    stroke-dashoffset: 1000;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
 .footer-vine-path {
-  stroke-dasharray: 1000;
-  stroke-dashoffset: 1000;
-  transition-property: stroke-dashoffset, opacity;
-  transition-duration: 2.2s, 0.6s;
-  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1), ease-out;
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  transform: scale(0.985);
+  transition-property: opacity, transform;
+  transition-duration: 1.1s, 1.1s;
+  transition-timing-function: ease-out, cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .footer-vine-path.is-revealed {
-  stroke-dashoffset: 0;
+  opacity: 1;
+  transform: scale(1);
 }
 
 .footer-vine-leaf {
@@ -1279,7 +1274,8 @@ img,
     animation: none !important;
   }
   .footer-vine-path {
-    stroke-dashoffset: 0 !important;
+    opacity: 1 !important;
+    transform: none !important;
     transition: none !important;
   }
   .footer-vine-leaf {
@@ -1333,7 +1329,8 @@ img,
 }
 
 .calm-mode .footer-vine-path {
-  stroke-dashoffset: 0 !important;
+  opacity: 1 !important;
+  transform: none !important;
   transition: none !important;
 }
 
@@ -1484,7 +1481,8 @@ img,
 }
 
 .calm-mode .botanical-branch-path {
-  stroke-dashoffset: 0 !important;
+  opacity: 1 !important;
+  transform: none !important;
   transition: none !important;
 }
 
@@ -1499,15 +1497,18 @@ img,
    ========================================================================= */
 
 .botanical-branch-path {
-  stroke-dasharray: 1000;
-  stroke-dashoffset: 1000;
-  transition-property: stroke-dashoffset;
-  transition-duration: 1.5s;
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  transform: scale(0.92);
+  transition-property: opacity, transform;
+  transition-duration: 0.9s;
   transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .botanical-branch-path.is-grown {
-  stroke-dashoffset: 0;
+  opacity: 1;
+  transform: scale(1);
 }
 
 .botanical-sprout-leaf {
@@ -1555,7 +1556,8 @@ img,
 
 @media (prefers-reduced-motion: reduce) {
   .botanical-branch-path {
-    stroke-dashoffset: 0 !important;
+    opacity: 1 !important;
+    transform: none !important;
     transition: none !important;
   }
   .botanical-sprout-leaf {

@@ -1,11 +1,36 @@
 <!doctype html>
 <html lang="en" class="scroll-smooth">
   <head>
-    <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K6KJSKGT"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
       gtag('js', new Date());
+      (function () {
+        var loaded = false;
+        function loadGtm() {
+          if (loaded) return;
+          loaded = true;
+          window.removeEventListener('pointerdown', loadGtm);
+          window.removeEventListener('keydown', loadGtm);
+          window.removeEventListener('touchstart', loadGtm);
+          window.removeEventListener('scroll', loadGtm);
+          var s = document.createElement('script');
+          s.async = true;
+          s.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-K6KJSKGT';
+          document.head.appendChild(s);
+        }
+        window.addEventListener('pointerdown', loadGtm, { passive: true, once: true });
+        window.addEventListener('keydown', loadGtm, { passive: true, once: true });
+        window.addEventListener('touchstart', loadGtm, { passive: true, once: true });
+        window.addEventListener('scroll', loadGtm, { passive: true, once: true });
+        window.addEventListener('load', function () {
+          if (typeof window.requestIdleCallback === 'function') {
+            window.requestIdleCallback(loadGtm, { timeout: 3500 });
+          } else {
+            window.setTimeout(loadGtm, 3000);
+          }
+        }, { once: true });
+      })();
     </script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -61,14 +86,14 @@
     <link rel="dns-prefetch" href="https://fonts.googleapis.com" />
     <link rel="dns-prefetch" href="https://fonts.gstatic.com" />
     <link
-      href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
       rel="stylesheet"
       media="print"
       onload="this.media='all'"
     />
     <noscript>
       <link
-        href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&family=Outfit:wght@700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
         rel="stylesheet"
       />
     </noscript>

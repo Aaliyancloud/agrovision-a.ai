@@ -82,7 +82,7 @@ export const DiagnosticSkeletonLoader: React.FC<DiagnosticSkeletonLoaderProps> =
 
             {/* 2. Neural Mesh Coordinate Grid Overlay */}
             <div
-              className="absolute inset-0 opacity-25 pointer-events-none animate-neural-grid"
+              className="absolute -inset-6 opacity-25 pointer-events-none animate-neural-grid"
               style={{
                 backgroundImage:
                   'linear-gradient(to right, rgba(6,182,212,0.3) 1px, transparent 1px), linear-gradient(to bottom, rgba(6,182,212,0.3) 1px, transparent 1px)',
