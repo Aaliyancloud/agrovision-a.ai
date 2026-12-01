@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { BadgeCheck, Sparkles, Star, TrendingUp } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { ScrollReveal, WordReveal } from './ScrollReveal';
+import { useInView } from '../hooks/useInView';
 
 interface InvestorDispatch {
   id: string;
@@ -85,6 +86,8 @@ const TickerItem: React.FC<{ isUrdu: boolean; idx: number }> = ({ isUrdu, idx })
 
 export const InvestorsShowcaseSection: React.FC = () => {
   const { isUrdu } = useLanguage();
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const isInView = useInView(sectionRef, '150px 0px', false);
 
   const renderCarriage = (item: InvestorDispatch, passKey: string, idx: number) => {
     const isEmerald = item.accent === 'emerald';
@@ -200,9 +203,12 @@ export const InvestorsShowcaseSection: React.FC = () => {
 
   return (
     <section
+      ref={sectionRef}
       id="investors"
       aria-label={isUrdu ? 'پروجیکٹ انویسٹرز اور تحسین' : 'Project Investors and Endorsements'}
-      className="relative w-full py-16 sm:py-20 bg-[#faf8f2] border-t border-[#cbdcd0] overflow-x-clip"
+      className={`relative w-full py-16 sm:py-20 bg-[#faf8f2] border-t border-[#cbdcd0] overflow-x-clip ${
+        !isInView ? 'anim-paused' : ''
+      }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 mb-9 sm:mb-11">
         <ScrollReveal

@@ -135,8 +135,11 @@ export const LeafScannerCanvas: React.FC<LeafScannerCanvasProps> = ({
     }
     leafGeo.computeVertexNormals();
 
-    // Procedural Leaf Textures
+    // Cached Procedural Leaf Textures per condition mode (prevents regenerating 512x512 canvas on toggle)
+    const textureCache = new Map<LeafConditionMode, THREE.CanvasTexture>();
     const createLeafTexture = (mode: LeafConditionMode) => {
+      const cached = textureCache.get(mode);
+      if (cached) return cached;
       const canvas = document.createElement('canvas');
       canvas.width = 512;
       canvas.height = 512;
@@ -251,7 +254,8 @@ export const LeafScannerCanvas: React.FC<LeafScannerCanvasProps> = ({
 
       const tex = new THREE.CanvasTexture(canvas);
       tex.colorSpace = THREE.SRGBColorSpace;
-      tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+      tex.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+      textureCache.set(mode, tex);
       return tex;
     };
 
@@ -311,7 +315,6 @@ export const LeafScannerCanvas: React.FC<LeafScannerCanvasProps> = ({
     laserGroup.add(targetReticle);
 
     const updateTextureForCondition = (mode: LeafConditionMode) => {
-      leafMaterial.map?.dispose();
       leafMaterial.map = createLeafTexture(mode);
       leafMaterial.needsUpdate = true;
     };
@@ -336,26 +339,58 @@ export const LeafScannerCanvas: React.FC<LeafScannerCanvasProps> = ({
       stateRef.current.isDragging = false;
     };
 
+    const handleTouchStart = (e: TouchEvent) => {
+      if (e.touches.length === 1) {
+        stateRef.current.isDragging = true;
+        stateRef.current.startX = e.touches[0].clientX;
+        stateRef.current.startY = e.touches[0].clientY;
+      }
+    };
+    const handleTouchMove = (e: TouchEvent) => {
+      if (!stateRef.current.isDragging || e.touches.length !== 1) return;
+      const dx = e.touches[0].clientX - stateRef.current.startX;
+      const dy = e.touches[0].clientY - stateRef.current.startY;
+      stateRef.current.targetRotY += dx * 0.01;
+      stateRef.current.targetRotX += dy * 0.01;
+      stateRef.current.startX = e.touches[0].clientX;
+      stateRef.current.startY = e.touches[0].clientY;
+    };
+    const handleTouchEnd = () => {
+      stateRef.current.isDragging = false;
+    };
+
     container.addEventListener('mousedown', handleMouseDown);
-    window.addEventListener('mousemove', handleMouseMove);
+    window.addEventListener('mousemove', handleMouseMove, { passive: true });
     window.addEventListener('mouseup', handleMouseUp);
+    container.addEventListener('touchstart', handleTouchStart, { passive: true });
+    window.addEventListener('touchmove', handleTouchMove, { passive: true });
+    window.addEventListener('touchend', handleTouchEnd);
 
     let animId = 0;
     let isVisible = true;
     let isDocumentVisible = !document.hidden;
+    let lastSoftRenderMs = 0;
+    let appliedCondition = condition;
     const clock = new THREE.Clock();
 
-    const animate = () => {
+    const animate = (rafNow = performance.now()) => {
       if (isDisposed || !isVisible || !isDocumentVisible) {
         animId = 0;
         return;
       }
 
+      if (isSoftwareGl && rafNow - lastSoftRenderMs < 48) {
+        animId = requestAnimationFrame(animate);
+        return;
+      }
+      lastSoftRenderMs = rafNow;
+
       const delta = Math.min(clock.getDelta(), 0.05);
       const time = clock.getElapsedTime();
 
-      if (stateRef.current.condition !== condition) {
-        updateTextureForCondition(stateRef.current.condition);
+      if (stateRef.current.condition !== appliedCondition) {
+        appliedCondition = stateRef.current.condition;
+        updateTextureForCondition(appliedCondition);
       }
 
       if (stateRef.current.laserActive) {
@@ -414,23 +449,31 @@ export const LeafScannerCanvas: React.FC<LeafScannerCanvasProps> = ({
       if (!container) return;
       const w = container.clientWidth;
       const h = container.clientHeight;
+      if (w <= 0 || h <= 0) return;
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
     };
 
+    const resizeObserver =
+      typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => handleResize()) : null;
+    resizeObserver?.observe(container);
     window.addEventListener('resize', handleResize);
 
     return () => {
       isDisposed = true;
       if (envIdleHandle !== null) window.clearTimeout(envIdleHandle);
       visibilityObserver?.disconnect();
+      resizeObserver?.disconnect();
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       if (animId) cancelAnimationFrame(animId);
       window.removeEventListener('resize', handleResize);
       container.removeEventListener('mousedown', handleMouseDown);
       window.removeEventListener('mousemove', handleMouseMove);
       window.removeEventListener('mouseup', handleMouseUp);
+      container.removeEventListener('touchstart', handleTouchStart);
+      window.removeEventListener('touchmove', handleTouchMove);
+      window.removeEventListener('touchend', handleTouchEnd);
       scene.traverse((obj) => {
         if (obj instanceof THREE.Mesh) {
           obj.geometry?.dispose();
@@ -441,8 +484,9 @@ export const LeafScannerCanvas: React.FC<LeafScannerCanvasProps> = ({
           }
         }
       });
+      textureCache.forEach((t) => t.dispose());
+      textureCache.clear();
       envTexture?.dispose();
-      leafMaterial.map?.dispose();
       renderer.dispose();
       if (container.contains(renderer.domElement)) {
         container.removeChild(renderer.domElement);

@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy, memo, useEffect, useRef, useState } from 'react';
 import {
   Camera,
   Upload,
@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useMotion } from '../context/MotionContext';
+import { useInView } from '../hooks/useInView';
 import { BotanicalBranchesOverlay } from './BotanicalBranchesOverlay';
 import { emitMascotEvent } from '../utils/mascotEvents';
 
@@ -22,9 +23,10 @@ const VideoTutorialModal = lazy(() =>
 interface HeroTypewriterProps {
   phrases: string[];
   calmMode: boolean;
+  isActive: boolean;
 }
 
-const HeroTypewriter: React.FC<HeroTypewriterProps> = ({ phrases, calmMode }) => {
+const HeroTypewriter: React.FC<HeroTypewriterProps> = memo(({ phrases, calmMode, isActive }) => {
   const [phraseIndex, setPhraseIndex] = useState(0);
   const [displayedCount, setDisplayedCount] = useState(() => phrases[0]?.length ?? 0);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -37,7 +39,7 @@ const HeroTypewriter: React.FC<HeroTypewriterProps> = ({ phrases, calmMode }) =>
   }, [phrasesKey, calmMode]);
 
   useEffect(() => {
-    if (calmMode) return;
+    if (calmMode || !isActive) return;
     const currentPhrase = phrases[phraseIndex % phrases.length] ?? '';
 
     if (!isDeleting && displayedCount < currentPhrase.length) {
@@ -50,7 +52,7 @@ const HeroTypewriter: React.FC<HeroTypewriterProps> = ({ phrases, calmMode }) =>
     if (!isDeleting && displayedCount === currentPhrase.length) {
       const id = window.setTimeout(() => {
         setIsDeleting(true);
-      }, 2150);
+      }, 2400);
       return () => window.clearTimeout(id);
     }
 
@@ -65,10 +67,10 @@ const HeroTypewriter: React.FC<HeroTypewriterProps> = ({ phrases, calmMode }) =>
       const id = window.setTimeout(() => {
         setIsDeleting(false);
         setPhraseIndex((idx) => (idx + 1) % phrases.length);
-      }, 220);
+      }, 240);
       return () => window.clearTimeout(id);
     }
-  }, [calmMode, phrases, phraseIndex, displayedCount, isDeleting]);
+  }, [calmMode, isActive, phrases, phraseIndex, displayedCount, isDeleting]);
 
   const activeText = calmMode
     ? phrases.join(' ')
@@ -85,7 +87,7 @@ const HeroTypewriter: React.FC<HeroTypewriterProps> = ({ phrases, calmMode }) =>
       )}
     </span>
   );
-};
+});
 
 /** Lightweight instant SVG placeholder while Three.js loads in background */
 const BotanicalPlantSkeleton: React.FC = () => (
@@ -133,30 +135,50 @@ export const Hero: React.FC<HeroProps> = ({
 }) => {
   const { t, isUrdu } = useLanguage();
   const { calmMode } = useMotion();
+  const heroSectionRef = useRef<HTMLElement | null>(null);
+  const isHeroInView = useInView(heroSectionRef, '120px 0px', true);
   const [isVideoModalOpen, setIsVideoModalOpen] = useState(false);
+  const [shouldMount3D, setShouldMount3D] = useState(false);
   const [is3DReady, setIs3DReady] = useState(false);
   const heroFileInputRef = useRef<HTMLInputElement>(null);
 
-  // Preload 3D Tomato Plant chunk immediately in parallel without blocking initial render
+  // Defer 3D Tomato Plant initialization until after initial Hero paint so FCP/LCP stay instant
   useEffect(() => {
-    const prefetch = () => {
-      void import('./3d/HeroPlantCanvas');
-    };
+    let cancelled = false;
     const win = window as Window & {
       requestIdleCallback?: (fn: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
     };
-    if (typeof win.requestIdleCallback === 'function') {
-      win.requestIdleCallback(prefetch, { timeout: 180 });
-    } else {
-      window.setTimeout(prefetch, 10);
-    }
+    let idleId: number | null = null;
 
-    // Guarantee crossfade completes cleanly under 1.8s even on slow/throttled mobile GPUs
+    const mount3D = () => {
+      if (cancelled) return;
+      void import('./3d/HeroPlantCanvas');
+      setShouldMount3D(true);
+    };
+
+    const startTimer = window.setTimeout(() => {
+      if (typeof win.requestIdleCallback === 'function') {
+        idleId = win.requestIdleCallback(mount3D, { timeout: 900 });
+      } else {
+        mount3D();
+      }
+    }, 350);
+
+    // Guarantee crossfade completes cleanly even on slow/throttled mobile GPUs
     const safetyTimer = window.setTimeout(() => {
+      setShouldMount3D(true);
       setIs3DReady(true);
-    }, 1750);
+    }, 2400);
 
-    return () => window.clearTimeout(safetyTimer);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(startTimer);
+      window.clearTimeout(safetyTimer);
+      if (idleId !== null && typeof win.cancelIdleCallback === 'function') {
+        win.cancelIdleCallback(idleId);
+      }
+    };
   }, []);
 
   const handleHeroFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -172,7 +194,12 @@ export const Hero: React.FC<HeroProps> = ({
     : ['Smarter Care.', 'Thriving Plants.'];
 
   return (
-    <section className="relative z-0 w-full bg-[#faf8f2] bg-botanical-veins text-[#13281c] overflow-visible border-b border-[#cbdcd0]">
+    <section
+      ref={heroSectionRef}
+      className={`relative z-0 w-full bg-[#faf8f2] bg-botanical-veins text-[#13281c] overflow-visible border-b border-[#cbdcd0] ${
+        !isHeroInView ? 'anim-paused' : ''
+      }`}
+    >
       {/* Animated Sprouting Botanical Branches on Mobile & Laptop (Strictly Below Navbar) */}
       <BotanicalBranchesOverlay variant="hero" />
 
@@ -190,10 +217,7 @@ export const Hero: React.FC<HeroProps> = ({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
           {/* Left Column: Clean Domain Kicker, Typewriter Headline & Action Buttons */}
           <div className="lg:col-span-5 flex flex-col gap-5 text-left">
-            <div
-              className="stagger-reveal text-xs font-mono font-semibold text-[#166534] tracking-wide uppercase"
-              style={{ '--stagger-delay': '0ms' } as React.CSSProperties}
-            >
+            <div className="text-xs font-mono font-semibold text-[#166534] tracking-wide uppercase">
               {t.hero.kickerDomain}
             </div>
 
@@ -202,22 +226,16 @@ export const Hero: React.FC<HeroProps> = ({
               <span className="block">
                 {isUrdu ? 'ٹماٹر کے پودوں کا تحفظ —' : 'Tomato Plant Health.'}
               </span>
-              <HeroTypewriter phrases={typewriterPhrases} calmMode={calmMode} />
+              <HeroTypewriter phrases={typewriterPhrases} calmMode={calmMode} isActive={isHeroInView} />
             </h1>
 
-            {/* Concise Supporting Copy */}
-            <p
-              className="stagger-reveal text-[15px] sm:text-base text-[#2f4739] max-w-xl leading-relaxed"
-              style={{ '--stagger-delay': '180ms' } as React.CSSProperties}
-            >
+            {/* Concise Supporting Copy — visible on frame 1 so LCP paints immediately */}
+            <p className="text-[15px] sm:text-base text-[#2f4739] max-w-xl leading-relaxed">
               {t.hero.description}
             </p>
 
             {/* Primary CTA Buttons */}
-            <div
-              className="stagger-reveal flex flex-wrap items-center gap-2.5 sm:gap-3 pt-1"
-              style={{ '--stagger-delay': '260ms' } as React.CSSProperties}
-            >
+            <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 pt-1">
               <button
                 type="button"
                 onMouseEnter={() =>
@@ -349,10 +367,7 @@ export const Hero: React.FC<HeroProps> = ({
             </div>
 
             {/* Unified Metric Strip */}
-            <div
-              className="stagger-reveal pt-4 mt-1 border-t border-[#cbdcd0] grid grid-cols-3 gap-3 sm:gap-4"
-              style={{ '--stagger-delay': '340ms' } as React.CSSProperties}
-            >
+            <div className="pt-4 mt-1 border-t border-[#cbdcd0] grid grid-cols-3 gap-3 sm:gap-4">
               <div>
                 <div className="font-mono tabular-nums text-base sm:text-lg font-bold text-[#14532d]">
                   {t.hero.accuracyLabel}
@@ -401,13 +416,15 @@ export const Hero: React.FC<HeroProps> = ({
                   is3DReady ? 'opacity-100' : 'opacity-0'
                 }`}
               >
-                <Suspense fallback={null}>
-                  <HeroPlantCanvas
-                    onScanClick={onScanClick}
-                    onOpenVideo={() => setIsVideoModalOpen(true)}
-                    onSceneReady={() => setIs3DReady(true)}
-                  />
-                </Suspense>
+                {shouldMount3D && (
+                  <Suspense fallback={null}>
+                    <HeroPlantCanvas
+                      onScanClick={onScanClick}
+                      onOpenVideo={() => setIsVideoModalOpen(true)}
+                      onSceneReady={() => setIs3DReady(true)}
+                    />
+                  </Suspense>
+                )}
               </div>
             </div>
           </div>

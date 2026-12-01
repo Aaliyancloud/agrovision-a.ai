@@ -3,25 +3,6 @@ import { useLanguage } from '../context/LanguageContext';
 import { useMotion } from '../context/MotionContext';
 import { emitMascotEvent } from '../utils/mascotEvents';
 
-function getMaxScrollY(buttonEl: HTMLElement | null): number {
-  let max = Math.max(
-    window.scrollY || 0,
-    window.pageYOffset || 0,
-    document.scrollingElement?.scrollTop || 0,
-    document.documentElement?.scrollTop || 0,
-    document.body?.scrollTop || 0
-  );
-
-  let parent = buttonEl?.parentElement ?? null;
-  while (parent) {
-    if (parent.scrollTop > max) {
-      max = parent.scrollTop;
-    }
-    parent = parent.parentElement;
-  }
-  return max;
-}
-
 export const ScrollToTopButton: React.FC = () => {
   const [isVisible, setIsVisible] = useState(false);
   const [isFlying, setIsFlying] = useState(false);
@@ -31,18 +12,25 @@ export const ScrollToTopButton: React.FC = () => {
   const { calmMode } = useMotion();
 
   useEffect(() => {
+    let rafId = 0;
     const checkScroll = () => {
-      const y = getMaxScrollY(buttonRef.current);
+      rafId = 0;
+      const y = window.scrollY || window.pageYOffset || document.documentElement?.scrollTop || 0;
       setIsVisible(y > 200);
     };
 
-    window.addEventListener('scroll', checkScroll, { passive: true });
-    document.addEventListener('scroll', checkScroll, { passive: true, capture: true });
+    const onScroll = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(checkScroll);
+      }
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
     checkScroll();
 
     return () => {
-      window.removeEventListener('scroll', checkScroll);
-      document.removeEventListener('scroll', checkScroll, { capture: true });
+      window.removeEventListener('scroll', onScroll);
+      if (rafId) window.cancelAnimationFrame(rafId);
       if (animFrameRef.current !== null) {
         window.cancelAnimationFrame(animFrameRef.current);
       }

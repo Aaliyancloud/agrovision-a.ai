@@ -114,8 +114,8 @@ export const AnimatedFavicon: React.FC = () => {
     startTimeout = window.setTimeout(() => {
       if (isCancelled) return;
       drawFrame();
-      timer = window.setInterval(drawFrame, 700);
-    }, 1500);
+      timer = window.setInterval(drawFrame, 1800);
+    }, 3500);
 
     return () => {
       isCancelled = true;

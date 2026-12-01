@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useMotion } from '../context/MotionContext';
+import { useInView } from '../hooks/useInView';
 
 interface BotanicalBranchesOverlayProps {
   variant?: 'hero' | 'section';
@@ -17,6 +18,7 @@ export const BotanicalBranchesOverlay: React.FC<BotanicalBranchesOverlayProps> =
 }) => {
   const { calmMode } = useMotion();
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const isInView = useInView(containerRef, '120px 0px', variant === 'hero');
   const [grown, setGrown] = useState<boolean>(variant === 'hero' || calmMode);
 
   useEffect(() => {
@@ -28,32 +30,10 @@ export const BotanicalBranchesOverlay: React.FC<BotanicalBranchesOverlayProps> =
       const id = window.setTimeout(() => setGrown(true), 120);
       return () => window.clearTimeout(id);
     }
-
-    const node = containerRef.current;
-    if (!node || typeof IntersectionObserver === 'undefined') {
+    if (isInView) {
       setGrown(true);
-      return;
     }
-
-    const rect = node.getBoundingClientRect();
-    if (rect.top <= (window.innerHeight || 900)) {
-      setGrown(true);
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((e) => e.isIntersecting)) {
-          setGrown(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.02, rootMargin: '0px 0px 60px 0px' }
-    );
-
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, [calmMode, variant]);
+  }, [calmMode, variant, isInView]);
 
   const sizeClass =
     variant === 'hero'
@@ -64,7 +44,9 @@ export const BotanicalBranchesOverlay: React.FC<BotanicalBranchesOverlayProps> =
     <div
       ref={containerRef}
       aria-hidden="true"
-      className={`pointer-events-none select-none absolute inset-0 overflow-hidden z-[1] ${className}`}
+      className={`pointer-events-none select-none absolute inset-0 overflow-hidden z-[1] ${
+        !isInView ? 'anim-paused' : ''
+      } ${className}`}
     >
       {/* Top-Left Sprouting Branch + Swaying Leaves */}
       <div className={`absolute top-1 left-0 ${sizeClass}`}>

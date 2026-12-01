@@ -153,8 +153,8 @@ export const AgriculturalImpact: React.FC = () => {
               <img
                 src={getAssetUrl('/assets/images/smart_greenhouse_tech_1793801738048.webp')}
                 alt="Smart greenhouse rows of healthy tomato plants monitored for leaf disease prevention"
-                width={1376}
-                height={768}
+                width={800}
+                height={447}
                 loading="lazy"
                 decoding="async"
                 className="w-full h-full object-cover transition-transform duration-700 hover:scale-105"

@@ -39,6 +39,15 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     const isRtl = language === 'ur';
     document.documentElement.lang = language;
     document.documentElement.dir = isRtl ? 'rtl' : 'ltr';
+
+    if (isRtl && !document.getElementById('agro-urdu-fonts')) {
+      const link = document.createElement('link');
+      link.id = 'agro-urdu-fonts';
+      link.rel = 'stylesheet';
+      link.href =
+        'https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap';
+      document.head.appendChild(link);
+    }
   }, [language]);
 
   const value: LanguageContextType = {

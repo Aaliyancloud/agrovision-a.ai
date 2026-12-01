@@ -571,16 +571,29 @@ export const BotanicalMascot: React.FC = () => {
     return () => window.removeEventListener('resize', onResize);
   }, []);
 
-  // Step aside cleanly when any modal dialog opens
+  // Step aside cleanly when any modal dialog opens (lightweight rAF-batched check without attributes churn)
   useEffect(() => {
+    let rafId = 0;
     const checkModals = () => {
+      rafId = 0;
       const openModal = document.querySelector('[role="dialog"][aria-modal="true"]');
       setHasModalOpen(Boolean(openModal));
     };
     checkModals();
-    const observer = new MutationObserver(checkModals);
-    observer.observe(document.body, { childList: true, subtree: true, attributes: true });
-    return () => observer.disconnect();
+    const target = document.getElementById('root') || document.body;
+    const observer = new MutationObserver((mutations) => {
+      const hasElementMutation = mutations.some(
+        (m) => m.addedNodes.length > 0 || m.removedNodes.length > 0
+      );
+      if (hasElementMutation && !rafId) {
+        rafId = window.requestAnimationFrame(checkModals);
+      }
+    });
+    observer.observe(target, { childList: true, subtree: true });
+    return () => {
+      observer.disconnect();
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
   }, []);
 
   // Emit white air / gas cloud puffs + wind streaks behind mascot movement vector
@@ -1037,7 +1050,7 @@ export const BotanicalMascot: React.FC = () => {
     spawnWhiteAirTrail,
   ]);
 
-  // Track scroll across window/containers + emit white air trail + fast-scroll shocked reaction
+  // Track scroll across window with rAF throttling & cached section offsets + emit white air trail
   useEffect(() => {
     const getScrollTop = () =>
       Math.max(
@@ -1047,42 +1060,71 @@ export const BotanicalMascot: React.FC = () => {
         document.documentElement?.scrollTop || 0
       );
 
-    const handleScroll = () => {
+    interface CachedStageBounds {
+      top: number;
+      bottom: number;
+    }
+    let stageBoundsCache: Array<CachedStageBounds | null> = [];
+    let cachedDocHeight = 0;
+    let metricsDirty = true;
+
+    const refreshStageMetrics = () => {
+      const sy = getScrollTop();
+      cachedDocHeight = Math.max(
+        document.body.scrollHeight,
+        document.documentElement.scrollHeight
+      );
+      stageBoundsCache = TOUR_STAGES.map((stageCfg, idx) => {
+        const el =
+          idx === 0
+            ? document.querySelector('main > section')
+            : document.querySelector(stageCfg.selector);
+        if (!el) return null;
+        const rect = el.getBoundingClientRect();
+        return {
+          top: rect.top + sy,
+          bottom: rect.bottom + sy,
+        };
+      });
+      metricsDirty = false;
+    };
+
+    const markMetricsDirty = () => {
+      metricsDirty = true;
+    };
+
+    let scrollRafId = 0;
+    const processScroll = () => {
+      scrollRafId = 0;
       const currentY = getScrollTop();
       setScrollYPos(currentY);
 
-      // If user dragged/fled aside and scrolls away (> 360px), smoothly rejoin the tour
       if (Math.abs(currentY - dragAnchorScrollRef.current) > 360) {
         setDragPos((prev) => (prev ? null : prev));
       }
 
-      const midY = window.innerHeight * 0.48;
+      if (metricsDirty || stageBoundsCache.length === 0) {
+        refreshStageMetrics();
+      }
+
+      const midY = currentY + window.innerHeight * 0.48;
       let matchedIdx = 0;
 
-      for (let i = 0; i < TOUR_STAGES.length; i++) {
-        const el =
-          i === 0
-            ? document.querySelector('main > section')
-            : document.querySelector(TOUR_STAGES[i].selector);
-        if (!el) continue;
-        const rect = el.getBoundingClientRect();
-        if (rect.top <= midY && rect.bottom >= 90) {
+      for (let i = 0; i < stageBoundsCache.length; i++) {
+        const bounds = stageBoundsCache[i];
+        if (!bounds) continue;
+        if (bounds.top <= midY && bounds.bottom >= currentY + 90) {
           matchedIdx = i;
         }
       }
 
-      const docHeight = Math.max(
-        document.body.scrollHeight,
-        document.documentElement.scrollHeight
-      );
-      if (currentY + window.innerHeight >= docHeight - 160) {
+      if (currentY + window.innerHeight >= cachedDocHeight - 160) {
         matchedIdx = TOUR_STAGES.length - 1;
       }
 
       const now = performance.now();
       if (matchedIdx !== prevStageIdxRef.current) {
         prevStageIdxRef.current = matchedIdx;
-        // When scrolling into a new section, release older reaction overrides so Tomy updates smoothly down the page
         if (now - lastReactionTimeRef.current > 1100) {
           if (overrideTimerRef.current) {
             window.clearTimeout(overrideTimerRef.current);
@@ -1098,7 +1140,6 @@ export const BotanicalMascot: React.FC = () => {
       const scrollDelta = currentY - prevScrollYRef.current;
       prevScrollYRef.current = currentY;
 
-      // Fast scroll comedic reaction (passive priority so it won't cut off active scan/poke reads!)
       if (Math.abs(scrollDelta) > 260 && now - lastScrollSpawnRef.current > 350) {
         const isH = personaModeRef.current === 'helpful';
         triggerReaction(
@@ -1118,49 +1159,74 @@ export const BotanicalMascot: React.FC = () => {
 
       if (Math.abs(scrollDelta) > 3 && now - lastScrollSpawnRef.current > 68) {
         lastScrollSpawnRef.current = now;
-        const el = wrapperRef.current;
         const pos = positionRef.current;
-        if (el) {
-          const rect = el.getBoundingClientRect();
-          const charCenterX =
-            pos.alignSide === 'left'
-              ? rect.left + pos.charW * 0.5
-              : rect.right - pos.charW * 0.5;
-          const charCenterY = rect.bottom - pos.charH * 0.42;
-          const swayDx = Math.cos(currentY * 0.005) * 48;
-          spawnWhiteAirTrail(
-            charCenterX,
-            charCenterY,
-            swayDx,
-            scrollDelta > 0 ? 52 : -52,
-            3
-          );
-        }
+        const charCenterX =
+          pos.left + (pos.alignSide === 'left' ? pos.charW * 0.5 : pos.bubbleW - pos.charW * 0.5);
+        const charCenterY = pos.top + pos.totalH - pos.charH * 0.42;
+        const swayDx = Math.cos(currentY * 0.005) * 48;
+        spawnWhiteAirTrail(
+          charCenterX,
+          charCenterY,
+          swayDx,
+          scrollDelta > 0 ? 52 : -52,
+          3
+        );
       }
     };
 
+    const handleScroll = () => {
+      if (!scrollRafId) {
+        scrollRafId = window.requestAnimationFrame(processScroll);
+      }
+    };
+
+    const resizeObs =
+      typeof ResizeObserver !== 'undefined' ? new ResizeObserver(markMetricsDirty) : null;
+    if (resizeObs && document.body) {
+      resizeObs.observe(document.body);
+    }
+
     window.addEventListener('scroll', handleScroll, { passive: true });
-    document.addEventListener('scroll', handleScroll, { passive: true, capture: true });
-    handleScroll();
+    window.addEventListener('resize', markMetricsDirty, { passive: true });
+    processScroll();
 
     return () => {
       window.removeEventListener('scroll', handleScroll);
-      document.removeEventListener('scroll', handleScroll, { capture: true });
+      window.removeEventListener('resize', markMetricsDirty);
+      resizeObs?.disconnect();
+      if (scrollRafId) window.cancelAnimationFrame(scrollRafId);
     };
   }, [spawnWhiteAirTrail, triggerReaction]);
 
-  // Cursor-tracking pupils (mouse + touch)
+  // Cursor-tracking pupils (mouse + touch) with cached SVG bounds and rAF throttling
   useEffect(() => {
-    const trackPupils = (clientX: number, clientY: number) => {
+    let svgRectCache: DOMRect | null = null;
+    let lastPosLeft = Number.NaN;
+    let lastPosTop = Number.NaN;
+    let pupilRafId = 0;
+    let pendingX = 0;
+    let pendingY = 0;
+
+    const invalidateSvgRect = () => {
+      svgRectCache = null;
+    };
+
+    const updatePupils = () => {
+      pupilRafId = 0;
       const svg = svgRef.current;
       const pLeft = pupilLeftRef.current;
       const pRight = pupilRightRef.current;
       if (!svg || !pLeft || !pRight) return;
 
-      const rect = svg.getBoundingClientRect();
-      const cx = rect.left + rect.width / 2;
-      const cy = rect.top + rect.height / 2;
-      const angle = Math.atan2(clientY - cy, clientX - cx);
+      const pos = positionRef.current;
+      if (!svgRectCache || lastPosLeft !== pos.left || lastPosTop !== pos.top) {
+        svgRectCache = svg.getBoundingClientRect();
+        lastPosLeft = pos.left;
+        lastPosTop = pos.top;
+      }
+      const cx = svgRectCache.left + svgRectCache.width / 2;
+      const cy = svgRectCache.top + svgRectCache.height / 2;
+      const angle = Math.atan2(pendingY - cy, pendingX - cx);
       const maxOffset = 3.8;
       const mx = (Math.cos(angle) * maxOffset).toFixed(1);
       const my = (Math.sin(angle) * maxOffset).toFixed(1);
@@ -1169,16 +1235,29 @@ export const BotanicalMascot: React.FC = () => {
       pRight.setAttribute('transform', `translate(${mx}, ${my})`);
     };
 
-    const onMouseMove = (e: MouseEvent) => trackPupils(e.clientX, e.clientY);
+    const schedulePupilUpdate = (clientX: number, clientY: number) => {
+      pendingX = clientX;
+      pendingY = clientY;
+      if (!pupilRafId) {
+        pupilRafId = window.requestAnimationFrame(updatePupils);
+      }
+    };
+
+    const onMouseMove = (e: MouseEvent) => schedulePupilUpdate(e.clientX, e.clientY);
     const onTouchMove = (e: TouchEvent) => {
-      if (e.touches[0]) trackPupils(e.touches[0].clientX, e.touches[0].clientY);
+      if (e.touches[0]) schedulePupilUpdate(e.touches[0].clientX, e.touches[0].clientY);
     };
 
     window.addEventListener('mousemove', onMouseMove, { passive: true });
     window.addEventListener('touchmove', onTouchMove, { passive: true });
+    window.addEventListener('scroll', invalidateSvgRect, { passive: true });
+    window.addEventListener('resize', invalidateSvgRect, { passive: true });
     return () => {
       window.removeEventListener('mousemove', onMouseMove);
       window.removeEventListener('touchmove', onTouchMove);
+      window.removeEventListener('scroll', invalidateSvgRect);
+      window.removeEventListener('resize', invalidateSvgRect);
+      if (pupilRafId) window.cancelAnimationFrame(pupilRafId);
     };
   }, []);
 

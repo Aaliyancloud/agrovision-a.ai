@@ -10,6 +10,7 @@ import khalilPhoto from '../assets/images/team_khalil_rehman_new.webp';
 import { ScrollReveal, WordReveal } from './ScrollReveal';
 import { BotanicalBranchesOverlay } from './BotanicalBranchesOverlay';
 import { emitMascotEvent } from '../utils/mascotEvents';
+import { useInView } from '../hooks/useInView';
 
 interface TeamMember {
   id: string;
@@ -456,8 +457,8 @@ const HangingBotanicalCard: React.FC<HangingCardProps> = ({
                     <img
                       src={member.photo}
                       alt={`${member.name} — ${member.role}, AgroVision AI`}
-                      width={800}
-                      height={800}
+                      width={480}
+                      height={480}
                       loading="lazy"
                       decoding="async"
                       referrerPolicy="no-referrer"
@@ -593,6 +594,8 @@ const HangingBotanicalCard: React.FC<HangingCardProps> = ({
 
 export const ProjectCreditsSection: React.FC = () => {
   const { isUrdu } = useLanguage();
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const isInView = useInView(sectionRef, '150px 0px', false);
   const [flippedCards, setFlippedCards] = useState<Record<string, boolean>>({});
   const lastEmittedRef = useRef<{ id: string; at: number } | null>(null);
 
@@ -668,8 +671,11 @@ export const ProjectCreditsSection: React.FC = () => {
 
   return (
     <section
+      ref={sectionRef}
       id="project-credits"
-      className="w-full py-16 sm:py-20 bg-[#edf5ef]/45 border-t border-[#cbdcd0] relative overflow-hidden"
+      className={`w-full py-16 sm:py-20 bg-[#edf5ef]/45 border-t border-[#cbdcd0] relative overflow-hidden ${
+        !isInView ? 'anim-paused' : ''
+      }`}
     >
       <BotanicalBranchesOverlay variant="section" />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">

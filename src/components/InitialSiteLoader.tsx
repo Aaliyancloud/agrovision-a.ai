@@ -53,14 +53,14 @@ export const InitialSiteLoader: React.FC = () => {
         if (document.fonts && document.fonts.ready) {
           await Promise.race([
             document.fonts.ready,
-            new Promise((resolve) => setTimeout(resolve, 250))
+            new Promise((resolve) => setTimeout(resolve, 100))
           ]);
         }
       } catch {
         // Ignore font readiness checks if unsupported
       }
 
-      const minDisplayDelay = new Promise((resolve) => setTimeout(resolve, 120));
+      const minDisplayDelay = new Promise((resolve) => setTimeout(resolve, 40));
       const windowLoaded =
         document.readyState === 'complete'
           ? Promise.resolve()
@@ -70,7 +70,7 @@ export const InitialSiteLoader: React.FC = () => {
                 resolve();
               };
               window.addEventListener('load', onLoad, { once: true });
-              setTimeout(resolve, 450);
+              setTimeout(resolve, 160);
             });
 
       await Promise.all([minDisplayDelay, windowLoaded]);

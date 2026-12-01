@@ -44,50 +44,21 @@ export const ScrollReveal: React.FC<ScrollRevealProps> = ({
       return;
     }
 
-    let observer: IntersectionObserver | null = null;
-
-    const cleanup = () => {
-      observer?.disconnect();
-      window.removeEventListener('scroll', checkPosition);
-      window.removeEventListener('resize', checkPosition);
-    };
-
-    const revealOnce = () => {
-      hasTriggeredRef.current = true;
-      setVisible(true);
-      if (once) {
-        cleanup();
-      }
-    };
-
-    const checkPosition = () => {
-      const rect = node.getBoundingClientRect();
-      if (rect.top <= (window.innerHeight || 900) - 8) {
-        revealOnce();
-        return true;
-      }
-      return false;
-    };
-
-    if (checkPosition()) return;
-
-    observer = new IntersectionObserver(
+    const observer = new IntersectionObserver(
       (entries) => {
-        if (
-          entries.some(
-            (e) => e.isIntersecting || e.boundingClientRect.top <= (window.innerHeight || 900)
-          )
-        ) {
-          revealOnce();
+        if (entries.some((e) => e.isIntersecting || e.boundingClientRect.top <= (window.innerHeight || 900))) {
+          hasTriggeredRef.current = true;
+          setVisible(true);
+          if (once) {
+            observer.disconnect();
+          }
         }
       },
       { threshold: Math.min(threshold, 0.01), rootMargin: '0px 0px 40px 0px' }
     );
 
     observer.observe(node);
-    window.addEventListener('scroll', checkPosition, { passive: true });
-    window.addEventListener('resize', checkPosition, { passive: true });
-    return cleanup;
+    return () => observer.disconnect();
   }, [calmMode, threshold, once]);
 
   const hiddenTransform =
@@ -171,48 +142,21 @@ export const WordReveal: React.FC<WordRevealProps> = ({
       return;
     }
 
-    let observer: IntersectionObserver | null = null;
-
-    const cleanup = () => {
-      observer?.disconnect();
-      window.removeEventListener('scroll', checkPosition);
-    };
-
-    const revealOnce = () => {
-      hasRevealedRef.current = true;
-      setRevealed(true);
-      if (once) {
-        cleanup();
-      }
-    };
-
-    const checkPosition = () => {
-      const rect = node.getBoundingClientRect();
-      if (rect.top <= (window.innerHeight || 900) - 12) {
-        revealOnce();
-        return true;
-      }
-      return false;
-    };
-
-    if (checkPosition()) return;
-
-    observer = new IntersectionObserver(
+    const observer = new IntersectionObserver(
       (entries) => {
-        if (
-          entries.some(
-            (e) => e.isIntersecting || e.boundingClientRect.top <= (window.innerHeight || 900)
-          )
-        ) {
-          revealOnce();
+        if (entries.some((e) => e.isIntersecting || e.boundingClientRect.top <= (window.innerHeight || 900))) {
+          hasRevealedRef.current = true;
+          setRevealed(true);
+          if (once) {
+            observer.disconnect();
+          }
         }
       },
-      { threshold: 0.05, rootMargin: '0px 0px 24px 0px' }
+      { threshold: 0.02, rootMargin: '0px 0px 40px 0px' }
     );
 
     observer.observe(node);
-    window.addEventListener('scroll', checkPosition, { passive: true });
-    return cleanup;
+    return () => observer.disconnect();
   }, [calmMode, immediate, once]);
 
   const words = text.trim().split(/\s+/);
@@ -313,24 +257,14 @@ export const CountUpNumber: React.FC<CountUpNumberProps> = ({
       return;
     }
 
-    const rect = node.getBoundingClientRect();
-    if (rect.top <= (window.innerHeight || 900)) {
-      setHasStarted(true);
-      return;
-    }
-
     const observer = new IntersectionObserver(
       (entries) => {
-        if (
-          entries.some(
-            (e) => e.isIntersecting || e.boundingClientRect.top <= (window.innerHeight || 900)
-          )
-        ) {
+        if (entries.some((e) => e.isIntersecting || e.boundingClientRect.top <= (window.innerHeight || 900))) {
           setHasStarted(true);
           observer.disconnect();
         }
       },
-      { threshold: 0.1 }
+      { threshold: 0.05, rootMargin: '0px 0px 40px 0px' }
     );
 
     observer.observe(node);

@@ -91,10 +91,12 @@ export const DiagnosticSkeletonLoader: React.FC<DiagnosticSkeletonLoaderProps> =
             />
 
             {/* 3. Sweeping Holographic Laser Light Beam */}
-            <div className="absolute inset-x-0 h-1 bg-gradient-to-r from-transparent via-cyan-300 to-transparent shadow-[0_0_20px_#06b6d4,0_0_35px_#10b981] animate-laser-sweep pointer-events-none z-20">
-              {/* Trailing laser glow sheet */}
-              <div className="absolute -top-12 inset-x-0 h-12 bg-gradient-to-t from-cyan-400/25 to-transparent pointer-events-none" />
-              <div className="absolute -bottom-12 inset-x-0 h-12 bg-gradient-to-b from-emerald-400/25 to-transparent pointer-events-none" />
+            <div className="absolute inset-0 pointer-events-none z-20 animate-laser-sweep">
+              <div className="relative inset-x-0 h-1 bg-gradient-to-r from-transparent via-cyan-300 to-transparent shadow-[0_0_20px_#06b6d4,0_0_35px_#10b981]">
+                {/* Trailing laser glow sheet */}
+                <div className="absolute -top-12 inset-x-0 h-12 bg-gradient-to-t from-cyan-400/25 to-transparent pointer-events-none" />
+                <div className="absolute -bottom-12 inset-x-0 h-12 bg-gradient-to-b from-emerald-400/25 to-transparent pointer-events-none" />
+              </div>
             </div>
 
             {/* 4. Target Crosshair & Corner Bounding Brackets */}

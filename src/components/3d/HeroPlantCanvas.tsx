@@ -23,11 +23,31 @@ interface BotanicalTextures {
   disposeAll: () => void;
 }
 
+function fillPatternTile(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  tileSize: number,
+  drawTile: (tCtx: CanvasRenderingContext2D, size: number) => void
+) {
+  const tile = document.createElement('canvas');
+  tile.width = tileSize;
+  tile.height = tileSize;
+  const tCtx = tile.getContext('2d');
+  if (!tCtx) return;
+  drawTile(tCtx, tileSize);
+  const pattern = ctx.createPattern(tile, 'repeat');
+  if (pattern) {
+    ctx.fillStyle = pattern;
+    ctx.fillRect(0, 0, w, h);
+  }
+}
+
 /**
- * Generates crisp 512px/256px procedural botanical textures for leaves, tomatoes, terracotta, and potting soil.
+ * Generates crisp procedural botanical textures using fast tiled grain patterns (~100x fewer draw calls).
  */
 function createBotanicalTextures(maxAnisotropy: number): BotanicalTextures {
-  const aniso = Math.min(8, Math.max(1, maxAnisotropy));
+  const aniso = Math.min(4, Math.max(1, maxAnisotropy));
 
   // 1. High-resolution Compound Tomato Leaflet Albedo (512x512, SRGB)
   const leafAlbedoCanvas = document.createElement('canvas');
@@ -51,14 +71,13 @@ function createBotanicalTextures(maxAnisotropy: number): BotanicalTextures {
     lCtx.fillStyle = marginGlow;
     lCtx.fillRect(0, 0, 512, 512);
 
-    // Fine organic trichome/cellular grain
-    for (let i = 0; i < 1600; i++) {
-      const gx = Math.random() * 512;
-      const gy = Math.random() * 512;
-      lCtx.fillStyle =
-        i % 3 === 0 ? 'rgba(187, 247, 208, 0.06)' : 'rgba(12, 50, 22, 0.06)';
-      lCtx.fillRect(gx, gy, 2, 2);
-    }
+    // Fine organic trichome/cellular grain via fast tiled 64x64 pattern
+    fillPatternTile(lCtx, 512, 512, 64, (tCtx, sz) => {
+      for (let i = 0; i < 42; i++) {
+        tCtx.fillStyle = i % 3 === 0 ? 'rgba(187, 247, 208, 0.06)' : 'rgba(12, 50, 22, 0.06)';
+        tCtx.fillRect(Math.random() * sz, Math.random() * sz, 2, 2);
+      }
+    });
 
     // Feathered midrib vein
     const midribGrad = lCtx.createLinearGradient(0, 500, 0, 20);
@@ -193,18 +212,20 @@ function createBotanicalTextures(maxAnisotropy: number): BotanicalTextures {
     bCtx.fillStyle = '#787878';
     bCtx.fillRect(0, 0, 512, 512);
 
-    for (let i = 0; i < 420; i++) {
-      const rx = Math.random() * 512;
-      const ry = Math.random() * 512;
-      const rad = 6 + Math.random() * 14;
-      const g = bCtx.createRadialGradient(rx, ry, 0, rx, ry, rad);
-      g.addColorStop(0, 'rgba(156, 156, 156, 0.25)');
-      g.addColorStop(1, 'rgba(120, 120, 120, 0)');
-      bCtx.fillStyle = g;
-      bCtx.beginPath();
-      bCtx.arc(rx, ry, rad, 0, Math.PI * 2);
-      bCtx.fill();
-    }
+    fillPatternTile(bCtx, 512, 512, 64, (tCtx, sz) => {
+      for (let i = 0; i < 14; i++) {
+        const rx = Math.random() * sz;
+        const ry = Math.random() * sz;
+        const rad = 5 + Math.random() * 10;
+        const g = tCtx.createRadialGradient(rx, ry, 0, rx, ry, rad);
+        g.addColorStop(0, 'rgba(156, 156, 156, 0.28)');
+        g.addColorStop(1, 'rgba(120, 120, 120, 0)');
+        tCtx.fillStyle = g;
+        tCtx.beginPath();
+        tCtx.arc(rx, ry, rad, 0, Math.PI * 2);
+        tCtx.fill();
+      }
+    });
 
     bCtx.lineCap = 'round';
     bCtx.strokeStyle = '#e5e5e5';
@@ -248,11 +269,13 @@ function createBotanicalTextures(maxAnisotropy: number): BotanicalTextures {
   if (rCtx) {
     rCtx.fillStyle = '#707070';
     rCtx.fillRect(0, 0, 256, 256);
-    for (let i = 0; i < 600; i++) {
-      const shade = 92 + Math.floor(Math.random() * 58);
-      rCtx.fillStyle = `rgb(${shade},${shade},${shade})`;
-      rCtx.fillRect(Math.random() * 256, Math.random() * 256, 4, 4);
-    }
+    fillPatternTile(rCtx, 256, 256, 64, (tCtx, sz) => {
+      for (let i = 0; i < 40; i++) {
+        const shade = 92 + Math.floor(Math.random() * 58);
+        tCtx.fillStyle = `rgb(${shade},${shade},${shade})`;
+        tCtx.fillRect(Math.random() * sz, Math.random() * sz, 4, 4);
+      }
+    });
   }
   const leafRoughness = new THREE.CanvasTexture(leafRoughCanvas);
   leafRoughness.anisotropy = aniso;
@@ -271,13 +294,12 @@ function createBotanicalTextures(maxAnisotropy: number): BotanicalTextures {
     tCtx.fillStyle = grad;
     tCtx.fillRect(0, 0, 256, 256);
 
-    for (let i = 0; i < 900; i++) {
-      const x = Math.random() * 256;
-      const y = Math.random() * 256;
-      tCtx.fillStyle =
-        i % 4 === 0 ? 'rgba(255, 250, 235, 0.16)' : 'rgba(180, 145, 130, 0.08)';
-      tCtx.fillRect(x, y, 2, 2);
-    }
+    fillPatternTile(tCtx, 256, 256, 64, (tileCtx, sz) => {
+      for (let i = 0; i < 60; i++) {
+        tileCtx.fillStyle = i % 4 === 0 ? 'rgba(255, 250, 235, 0.16)' : 'rgba(180, 145, 130, 0.08)';
+        tileCtx.fillRect(Math.random() * sz, Math.random() * sz, 2, 2);
+      }
+    });
   }
   const tomatoAlbedo = new THREE.CanvasTexture(tomAlbedoCanvas);
   tomatoAlbedo.colorSpace = THREE.SRGBColorSpace;
@@ -290,11 +312,13 @@ function createBotanicalTextures(maxAnisotropy: number): BotanicalTextures {
   if (tbCtx) {
     tbCtx.fillStyle = '#808080';
     tbCtx.fillRect(0, 0, 256, 256);
-    for (let i = 0; i < 650; i++) {
-      const s = 122 + Math.floor(Math.random() * 14);
-      tbCtx.fillStyle = `rgb(${s},${s},${s})`;
-      tbCtx.fillRect(Math.random() * 256, Math.random() * 256, 2, 2);
-    }
+    fillPatternTile(tbCtx, 256, 256, 64, (tileCtx, sz) => {
+      for (let i = 0; i < 45; i++) {
+        const s = 122 + Math.floor(Math.random() * 14);
+        tileCtx.fillStyle = `rgb(${s},${s},${s})`;
+        tileCtx.fillRect(Math.random() * sz, Math.random() * sz, 2, 2);
+      }
+    });
   }
   const tomatoBump = new THREE.CanvasTexture(tomBumpCanvas);
   tomatoBump.anisotropy = aniso;
@@ -317,11 +341,13 @@ function createBotanicalTextures(maxAnisotropy: number): BotanicalTextures {
         y % 8 === 0 ? 'rgba(255, 224, 200, 0.05)' : 'rgba(90, 35, 18, 0.05)';
       pCtx.fillRect(0, y, 256, 2);
     }
-    for (let i = 0; i < 900; i++) {
-      pCtx.fillStyle =
-        i % 3 === 0 ? 'rgba(245, 228, 212, 0.09)' : 'rgba(84, 34, 20, 0.08)';
-      pCtx.fillRect(Math.random() * 256, Math.random() * 256, 3, 2);
-    }
+    fillPatternTile(pCtx, 256, 256, 64, (tileCtx, sz) => {
+      for (let i = 0; i < 60; i++) {
+        tileCtx.fillStyle =
+          i % 3 === 0 ? 'rgba(245, 228, 212, 0.09)' : 'rgba(84, 34, 20, 0.08)';
+        tileCtx.fillRect(Math.random() * sz, Math.random() * sz, 3, 2);
+      }
+    });
   }
   const potAlbedo = new THREE.CanvasTexture(potCanvas);
   potAlbedo.colorSpace = THREE.SRGBColorSpace;
@@ -335,17 +361,19 @@ function createBotanicalTextures(maxAnisotropy: number): BotanicalTextures {
   if (soCtx) {
     soCtx.fillStyle = '#25170e';
     soCtx.fillRect(0, 0, 256, 256);
-    for (let i = 0; i < 1400; i++) {
-      const r = Math.random();
-      soCtx.fillStyle =
-        r > 0.94
-          ? 'rgba(225, 214, 195, 0.45)'
-          : r > 0.5
-          ? 'rgba(72, 46, 28, 0.45)'
-          : 'rgba(18, 10, 6, 0.55)';
-      const size = r > 0.94 ? 3 : 4;
-      soCtx.fillRect(Math.random() * 256, Math.random() * 256, size, size);
-    }
+    fillPatternTile(soCtx, 256, 256, 64, (tileCtx, sz) => {
+      for (let i = 0; i < 90; i++) {
+        const r = Math.random();
+        tileCtx.fillStyle =
+          r > 0.94
+            ? 'rgba(225, 214, 195, 0.45)'
+            : r > 0.5
+            ? 'rgba(72, 46, 28, 0.45)'
+            : 'rgba(18, 10, 6, 0.55)';
+        const size = r > 0.94 ? 3 : 4;
+        tileCtx.fillRect(Math.random() * sz, Math.random() * sz, size, size);
+      }
+    });
   }
   const soilAlbedo = new THREE.CanvasTexture(soilCanvas);
   soilAlbedo.colorSpace = THREE.SRGBColorSpace;
@@ -711,7 +739,8 @@ export const HeroPlantCanvas: React.FC<HeroPlantCanvasProps> = ({
 
     renderer.setClearColor(0x000000, 0);
     renderer.setSize(width, height);
-    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2));
+    const maxDpr = width < 768 ? 1.5 : 2;
+    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, maxDpr));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.1;
@@ -741,8 +770,9 @@ export const HeroPlantCanvas: React.FC<HeroPlantCanvasProps> = ({
     scene.add(sunKeyLight.target);
     sunKeyLight.castShadow = !isSoftwareGl;
     if (sunKeyLight.castShadow) {
-      sunKeyLight.shadow.mapSize.width = 2048;
-      sunKeyLight.shadow.mapSize.height = 2048;
+      const shadowDim = width < 768 ? 1024 : 1536;
+      sunKeyLight.shadow.mapSize.width = shadowDim;
+      sunKeyLight.shadow.mapSize.height = shadowDim;
       sunKeyLight.shadow.camera.near = 1.5;
       sunKeyLight.shadow.camera.far = 16;
       sunKeyLight.shadow.camera.left = -2.6;
@@ -1339,8 +1369,20 @@ export const HeroPlantCanvas: React.FC<HeroPlantCanvasProps> = ({
     const baseEmissiveBlack = new THREE.Color(0x000000);
     const scratchTintColor = new THREE.Color();
     let lastRaycastTime = 0;
+    let cachedRect = container.getBoundingClientRect();
+    let rectNeedsRefresh = false;
+
+    const getCachedRect = () => {
+      if (rectNeedsRefresh) {
+        cachedRect = container.getBoundingClientRect();
+        rectNeedsRefresh = false;
+      }
+      return cachedRect;
+    };
 
     const handlePointerDown = (e: MouseEvent) => {
+      cachedRect = container.getBoundingClientRect();
+      rectNeedsRefresh = false;
       stateRef.current.isDragging = true;
       stateRef.current.dragStartX = e.clientX;
       stateRef.current.pointerDownX = e.clientX;
@@ -1348,7 +1390,8 @@ export const HeroPlantCanvas: React.FC<HeroPlantCanvasProps> = ({
     };
 
     const handlePointerMove = (e: MouseEvent) => {
-      const rect = container.getBoundingClientRect();
+      const rect = getCachedRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
       const insideCanvas =
         e.clientX >= rect.left &&
         e.clientX <= rect.right &&
@@ -1374,7 +1417,7 @@ export const HeroPlantCanvas: React.FC<HeroPlantCanvasProps> = ({
       }
 
       const now = performance.now();
-      if (now - lastRaycastTime < 45) return;
+      if (now - lastRaycastTime < 65) return;
       lastRaycastTime = now;
 
       mouseCoord.x = normX;
@@ -1402,6 +1445,7 @@ export const HeroPlantCanvas: React.FC<HeroPlantCanvasProps> = ({
     };
 
     const handleScroll = () => {
+      rectNeedsRefresh = true;
       const heroHeight = Math.max(window.innerHeight, 650);
       stateRef.current.scrollProgress = THREE.MathUtils.clamp(window.scrollY / heroHeight, 0, 1);
     };
@@ -1412,7 +1456,7 @@ export const HeroPlantCanvas: React.FC<HeroPlantCanvasProps> = ({
         e.clientY - stateRef.current.pointerDownY
       );
       if (stateRef.current.isDragging && movedDist < 7) {
-        const rect = container.getBoundingClientRect();
+        const rect = getCachedRect();
         const normX = ((e.clientX - rect.left) / rect.width) * 2 - 1;
         const normY = -(((e.clientY - rect.top) / rect.height) * 2 - 1);
         mouseCoord.x = normX;
@@ -1431,7 +1475,7 @@ export const HeroPlantCanvas: React.FC<HeroPlantCanvasProps> = ({
 
     container.addEventListener('mousedown', handlePointerDown);
     container.addEventListener('mouseleave', handlePointerLeave);
-    window.addEventListener('mousemove', handlePointerMove);
+    window.addEventListener('mousemove', handlePointerMove, { passive: true });
     window.addEventListener('mouseup', handlePointerUp);
     window.addEventListener('scroll', handleScroll, { passive: true });
     handleScroll();
@@ -1458,19 +1502,26 @@ export const HeroPlantCanvas: React.FC<HeroPlantCanvasProps> = ({
     window.addEventListener('touchmove', handleTouchMove, { passive: true });
     window.addEventListener('touchend', handleTouchEnd);
 
-    // Smooth 60fps Animation Loop
+    // Smooth Animation Loop (throttled cleanly on software WebGL / headless to avoid main-thread starvation)
     let animationFrameId = 0;
     let isVisible = true;
     let isDocumentVisible = !document.hidden;
     let hasNotifiedReady = false;
     let lastBlightedState = false;
+    let lastSoftRenderMs = 0;
     const clock = new THREE.Clock();
 
-    const animate = () => {
+    const animate = (rafNow = performance.now()) => {
       if (isDisposed || !isVisible || !isDocumentVisible) {
         animationFrameId = 0;
         return;
       }
+
+      if (isSoftwareGl && hasNotifiedReady && rafNow - lastSoftRenderMs < 48) {
+        animationFrameId = requestAnimationFrame(animate);
+        return;
+      }
+      lastSoftRenderMs = rafNow;
 
       const delta = Math.min(clock.getDelta(), 0.05);
       const time = clock.getElapsedTime();
@@ -1635,6 +1686,8 @@ export const HeroPlantCanvas: React.FC<HeroPlantCanvasProps> = ({
       const w = container.clientWidth;
       const h = container.clientHeight;
       if (w <= 0 || h <= 0) return;
+      cachedRect = container.getBoundingClientRect();
+      rectNeedsRefresh = false;
       const aspect = w / h;
       stateRef.current.aspectZoomOffset = aspect < 0.88 ? 0.95 : aspect < 1.05 ? 0.38 : 0;
       camera.aspect = aspect;

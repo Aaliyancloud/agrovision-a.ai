@@ -67,17 +67,29 @@ const FALLING_LEAVES: FallingLeafConfig[] = [
  */
 export const FloatingLeavesBackground: React.FC = () => {
   const { calmMode } = useMotion();
+  const [isHidden, setIsHidden] = React.useState(
+    typeof document !== 'undefined' ? document.hidden : false
+  );
+
+  React.useEffect(() => {
+    const onVisibility = () => setIsHidden(document.hidden);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => document.removeEventListener('visibilitychange', onVisibility);
+  }, []);
+
   if (calmMode) return null;
 
   return (
     <div
-      className="fixed inset-x-0 top-16 sm:top-18 bottom-0 z-30 pointer-events-none overflow-hidden select-none"
+      className={`fixed inset-x-0 top-16 sm:top-18 bottom-0 z-30 pointer-events-none overflow-hidden select-none ${
+        isHidden ? 'anim-paused' : ''
+      }`}
       aria-hidden="true"
     >
       {FALLING_LEAVES.map((leaf) => (
         <div
           key={leaf.id}
-          className={`falling-leaf-lane ${leaf.className} absolute top-0 pointer-events-none will-change-transform`}
+          className={`falling-leaf-lane ${leaf.className} absolute top-0 pointer-events-none`}
           style={{ left: leaf.left }}
         >
           <div className="falling-leaf-interactive">

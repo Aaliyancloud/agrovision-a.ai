@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Leaf } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useMotion } from '../context/MotionContext';
+import { useInView } from '../hooks/useInView';
 import sereneBotanicalBg from '../assets/images/serene_botanical_hero_footer_1794587145068.webp';
 
 interface SporeParticle {
@@ -125,6 +126,8 @@ export const Footer: React.FC = () => {
   const { calmMode } = useMotion();
   const footerRef = useRef<HTMLElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const footerRectRef = useRef<DOMRect | null>(null);
+  const isFooterInView = useInView(footerRef, '150px 0px', false);
   const pointerRef = useRef<{ x: number; y: number; active: boolean }>({
     x: 0,
     y: 0,
@@ -165,11 +168,11 @@ export const Footer: React.FC = () => {
     return () => observer.disconnect();
   }, [calmMode]);
 
-  // Gentle firefly dew-spore canvas drifting softly over the sunlit foliage photo
+  // Gentle firefly dew-spore canvas drifting softly over the sunlit foliage photo (only runs when visible)
   useEffect(() => {
     const canvas = canvasRef.current;
     const footerEl = footerRef.current;
-    if (!canvas || !footerEl) return;
+    if (!canvas || !footerEl || !isFooterInView) return;
 
     const prefersReducedMotion = calmMode || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     if (prefersReducedMotion) {
@@ -210,7 +213,13 @@ export const Footer: React.FC = () => {
     }));
 
     let rafId = 0;
+    let isDocVisible = !document.hidden;
+
     const render = () => {
+      if (!isDocVisible) {
+        rafId = 0;
+        return;
+      }
       ctx.clearRect(0, 0, width, height);
       const ptr = pointerRef.current;
 
@@ -266,17 +275,38 @@ export const Footer: React.FC = () => {
       rafId = window.requestAnimationFrame(render);
     };
 
-    rafId = window.requestAnimationFrame(render);
-    window.addEventListener('resize', resizeCanvas);
+    const onVisibilityChange = () => {
+      isDocVisible = !document.hidden;
+      if (isDocVisible && !rafId) {
+        rafId = window.requestAnimationFrame(render);
+      }
+    };
+
+    const onResize = () => {
+      footerRectRef.current = null;
+      resizeCanvas();
+    };
+
+    if (isDocVisible) {
+      rafId = window.requestAnimationFrame(render);
+    }
+    window.addEventListener('resize', onResize);
+    document.addEventListener('visibilitychange', onVisibilityChange);
 
     return () => {
-      window.cancelAnimationFrame(rafId);
-      window.removeEventListener('resize', resizeCanvas);
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('resize', onResize);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
     };
-  }, [calmMode]);
+  }, [calmMode, isFooterInView]);
+
+  const handleMouseEnter = (e: React.MouseEvent<HTMLElement>) => {
+    footerRectRef.current = e.currentTarget.getBoundingClientRect();
+  };
 
   const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
+    const rect = footerRectRef.current ?? e.currentTarget.getBoundingClientRect();
+    footerRectRef.current = rect;
     pointerRef.current = {
       x: e.clientX - rect.left,
       y: e.clientY - rect.top,
@@ -286,6 +316,7 @@ export const Footer: React.FC = () => {
 
   const handleMouseLeave = () => {
     pointerRef.current.active = false;
+    footerRectRef.current = null;
   };
 
   const brandWord = 'AgroVision'.split('');
@@ -310,17 +341,20 @@ export const Footer: React.FC = () => {
   return (
     <footer
       ref={footerRef}
+      onMouseEnter={handleMouseEnter}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className="w-full max-w-full min-h-[540px] sm:min-h-[600px] lg:min-h-[640px] relative overflow-hidden bg-[#071e12] text-[#f4f7f5] flex flex-col justify-between"
+      className={`w-full max-w-full min-h-[540px] sm:min-h-[600px] lg:min-h-[640px] relative overflow-hidden bg-[#071e12] text-[#f4f7f5] flex flex-col justify-between ${
+        !isFooterInView ? 'anim-paused' : ''
+      }`}
     >
       {/* Full-Bleed Serene Botanical Background Image Stretched Across Entire Footer */}
       {!imgFailed && (
         <img
           src={sereneBotanicalBg}
           alt="Morning sunlight filtering softly through lush conservatory tomato vines and fern fronds"
-          width={1376}
-          height={768}
+          width={1200}
+          height={670}
           loading="lazy"
           decoding="async"
           referrerPolicy="no-referrer"

@@ -58,7 +58,7 @@ export const WeatherAlertCard: React.FC = () => {
       direction="up"
       className="w-full bg-white border border-[#cbdcd0] rounded-3xl p-6 sm:p-8 shadow-sm text-left"
     >
-      <div id="weather" className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 mb-6">
+      <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 mb-6">
         <div>
           <div className="text-xs font-mono uppercase tracking-wider text-[#166534] font-semibold mb-1">
             {t.weather.badge}
