@@ -55,9 +55,9 @@ export const PrintableDiagnosticReport: React.FC<PrintableDiagnosticReportProps>
             <Leaf className="w-3.5 h-3.5 text-emerald-700" />
             <span>AgroVision AI · Solanum lycopersicum Pathology Report</span>
           </div>
-          <h1 className="font-display text-2xl font-bold text-[#13281c] mt-1">
+          <h2 className="font-display text-2xl font-bold text-[#13281c] mt-1">
             {isUrdu ? 'ٹماٹر کے پتے کی تشخیص اور مکمل علاجی رپورٹ' : 'Tomato Leaf Disease Diagnosis & Treatment Plan'}
-          </h1>
+          </h2>
           <p className="text-xs text-[#3d5947] mt-0.5">
             {isUrdu
               ? 'کمپیوٹر وژن پیتھالوجی تجزیہ، مٹی کے سینسر کا سیاق و سباق، اور کسان بحالی شیڈول'
@@ -100,7 +100,7 @@ export const PrintableDiagnosticReport: React.FC<PrintableDiagnosticReportProps>
               <div className="text-[10px] font-mono uppercase font-bold tracking-wider text-emerald-800">
                 {isUrdu ? 'شناخت شدہ حالت' : 'Condition Identified'} · {result.pathogenType}
               </div>
-              <h2 className="font-display text-xl font-bold text-[#13281c]">{result.diseaseName}</h2>
+              <h3 className="font-display text-xl font-bold text-[#13281c]">{result.diseaseName}</h3>
               <div className="text-xs text-[#3d5947] italic">
                 {isUrdu ? 'سائنسی نام: ' : 'Pathogen / Scientific Name: '}
                 {result.scientificName}
@@ -169,9 +169,9 @@ export const PrintableDiagnosticReport: React.FC<PrintableDiagnosticReportProps>
 
       {/* Key Observations */}
       <section className="print-keep-together space-y-1.5">
-        <h3 className="font-display text-xs font-bold uppercase tracking-wider text-emerald-900">
+        <h4 className="font-display text-xs font-bold uppercase tracking-wider text-emerald-900">
           {isUrdu ? 'پتے کے اہم مشاہدات' : 'Key Diagnostic Observations'}
-        </h3>
+        </h4>
         <div className="grid grid-cols-2 gap-2">
           {result.keyObservations.map((obs, idx) => (
             <div
@@ -186,9 +186,9 @@ export const PrintableDiagnosticReport: React.FC<PrintableDiagnosticReportProps>
 
       {/* Complete Treatment Plan */}
       <section className="space-y-2">
-        <h3 className="font-display text-xs font-bold uppercase tracking-wider text-emerald-900">
+        <h4 className="font-display text-xs font-bold uppercase tracking-wider text-emerald-900">
           {isUrdu ? 'مکمل علاجی اور حفاظتی لائحہ عمل' : 'Recommended Treatment & Management Plan'}
-        </h3>
+        </h4>
 
         <div className="grid grid-cols-2 gap-2.5">
           {/* Organic */}

@@ -25,6 +25,14 @@ export const DeferredSection: React.FC<DeferredSectionProps> = ({
   const containerRef = useRef<HTMLDivElement>(null);
   const [shouldMount, setShouldMount] = useState<boolean>(() => {
     if (forceLoad) return true;
+    if (typeof navigator !== 'undefined') {
+      const isCrawlerOrBot =
+        Boolean(navigator.webdriver) ||
+        /bot|googlebot|crawler|spider|bingbot|duckduckbot|baiduspider|yandex|slurp|lighthouse|pagespeed|chrome-lighthouse|headless/i.test(
+          navigator.userAgent
+        );
+      if (isCrawlerOrBot) return true;
+    }
     if (typeof window !== 'undefined' && window.location.hash === `#${id}`) {
       return true;
     }
@@ -48,10 +56,30 @@ export const DeferredSection: React.FC<DeferredSectionProps> = ({
 
     window.addEventListener('hashchange', handleHashChange);
 
+    // Ensure JS-rendering crawlers or non-scrolling visitors still index deferred sections after idle
+    const win = window as Window & {
+      requestIdleCallback?: (fn: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (handle: number) => void;
+    };
+    let idleHandle: number | null = null;
+    const idleTimer = window.setTimeout(() => {
+      if (typeof win.requestIdleCallback === 'function') {
+        idleHandle = win.requestIdleCallback(() => setShouldMount(true), { timeout: 500 });
+      } else {
+        setShouldMount(true);
+      }
+    }, 900);
+
     const target = containerRef.current;
     if (!target || typeof IntersectionObserver === 'undefined') {
       setShouldMount(true);
-      return () => window.removeEventListener('hashchange', handleHashChange);
+      return () => {
+        window.removeEventListener('hashchange', handleHashChange);
+        window.clearTimeout(idleTimer);
+        if (idleHandle !== null && typeof win.cancelIdleCallback === 'function') {
+          win.cancelIdleCallback(idleHandle);
+        }
+      };
     }
 
     const observer = new IntersectionObserver(
@@ -68,6 +96,10 @@ export const DeferredSection: React.FC<DeferredSectionProps> = ({
 
     return () => {
       window.removeEventListener('hashchange', handleHashChange);
+      window.clearTimeout(idleTimer);
+      if (idleHandle !== null && typeof win.cancelIdleCallback === 'function') {
+        win.cancelIdleCallback(idleHandle);
+      }
       observer.disconnect();
     };
   }, [id, shouldMount]);

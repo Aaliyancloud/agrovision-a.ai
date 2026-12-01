@@ -1157,6 +1157,8 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
                       <img
                         src={selectedImageUri}
                         alt="Uploaded tomato leaf photo ready for AgroVision AI analysis"
+                        width={480}
+                        height={480}
                         decoding="async"
                         className="w-full h-full object-contain"
                       />
@@ -1323,6 +1325,8 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
                   <img
                     src={diagnosticResult.imageUri}
                     alt={`Submitted leaf specimen: ${diagnosticResult.stage1.speciesCommonName}`}
+                    width={400}
+                    height={400}
                     decoding="async"
                     className="w-full h-full object-cover"
                   />
@@ -1555,6 +1559,8 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
                     <img
                       src={diagnosticResult.imageUri}
                       alt={`Analyzed tomato leaf showing ${diagnosticResult.diseaseName}`}
+                      width={600}
+                      height={600}
                       decoding="async"
                       className="w-full h-full object-cover"
                       referrerPolicy="no-referrer"

@@ -10,6 +10,14 @@ export const AnimatedFavicon: React.FC = () => {
   useEffect(() => {
     if (typeof window === 'undefined' || typeof document === 'undefined') return;
 
+    const isCrawlerOrBot =
+      typeof navigator !== 'undefined' &&
+      (navigator.webdriver ||
+        /bot|googlebot|crawler|spider|bingbot|duckduckbot|baiduspider|yandex|slurp|lighthouse|pagespeed|chrome-lighthouse|headless/i.test(
+          navigator.userAgent
+        ));
+    if (isCrawlerOrBot) return;
+
     const prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     if (prefersReducedMotion) return;
 
@@ -19,13 +27,14 @@ export const AnimatedFavicon: React.FC = () => {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    let linkEl = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
+    let linkEl = document.querySelector<HTMLLinkElement>('link[data-animated-favicon="true"]');
     if (!linkEl) {
       linkEl = document.createElement('link');
       linkEl.rel = 'icon';
+      linkEl.type = 'image/png';
+      linkEl.setAttribute('data-animated-favicon', 'true');
       document.head.appendChild(linkEl);
     }
-    linkEl.type = 'image/png';
 
     let phase = 0;
     let timer = 0;

@@ -1,6 +1,6 @@
 {
   "name": "Remix AgroVision AI - Tomato Plant Disease Detection",
-  "description": "Detect tomato plant diseases instantly with AgroVision AI. Scan leaves to identify blight, curl, or mold with real-world computer vision, and receive verified organic recovery treatments.",
+  "description": "Identify 10 tomato leaf diseases, explore cellular leaf anatomy, and get organic crop recovery plans with AgroVision AI in English and Urdu.",
   "requestFramePermissions": [
     "camera"
   ],

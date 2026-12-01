@@ -26,16 +26,14 @@ interface HeroTypewriterProps {
 
 const HeroTypewriter: React.FC<HeroTypewriterProps> = ({ phrases, calmMode }) => {
   const [phraseIndex, setPhraseIndex] = useState(0);
-  const [displayedCount, setDisplayedCount] = useState(() =>
-    calmMode ? phrases[0]?.length ?? 0 : 0
-  );
+  const [displayedCount, setDisplayedCount] = useState(() => phrases[0]?.length ?? 0);
   const [isDeleting, setIsDeleting] = useState(false);
   const phrasesKey = phrases.join('|');
 
   useEffect(() => {
     setPhraseIndex(0);
     setIsDeleting(false);
-    setDisplayedCount(calmMode ? phrases[0]?.length ?? 0 : 0);
+    setDisplayedCount(phrases[0]?.length ?? 0);
   }, [phrasesKey, calmMode]);
 
   useEffect(() => {

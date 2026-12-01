@@ -1,0 +1,26 @@
+# AgroVision AI
+
+> AgroVision AI is an intelligent, bilingual (English & Urdu) agricultural platform that uses artificial intelligence and computer vision to identify tomato leaf diseases, inspect cellular leaf structures, correlate soil moisture and pH context, and provide structured organic and preventive crop-care guidance.
+
+- Canonical URL: https://agrovisionai.ai.studio/
+- Sitemap: https://agrovisionai.ai.studio/sitemap.xml
+- Languages: English (`en`), Urdu (`ur`)
+- Location: Sukkur, Sindh, Pakistan (PSS Class 11 STEAM Exhibition Project)
+
+## Core Public Sections
+
+- **Homepage & Interactive 3D Tomato Plant** (`https://agrovisionai.ai.studio/#top`): Interactive 3D *Solanum lycopersicum* canopy with direct leaf upload, live camera capture, and AI healing simulation.
+- **Why Leaves Matter** (`https://agrovisionai.ai.studio/#why-leaves`): Explains early-stage foliar symptom progression (Days 1–2 vs. Days 3–5 vs. Days 6+) and why early leaf inspection saves tomato harvests.
+- **Tomato Garden Weather & Blight Microclimate Alerts** (`https://agrovisionai.ai.studio/#weather`): Humidity, temperature, dew-point, and fungal blight risk previews across regional growing belts (e.g., Punjab Plains, Sindh Belt, Tunnel Greenhouses).
+- **Inside the Tomato Leaf** (`https://agrovisionai.ai.studio/#inside-leaf`): Cellular cross-section guide illustrating cuticle, epidermis, palisade mesophyll, chlorophyll, and how pathogens disrupt leaf tissue.
+- **Smart Root-Zone Sensors** (`https://agrovisionai.ai.studio/#smart-sensors`): Optional Soil Moisture (%) and Soil pH telemetry sliders correlated into Stage 2 leaf pathology analysis.
+- **Tomato Care Library** (`https://agrovisionai.ai.studio/#care-library`): Searchable reference covering 10 tomato conditions (Healthy Foliage, Early Blight, Late Blight, Bacterial Spot, Septoria Leaf Spot, Tomato Yellow Leaf Curl Virus, Leaf Mold, Two-Spotted Spider Mite, Target Spot, Tomato Mosaic Virus) with symptoms, organic remedies, and cultural prevention.
+- **AI Leaf Diagnostic Studio** (`https://agrovisionai.ai.studio/#diagnostic`): Two-stage vision pipeline (Stage 1 botanical leaf & tomato species gatekeeper; Stage 2 tomato disease classification with lesion localization, printable/PDF pathology reports, and optional native Urdu spoken guidance).
+- **How AI Sees Leaves** (`https://agrovisionai.ai.studio/#how-ai-sees`): Transparent 4-step breakdown of color segmentation, lesion geometry detection, severity estimation, and treatment matching.
+- **Plant Care & Questions (FAQ)** (`https://agrovisionai.ai.studio/#questions`): Field-focused answers covering offline fallback inference, non-leaf rejection, neem spray remedies, and agricultural impact in Pakistan.
+- **Project Credits & Advisors** (`https://agrovisionai.ai.studio/#project-credits`, `https://agrovisionai.ai.studio/#investors`): Supervised by Sir Abdul Razak (PSS Class 11) with student team Khalil-Ur-Rehman, Aaliyan Awan, Ahmed Ali, Agha Bilal Khan, and Syed Hajan.
+
+## Important Boundaries
+
+- Diagnostic outputs and care suggestions are informational educational and agronomic aids and do not replace certified agricultural extension advice.
+- Non-public API routes under `/api/` (`POST /api/analyze-leaf`, `POST /api/tts-urdu`) are excluded from search indexing.

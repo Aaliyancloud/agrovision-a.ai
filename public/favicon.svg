@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="AgroVision AI logo">
+  <defs>
+    <linearGradient id="leafGrad" x1="256" y1="84" x2="256" y2="394" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#22a447" />
+      <stop offset="100%" stop-color="#14532d" />
+    </linearGradient>
+    <radialGradient id="nodeGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="55%" stop-color="#bbf7d0" />
+      <stop offset="100%" stop-color="#4ade80" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+
+  <!-- Cream Rounded Square Badge -->
+  <rect x="16" y="16" width="480" height="480" rx="108" fill="#faf8f2" stroke="#cbdcd0" stroke-width="14" />
+
+  <!-- Serrated Botanical Tomato Leaf -->
+  <path
+    d="M256 76
+       C284 114, 304 146, 304 176
+       C324 162, 344 156, 360 164
+       C354 196, 340 218, 326 232
+       C356 226, 384 232, 398 248
+       C374 282, 344 300, 316 306
+       C334 322, 348 334, 348 352
+       C316 364, 286 358, 266 348
+       L266 418
+       L246 418
+       L246 348
+       C226 358, 196 364, 164 352
+       C164 334, 178 322, 196 306
+       C168 300, 138 282, 114 248
+       C128 232, 156 226, 186 232
+       C172 218, 158 196, 152 164
+       C168 156, 188 162, 208 176
+       C208 146, 228 114, 256 76 Z"
+    fill="url(#leafGrad)"
+    stroke="#13281c"
+    stroke-width="10"
+    stroke-linejoin="round"
+  />
+
+  <!-- AI Circuit Veins Inside Leaf -->
+  <g stroke="#86efac" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="M256 140 L256 340" />
+    <path d="M256 270 L188 260 L170 256" />
+    <path d="M256 242 L202 206 L190 194" />
+    <path d="M256 242 L310 206 L322 194" />
+    <path d="M256 284 L318 264 L338 258" />
+    <path d="M256 184 L236 164 L236 148" />
+    <path d="M256 196 L278 174 L278 156" />
+  </g>
+
+  <!-- Circuit Terminal Nodes -->
+  <g fill="#dcfce7" stroke="#166534" stroke-width="3">
+    <circle cx="256" cy="140" r="8" />
+    <circle cx="236" cy="148" r="7" />
+    <circle cx="278" cy="156" r="7" />
+    <circle cx="190" cy="194" r="7" />
+    <circle cx="322" cy="194" r="7" />
+    <circle cx="170" cy="256" r="7" />
+    <circle cx="338" cy="258" r="7" />
+  </g>
+
+  <!-- Central Glowing Botanical AI Core -->
+  <circle cx="256" cy="248" r="30" fill="url(#nodeGlow)" />
+  <circle cx="256" cy="248" r="14" fill="#ffffff" stroke="#86efac" stroke-width="4" />
+
+  <!-- Signature Heirloom Tomato Dot -->
+  <circle cx="304" cy="396" r="24" fill="#dc2626" stroke="#13281c" stroke-width="6" />
+  <circle cx="297" cy="389" r="6" fill="#fca5a5" opacity="0.85" />
+</svg>

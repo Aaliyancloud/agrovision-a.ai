@@ -36,10 +36,26 @@ app.use((req, res, next) => {
     normalizedPath === '/manifest.webmanifest'
   ) {
     res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
-  } else if (normalizedPath.startsWith('/assets/') || normalizedPath.match(/\.(js|css|png|jpg|jpeg|webp|svg|woff2?)$/)) {
-    res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
-  } else if (normalizedPath === '/sitemap.xml' || normalizedPath === '/robots.txt') {
+  } else if (
+    normalizedPath === '/sitemap.xml' ||
+    normalizedPath === '/robots.txt' ||
+    normalizedPath === '/llms.txt' ||
+    normalizedPath === '/site.webmanifest'
+  ) {
     res.setHeader('Cache-Control', 'public, max-age=3600');
+  } else if (
+    normalizedPath === '/og-image.png' ||
+    normalizedPath === '/favicon.ico' ||
+    normalizedPath === '/favicon.svg' ||
+    normalizedPath === '/favicon-16x16.png' ||
+    normalizedPath === '/favicon-32x32.png' ||
+    normalizedPath === '/apple-touch-icon.png' ||
+    normalizedPath === '/android-chrome-192x192.png' ||
+    normalizedPath === '/android-chrome-512x512.png'
+  ) {
+    res.setHeader('Cache-Control', 'public, max-age=86400');
+  } else if (normalizedPath.startsWith('/assets/') || normalizedPath.match(/\.(js|css|png|jpg|jpeg|webp|svg|ico|woff2?)$/)) {
+    res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
   } else {
     // HTML pages must never be cached with long max-age to ensure users see newly published updates immediately!
     res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
@@ -54,12 +70,17 @@ app.use(express.json({ limit: '25mb' }));
 app.use(express.urlencoded({ extended: true, limit: '25mb' }));
 
 const DEFAULT_SITEMAP_XML = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset
+  xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+  xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"
+>
   <url>
     <loc>https://agrovisionai.ai.studio/</loc>
-    <lastmod>2026-11-16</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
+    <lastmod>2026-11-30</lastmod>
+    <image:image>
+      <image:loc>https://agrovisionai.ai.studio/og-image.png</image:loc>
+      <image:title>AgroVision AI — AI-Powered Tomato Leaf Disease Detection</image:title>
+    </image:image>
   </url>
 </urlset>
 `;
@@ -71,7 +92,7 @@ Disallow: /api/
 Sitemap: https://agrovisionai.ai.studio/sitemap.xml
 `;
 
-function resolveStaticSeoFile(filename: string): string | null {
+function resolveStaticSeoPath(filename: string): string | null {
   const candidates = [
     path.resolve(__dirname, 'public', filename),
     path.resolve(__dirname, 'dist', filename),
@@ -79,13 +100,18 @@ function resolveStaticSeoFile(filename: string): string | null {
   ];
   for (const candidate of candidates) {
     if (fs.existsSync(candidate)) {
-      return fs.readFileSync(candidate, 'utf8');
+      return candidate;
     }
   }
   return null;
 }
 
-// Dedicated SEO Routes for Sitemap & Robots (always pure XML/text, never falls through to SPA HTML)
+function resolveStaticSeoFile(filename: string): string | null {
+  const foundPath = resolveStaticSeoPath(filename);
+  return foundPath ? fs.readFileSync(foundPath, 'utf8') : null;
+}
+
+// Dedicated SEO Routes for Sitemap, Robots, LLMs guide & Static Icons (never falls through to SPA HTML)
 app.get(['/sitemap.xml', '/sitemap.xml/'], (_req, res) => {
   const xml = resolveStaticSeoFile('sitemap.xml') ?? DEFAULT_SITEMAP_XML;
   res.status(200);
@@ -102,10 +128,67 @@ app.get(['/robots.txt', '/robots.txt/'], (_req, res) => {
   res.send(txt);
 });
 
+app.get(['/llms.txt', '/llms.txt/'], (_req, res) => {
+  const llms = resolveStaticSeoFile('llms.txt');
+  if (!llms) {
+    return res.status(404).type('text/plain').send('Not found');
+  }
+  res.status(200);
+  res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+  res.setHeader('Cache-Control', 'public, max-age=3600');
+  res.send(llms);
+});
+
+app.get(['/site.webmanifest', '/site.webmanifest/'], (_req, res) => {
+  const manifest = resolveStaticSeoFile('site.webmanifest');
+  if (!manifest) {
+    return res.status(404).type('application/json').send('{}');
+  }
+  res.status(200);
+  res.setHeader('Content-Type', 'application/manifest+json; charset=utf-8');
+  res.setHeader('Cache-Control', 'public, max-age=3600');
+  res.send(manifest);
+});
+
+const STATIC_IMAGE_ASSETS: Array<{ route: string; file: string; contentType: string }> = [
+  { route: '/og-image.png', file: 'og-image.png', contentType: 'image/png' },
+  { route: '/favicon.ico', file: 'favicon.ico', contentType: 'image/x-icon' },
+  { route: '/favicon.svg', file: 'favicon.svg', contentType: 'image/svg+xml; charset=utf-8' },
+  { route: '/favicon-16x16.png', file: 'favicon-16x16.png', contentType: 'image/png' },
+  { route: '/favicon-32x32.png', file: 'favicon-32x32.png', contentType: 'image/png' },
+  { route: '/apple-touch-icon.png', file: 'apple-touch-icon.png', contentType: 'image/png' },
+  { route: '/android-chrome-192x192.png', file: 'android-chrome-192x192.png', contentType: 'image/png' },
+  { route: '/android-chrome-512x512.png', file: 'android-chrome-512x512.png', contentType: 'image/png' }
+];
+
+for (const asset of STATIC_IMAGE_ASSETS) {
+  app.get(asset.route, (_req, res) => {
+    const filePath = resolveStaticSeoPath(asset.file);
+    if (!filePath) {
+      return res.status(404).end();
+    }
+    res.status(200);
+    res.setHeader('Content-Type', asset.contentType);
+    res.setHeader('Cache-Control', 'public, max-age=86400');
+    res.sendFile(filePath);
+  });
+}
+
 const DEFAULT_GOOGLE_VERIFICATION = 'google-site-verification: google16a85b744f0758a9.html';
+const DEFAULT_DOMAIN_VERIFICATION_TOKEN = 'a1760fd5-49be-485a-927e-37d9af8576f7';
 
 app.get(['/google16a85b744f0758a9.html', '/google16a85b744f0758a9.html/'], (_req, res) => {
   const html = resolveStaticSeoFile('google16a85b744f0758a9.html') ?? DEFAULT_GOOGLE_VERIFICATION;
+  res.status(200);
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  res.setHeader('Cache-Control', 'public, max-age=3600');
+  res.send(html);
+});
+
+app.get(['/a1760fd5-49be-485a-927e-37d9af8576f7.html', '/a1760fd5-49be-485a-927e-37d9af8576f7.html/'], (_req, res) => {
+  const html =
+    resolveStaticSeoFile('a1760fd5-49be-485a-927e-37d9af8576f7.html') ??
+    DEFAULT_DOMAIN_VERIFICATION_TOKEN;
   res.status(200);
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.setHeader('Cache-Control', 'public, max-age=3600');
@@ -396,6 +479,11 @@ app.post('/api/tts-urdu', async (req, res) => {
       fallbackRequired: true
     });
   }
+});
+
+// Return explicit 404 JSON for unknown /api/* routes instead of serving SPA index.html
+app.all('/api/*', (_req, res) => {
+  res.status(404).json({ error: 'API endpoint not found.' });
 });
 
 // Mount Vite middleware in development or serve static files in production

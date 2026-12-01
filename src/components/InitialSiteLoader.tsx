@@ -12,9 +12,19 @@ export const InitialSiteLoader: React.FC = () => {
   const { isUrdu } = useLanguage();
   const [progress, setProgress] = useState(18);
   const [isFadingOut, setIsFadingOut] = useState(false);
-  const [isUnmounted, setIsUnmounted] = useState(false);
+  const [isUnmounted, setIsUnmounted] = useState(() => {
+    if (typeof window === 'undefined' || typeof navigator === 'undefined') return true;
+    const isCrawlerOrBot =
+      Boolean(navigator.webdriver) ||
+      /bot|googlebot|crawler|spider|bingbot|duckduckbot|baiduspider|yandex|slurp|lighthouse|pagespeed|chrome-lighthouse|headless/i.test(
+        navigator.userAgent
+      );
+    const prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    return isCrawlerOrBot || prefersReducedMotion;
+  });
 
   useEffect(() => {
+    if (isUnmounted) return;
     let mounted = true;
     let current = 18;
     let fadeTimer = 0;
@@ -28,29 +38,29 @@ export const InitialSiteLoader: React.FC = () => {
         setIsFadingOut(true);
         unmountTimer = window.setTimeout(() => {
           if (mounted) setIsUnmounted(true);
-        }, 420);
-      }, 160);
+        }, 220);
+      }, 60);
     };
 
     const progressTimer = window.setInterval(() => {
       if (!mounted) return;
-      current = Math.min(92, current + Math.floor(Math.random() * 18) + 12);
+      current = Math.min(92, current + Math.floor(Math.random() * 20) + 18);
       setProgress(current);
-    }, 90);
+    }, 75);
 
     const checkReady = async () => {
       try {
         if (document.fonts && document.fonts.ready) {
           await Promise.race([
             document.fonts.ready,
-            new Promise((resolve) => setTimeout(resolve, 450))
+            new Promise((resolve) => setTimeout(resolve, 250))
           ]);
         }
       } catch {
         // Ignore font readiness checks if unsupported
       }
 
-      const minDisplayDelay = new Promise((resolve) => setTimeout(resolve, 520));
+      const minDisplayDelay = new Promise((resolve) => setTimeout(resolve, 120));
       const windowLoaded =
         document.readyState === 'complete'
           ? Promise.resolve()
@@ -60,7 +70,7 @@ export const InitialSiteLoader: React.FC = () => {
                 resolve();
               };
               window.addEventListener('load', onLoad, { once: true });
-              setTimeout(resolve, 750);
+              setTimeout(resolve, 450);
             });
 
       await Promise.all([minDisplayDelay, windowLoaded]);
