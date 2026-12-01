@@ -75,10 +75,10 @@ const DEFAULT_SITEMAP_XML = `<?xml version="1.0" encoding="UTF-8"?>
   xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"
 >
   <url>
-    <loc>https://agrovisionai.ai.studio/</loc>
+    <loc>https://agrovision-a.vercel.app/</loc>
     <lastmod>2026-11-30</lastmod>
     <image:image>
-      <image:loc>https://agrovisionai.ai.studio/og-image.png</image:loc>
+      <image:loc>https://agrovision-a.vercel.app/og-image.png</image:loc>
       <image:title>AgroVision AI — AI-Powered Tomato Leaf Disease Detection</image:title>
     </image:image>
   </url>
@@ -89,7 +89,7 @@ const DEFAULT_ROBOTS_TXT = `User-agent: *
 Allow: /
 Disallow: /api/
 
-Sitemap: https://agrovisionai.ai.studio/sitemap.xml
+Sitemap: https://agrovision-a.vercel.app/sitemap.xml
 `;
 
 function resolveStaticSeoPath(filename: string): string | null {

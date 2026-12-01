@@ -129,7 +129,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onScanClick }) => {
           </div>
 
           <a
-            href="https://agrovisionai.ai.studio"
+            href="https://agrovision-a.vercel.app/"
             target="_blank"
             rel="noopener noreferrer"
             onMouseEnter={() =>
@@ -238,7 +238,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onScanClick }) => {
               <span>{t.nav.checkLeafBtn}</span>
             </button>
             <a
-              href="https://agrovisionai.ai.studio"
+              href="https://agrovision-a.vercel.app/"
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => setMobileMenuOpen(false)}

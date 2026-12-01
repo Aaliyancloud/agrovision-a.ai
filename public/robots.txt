@@ -2,5 +2,5 @@ User-agent: *
 Allow: /
 Disallow: /api/
 
-# LLM & AI Search Index: https://agrovisionai.ai.studio/llms.txt
-Sitemap: https://agrovisionai.ai.studio/sitemap.xml
+# LLM & AI Search Index: https://agrovision-a.vercel.app/llms.txt
+Sitemap: https://agrovision-a.vercel.app/sitemap.xml

@@ -8,45 +8,45 @@
        Smart Sensors (#smart-sensors), Plant Care Library (#care-library), How AI Works (#how-ai-sees),
        Practical Q&A (#questions), and Project Credits (#project-credits) -->
   <url>
-    <loc>https://agrovisionai.ai.studio/</loc>
+    <loc>https://agrovision-a.vercel.app/</loc>
     <lastmod>2026-11-30</lastmod>
     <image:image>
-      <image:loc>https://agrovisionai.ai.studio/og-image.png</image:loc>
+      <image:loc>https://agrovision-a.vercel.app/og-image.png</image:loc>
       <image:title>AgroVision AI — AI-Powered Tomato Leaf Disease Detection</image:title>
       <image:caption>AgroVision AI platform overview featuring two-stage tomato leaf pathology analysis, 10 condition profiles, and bilingual English/Urdu guidance.</image:caption>
     </image:image>
     <image:image>
-      <image:loc>https://agrovisionai.ai.studio/android-chrome-512x512.png</image:loc>
+      <image:loc>https://agrovision-a.vercel.app/android-chrome-512x512.png</image:loc>
       <image:title>AgroVision AI Official Logo</image:title>
       <image:caption>AgroVision AI botanical circuit tomato leaf emblem.</image:caption>
     </image:image>
     <image:image>
-      <image:loc>https://agrovisionai.ai.studio/assets/images/smart_greenhouse_tech_1793801738048.webp</image:loc>
+      <image:loc>https://agrovision-a.vercel.app/assets/images/smart_greenhouse_tech_1793801738048.webp</image:loc>
       <image:title>Smart Greenhouse Tomato Crop Monitoring</image:title>
       <image:caption>Healthy greenhouse tomato rows monitored early for leaf blight prevention.</image:caption>
     </image:image>
     <image:image>
-      <image:loc>https://agrovisionai.ai.studio/assets/images/tomato_leaf_healthy_1793801735546.jpg</image:loc>
+      <image:loc>https://agrovision-a.vercel.app/assets/images/tomato_leaf_healthy_1793801735546.jpg</image:loc>
       <image:title>Healthy Tomato Leaf Specimen (Solanum lycopersicum)</image:title>
       <image:caption>Reference healthy tomato foliage showing uniform emerald chlorophyll pigmentation.</image:caption>
     </image:image>
     <image:image>
-      <image:loc>https://agrovisionai.ai.studio/assets/images/tomato_leaf_blight_1793801736560.jpg</image:loc>
+      <image:loc>https://agrovision-a.vercel.app/assets/images/tomato_leaf_blight_1793801736560.jpg</image:loc>
       <image:title>Tomato Early Blight (Alternaria solani)</image:title>
       <image:caption>Concentric dark target-board lesions and yellow chlorotic halos characteristic of Early Blight.</image:caption>
     </image:image>
     <image:image>
-      <image:loc>https://agrovisionai.ai.studio/assets/images/tomato_leaf_late_blight.jpg</image:loc>
+      <image:loc>https://agrovision-a.vercel.app/assets/images/tomato_leaf_late_blight.jpg</image:loc>
       <image:title>Tomato Late Blight (Phytophthora infestans)</image:title>
       <image:caption>Water-soaked dark greenish-brown leaf necrosis caused by Late Blight.</image:caption>
     </image:image>
     <image:image>
-      <image:loc>https://agrovisionai.ai.studio/assets/images/tomato_leaf_bacterial_spot.jpg</image:loc>
+      <image:loc>https://agrovision-a.vercel.app/assets/images/tomato_leaf_bacterial_spot.jpg</image:loc>
       <image:title>Tomato Bacterial Spot (Xanthomonas)</image:title>
       <image:caption>Small angular dark scabs and shot-hole tears caused by Bacterial Spot.</image:caption>
     </image:image>
     <image:image>
-      <image:loc>https://agrovisionai.ai.studio/assets/images/tomato_leaf_yellow_curl.JPG</image:loc>
+      <image:loc>https://agrovision-a.vercel.app/assets/images/tomato_leaf_yellow_curl.JPG</image:loc>
       <image:title>Tomato Yellow Leaf Curl Virus (TYLCV)</image:title>
       <image:caption>Upward cupping and bright yellow interveinal chlorosis caused by Tomato Yellow Leaf Curl Virus.</image:caption>
     </image:image>
