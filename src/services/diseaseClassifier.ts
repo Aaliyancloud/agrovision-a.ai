@@ -260,11 +260,52 @@ export async function analyzeLeafImage(
       };
     }
 
-    // Stage 2: Confirmed Tomato Leaf -> Pathology Classification
-    const diseaseId = data.disease_id || 'early_blight';
-    const matchedCatalog = TOMATO_DISEASES.find((d) => d.id === diseaseId) || TOMATO_DISEASES[1];
+    // Stage 2: Confirmed Tomato Leaf -> Strict Pathology Validation
+    const diseaseId = data.disease_id;
+    const matchedCatalog = TOMATO_DISEASES.find((d) => d.id === diseaseId);
+
+    if (!diseaseId || diseaseId === 'none' || diseaseId === 'uncertain' || !matchedCatalog || typeof data.confidence !== 'number') {
+      return {
+        id: `INCONCLUSIVE-${Date.now().toString().slice(-6)}`,
+        isPlantLeaf: true,
+        isTomatoLeaf: true,
+        stage1: {
+          status: 'tomato_leaf',
+          isTomato: true,
+          detectedSpecies: 'tomato',
+          speciesCommonName: 'Tomato Plant Leaf',
+          speciesScientificName: 'Solanum lycopersicum',
+          confidence: data.confidence || 60.0,
+          message: 'Uncertain disease diagnosis. More visual evidence is required.',
+          urduMessage: 'غیر یقینی بیماری کی تشخیص۔ مزید واضح تصویر درکار ہے۔',
+          rejectionTitle: 'Uncertain Diagnosis',
+          urduRejectionTitle: 'غیر یقینی تشخیص',
+          characteristics: ['Tomato leaf verified, but visual pathology features are ambiguous or incomplete.'],
+          urduCharacteristics: ['ٹماٹر کا پتہ تصدیق شدہ ہے مگر بیماری کی علامات غیر واضح ہیں۔'],
+          metrics: { blurScore: 110, chlorophyllRatio: 0.75, aspectRatio: 1.4, marginSerrationScore: 0.5, cuticleGlossScore: 0.04, skinOrObjectRatio: 0.02 }
+        },
+        validationMessage: 'Uncertain diagnosis. More visual evidence is required.',
+        diseaseId: 'uncertain',
+        diseaseName: 'Uncertain Diagnosis',
+        scientificName: 'Solanum lycopersicum',
+        pathogenType: 'None',
+        confidence: data.confidence || 60.0,
+        severity: 'None',
+        lesionCoveragePercent: 0,
+        detectedLesions: [],
+        summary: 'Uncertain diagnosis. The visual symptoms captured do not allow a confident match with known tomato pathologies. Please upload a clearer close-up photograph.',
+        keyObservations: ['Ambiguous symptoms', 'Inconclusive model certainty', 'More visual evidence required'],
+        treatment: { organic: [], chemical: [], cultural: [], prevention: [] },
+        analysisTimestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        sourceType,
+        imageUri: imageSource,
+        processingTimeMs: elapsed,
+        aiEngineUsed: 'Google Gemini 3.8 Flash'
+      };
+    }
+
     const sensorInsights = computeSensorInsights(diseaseId, sensorContext);
-    const baseConf = Number(data.confidence || 96.5);
+    const baseConf = Number(data.confidence);
     const contextualConfidence = sensorInsights
       ? Math.min(99, Math.max(75, Number((baseConf + sensorInsights.confidenceDelta).toFixed(1))))
       : baseConf;
@@ -302,13 +343,8 @@ export async function analyzeLeafImage(
       pathogenType: data.pathogen_type || matchedCatalog.pathogenType,
       confidence: contextualConfidence,
       severity: data.severity || matchedCatalog.typicalSeverity,
-      lesionCoveragePercent: Number(data.lesion_coverage_percent || 14.2),
-      detectedLesions: (data.lesion_boxes && data.lesion_boxes.length > 0)
-        ? data.lesion_boxes
-        : [
-            { x: 34, y: 28, width: 28, height: 26, label: 'Pathological Ring', confidence: 94.0 },
-            { x: 55, y: 50, width: 22, height: 20, label: 'Chlorotic Zone', confidence: 91.5 }
-          ],
+      lesionCoveragePercent: Number(data.lesion_coverage_percent || 10.0),
+      detectedLesions: data.lesion_boxes || [],
       summary: data.primary_symptoms?.[0] || matchedCatalog.description,
       keyObservations: enrichedObservations,
       treatment: {
