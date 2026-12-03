@@ -174,6 +174,9 @@ for (const asset of STATIC_IMAGE_ASSETS) {
   });
 }
 
+// Serve student edition mobile web app companion
+app.use('/student-app', express.static(path.resolve(__dirname, 'student_project')));
+
 const DEFAULT_GOOGLE_VERIFICATION = 'google-site-verification: google16a85b744f0758a9.html';
 const DEFAULT_DOMAIN_VERIFICATION_TOKEN = 'a1760fd5-49be-485a-927e-37d9af8576f7';
 

@@ -119,7 +119,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onScanClick }) => {
           </div>
 
           <a
-            href="https://agrovision-a.vercel.app/"
+            href="https://agrovisionai.ai.studio/"
             target="_blank"
             rel="noopener noreferrer"
             onMouseEnter={() =>
@@ -127,11 +127,11 @@ export const Navbar: React.FC<NavbarProps> = ({ onScanClick }) => {
                 mood: 'happy',
                 priority: 'passive',
                 en: 'Mobile App khol rahe ho? Khet mein jaa ke live tamatar scan marna bhai, sirf download karke chhod mat dena! 📱🌾',
-                ur: 'موبائل ایپ کھول رہے ہو؟ کھیت میں جا کر لائیو ٹماٹر اسکین مارنا بھائی، صرف انسٹال کر کے چھوڑ مت دینا! 📱🌾',
+                ur: 'موبائل ایپ کھول رہے ہو؟ کھیت میں جا کر لائیو ٹماٹر اسکین مارنا بھائی، صرف انسٹال کر کے چھوڑ मत دینا! 📱🌾',
                 helpful: {
                   mood: 'happy',
-                  en: 'Open the AgroVision AI mobile companion to scan tomato plants directly in the field. 📱🌿',
-                  ur: 'کھیت میں ٹماٹر کے پودوں کا براہِ راست معائنہ کرنے کے لیے ایگرو وژن موبائل ایپ کھولیں۔ 📱🌿',
+                  en: 'Open the AgroVision AI mobile app at agrovisionai.ai.studio! 📱🌿',
+                  ur: 'ایگرو وژن موبائل ایپ agrovisionai.ai.studio پر کھولیں! 📱🌿',
                 },
                 durationMs: 8000,
               })
@@ -228,7 +228,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onScanClick }) => {
               <span>{t.nav.checkLeafBtn}</span>
             </button>
             <a
-              href="https://agrovision-a.vercel.app/"
+              href="https://agrovisionai.ai.studio/"
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => setMobileMenuOpen(false)}

@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "tsx server.ts",
     "start": "node server.ts",
-    "build": "rm -rf dist docs && NODE_ENV=production vite build && NODE_ENV=production vite build --outDir docs && cp public/sitemap.xml dist/ && cp public/robots.txt dist/ && cp public/sitemap.xml docs/ && cp public/robots.txt docs/",
+    "build": "rm -rf dist docs && NODE_ENV=production vite build && NODE_ENV=production vite build --outDir docs && cp public/sitemap.xml dist/ && cp public/robots.txt dist/ && cp public/sitemap.xml docs/ && cp public/robots.txt docs/ && cp -r student_project dist/student-app && cp -r student_project docs/student-app",
     "build:docs": "rm -rf docs && NODE_ENV=production vite build --outDir docs",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
