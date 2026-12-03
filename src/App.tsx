@@ -9,7 +9,6 @@ import { AnimatedFavicon } from './components/AnimatedFavicon';
 import { InitialSiteLoader } from './components/InitialSiteLoader';
 import { DeferredSection } from './components/DeferredSection';
 import type { DiagnosticExternalAction } from './components/DiagnosticStudio';
-import { AdminPanel } from './components/AdminPanel';
 
 const BotanicalMascot = lazy(() =>
   import('./components/BotanicalMascot').then((m) => ({ default: m.BotanicalMascot }))
@@ -277,26 +276,6 @@ function MainAppContent() {
 }
 
 export default function App() {
-  const [isAdminPath, setIsAdminPath] = useState(
-    typeof window !== 'undefined' && window.location.pathname === '/admin'
-  );
-
-  useEffect(() => {
-    const handlePopState = () => {
-      setIsAdminPath(window.location.pathname === '/admin');
-    };
-    window.addEventListener('popstate', handlePopState);
-    return () => window.removeEventListener('popstate', handlePopState);
-  }, []);
-
-  if (isAdminPath) {
-    return (
-      <LanguageProvider>
-        <AdminPanel />
-      </LanguageProvider>
-    );
-  }
-
   return (
     <MotionProvider>
       <LanguageProvider>

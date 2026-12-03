@@ -436,7 +436,9 @@ app.post('/api/tts-urdu', async (req, res) => {
           role: 'user',
           parts: [
             {
-              text: text.trim(),
+              text: isUrdu
+                ? `براہ کرم اس زرعی رپورٹ کو روانی اور واضح اردو میں پڑھیں: ${text.trim()}`
+                : text.trim(),
               speechMetadata: {
                 style: isUrdu
                   ? 'Clear, caring agricultural extension officer speaking fluent native Urdu with proper pronunciation'
