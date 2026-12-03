@@ -3,6 +3,11 @@
   "outputDirectory": "dist",
   "framework": "vite",
   "trailingSlash": false,
+  "functions": {
+    "api/*.ts": {
+      "maxDuration": 40
+    }
+  },
   "rewrites": [
     {
       "source": "/((?!api/|assets/|sitemap\\.xml$|robots\\.txt$|llms\\.txt$|site\\.webmanifest$|og-image\\.png$|favicon\\.ico$|favicon\\.svg$|favicon-(?:16x16|32x32)\\.png$|apple-touch-icon\\.png$|android-chrome-(?:192x192|512x512)\\.png$|google16a85b744f0758a9\\.html$|a1760fd5-49be-485a-927e-37d9af8576f7\\.html$).*)",

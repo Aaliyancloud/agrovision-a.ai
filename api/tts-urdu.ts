@@ -45,6 +45,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const ai = new GoogleGenAI({
       apiKey,
       httpOptions: {
+        timeout: 25000,
+        retryOptions: {
+          attempts: 1
+        },
         headers: {
           'User-Agent': 'aistudio-build'
         }

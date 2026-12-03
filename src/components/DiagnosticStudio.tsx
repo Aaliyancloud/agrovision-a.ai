@@ -92,8 +92,8 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
   );
   const [selectedSampleId, setSelectedSampleId] = useState<string>(STEAM_EXHIBITION_SAMPLES[0].id);
   const [isAnalyzing, setIsAnalyzing] = useState<boolean>(false);
-  const [analysisProgress, setAnalysisProgress] = useState<number>(0);
   const [analysisStepText, setAnalysisStepText] = useState<string>('');
+  const [scanError, setScanError] = useState<{ en: string; ur: string } | null>(null);
   const [diagnosticResult, setDiagnosticResult] = useState<DiagnosisResult | null>(null);
   const [isCameraActive, setIsCameraActive] = useState<boolean>(false);
   const [cameraError, setCameraError] = useState<string | null>(null);
@@ -123,6 +123,15 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
   const sensorContextRef = useRef(sensorContext);
   const wrongScanStreakRef = useRef<number>(0);
   const roastCursorRef = useRef<number>(0);
+  const scanRequestIdRef = useRef<number>(0);
+  const lastScanRef = useRef<{
+    imageUri: string;
+    source: 'upload' | 'camera' | 'sample';
+    suggestedDiseaseId?: string;
+    sampleId?: string;
+    recordToHistory: boolean;
+  } | null>(null);
+  const successToastTimeoutRef = useRef<number | null>(null);
   sensorContextRef.current = sensorContext;
 
   const stopCamera = () => {
@@ -152,6 +161,9 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
       unsubPersona();
       stopCamera();
       stopAudioPlayback();
+      if (successToastTimeoutRef.current !== null) {
+        window.clearTimeout(successToastTimeoutRef.current);
+      }
     };
   }, []);
 
@@ -219,12 +231,24 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
         ? 'شدید حالت'
         : diagnosticResult.severity === 'Moderate'
         ? 'درمیانی حالت'
+        : diagnosticResult.severity === 'None'
+        ? 'نارمل یا غیر یقینی حالت'
         : 'ابتدائی حالت'
       : `${diagnosticResult.severity} stage`;
 
-    const speechText = isUrdu
-      ? `ایگرو وژن اے آئی کسان رہنمائی۔ شناخت: ${diseaseTitle}۔ شدت: ${stageTitle}۔ خلاصہ: ${diagnosticResult.summary}۔ تجویز کردہ علاج: ${diagnosticResult.treatment.organic.slice(0, 2).join('۔ اور ')}۔`
-      : `AgroVision AI Farm Diagnostic Report. Disease: ${diseaseTitle}. Severity: ${stageTitle}. Summary: ${diagnosticResult.summary}. Recommended care: ${diagnosticResult.treatment.organic.slice(0, 2).join('. and ')}.`;
+    const organicTips = diagnosticResult.treatment.organic.slice(0, 2);
+    const speechText =
+      diagnosticResult.diseaseId === 'uncertain'
+        ? isUrdu
+          ? 'ایگرو وژن اے آئی رپورٹ۔ تصویر سے بیماری کی حتمی تصدیق نہیں ہو سکی۔ براہ کرم بہتر روشنی میں ٹماٹر کے پتے کی واضح قریبی تصویر دوبارہ اپلوڈ کریں۔'
+          : 'AgroVision AI Report. Diagnosis is inconclusive from this image. Please capture a clearer close-up photo of the tomato leaf.'
+        : isUrdu
+        ? `ایگرو وژن اے آئی کسان رہنمائی۔ شناخت: ${diseaseTitle}۔ شدت: ${stageTitle}۔ خلاصہ: ${diagnosticResult.summary}${
+            organicTips.length > 0 ? `۔ تجویز کردہ علاج: ${organicTips.join('۔ اور ')}` : ''
+          }۔`
+        : `AgroVision AI Farm Diagnostic Report. Disease: ${diseaseTitle}. Severity: ${stageTitle}. Summary: ${diagnosticResult.summary}${
+            organicTips.length > 0 ? `. Recommended care: ${organicTips.join('. and ')}` : ''
+          }.`;
 
     // Try backend native Urdu speech synthesis endpoint first
     try {
@@ -338,11 +362,83 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
     }
   };
 
+  const prepareUploadedImageUri = (file: File): Promise<string> => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => {
+        reject(new Error('Could not read the selected image file. Please try another photo.'));
+      };
+      reader.onload = (event) => {
+        const rawDataUri = event.target?.result;
+        if (typeof rawDataUri !== 'string' || !rawDataUri.startsWith('data:image/')) {
+          reject(new Error('Unsupported or empty image file. Please choose a JPG, PNG, or WebP photo.'));
+          return;
+        }
+
+        // Compress oversized camera uploads (> 1.8 MB or > 1400px) so serverless API never hangs or hits payload limits
+        const img = new Image();
+        img.onerror = () => {
+          reject(new Error('The selected file appears corrupted or cannot be decoded as an image.'));
+        };
+        img.onload = () => {
+          const maxDim = 1400;
+          const needsResize = img.naturalWidth > maxDim || img.naturalHeight > maxDim || rawDataUri.length > 1_800_000;
+          if (!needsResize) {
+            resolve(rawDataUri);
+            return;
+          }
+          try {
+            const scale = Math.min(1, maxDim / Math.max(img.naturalWidth || 1, img.naturalHeight || 1));
+            const targetW = Math.max(1, Math.round(img.naturalWidth * scale));
+            const targetH = Math.max(1, Math.round(img.naturalHeight * scale));
+            const canvas = document.createElement('canvas');
+            canvas.width = targetW;
+            canvas.height = targetH;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) {
+              resolve(rawDataUri);
+              return;
+            }
+            ctx.drawImage(img, 0, 0, targetW, targetH);
+            resolve(canvas.toDataURL('image/jpeg', 0.86));
+          } catch {
+            resolve(rawDataUri);
+          }
+        };
+        img.src = rawDataUri;
+      };
+      reader.readAsDataURL(file);
+    });
+  };
+
+  const processUserSelectedImageFile = async (file: File) => {
+    setScanError(null);
+    setDiagnosticResult(null);
+    setStage1Roast(null);
+    try {
+      const preparedUri = await prepareUploadedImageUri(file);
+      setSelectedImageUri(preparedUri);
+      setSourceType('upload');
+      await runDiagnostic(preparedUri, 'upload');
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Failed to load image file.';
+      setIsAnalyzing(false);
+      setScanError({
+        en: msg,
+        ur: 'منتخب کردہ تصویر کو پڑھا نہیں جا سکا۔ براہ کرم درست JPG یا PNG تصویر منتخب کریں۔'
+      });
+    }
+  };
+
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
     if (!file.type.startsWith('image/')) {
+      setScanError({
+        en: 'Unsupported file type selected. Please upload a JPG, PNG, or WebP leaf photo.',
+        ur: 'غلط فائل منتخب کی گئی۔ براہ کرم ٹماٹر کے پتے کی JPG یا PNG تصویر اپلوڈ کریں۔'
+      });
       emitMascotEvent({
         mood: 'tongue',
         pointDirection: 'left',
@@ -363,14 +459,7 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
       return;
     }
 
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      const dataUri = event.target?.result as string;
-      setSelectedImageUri(dataUri);
-      setSourceType('upload');
-      runDiagnostic(dataUri, 'upload');
-    };
-    reader.readAsDataURL(file);
+    void processUserSelectedImageFile(file);
     e.target.value = '';
   };
 
@@ -380,6 +469,10 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
     if (!file) return;
 
     if (!file.type.startsWith('image/')) {
+      setScanError({
+        en: 'Unsupported file dropped. Please drop a JPG, PNG, or WebP leaf photo.',
+        ur: 'غلط فائل ڈراپ کی گئی۔ براہ کرم JPG یا PNG تصویر ڈراپ کریں۔'
+      });
       emitMascotEvent({
         mood: 'tongue',
         pointDirection: 'left',
@@ -399,14 +492,7 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
       return;
     }
 
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      const dataUri = event.target?.result as string;
-      setSelectedImageUri(dataUri);
-      setSourceType('upload');
-      runDiagnostic(dataUri, 'upload');
-    };
-    reader.readAsDataURL(file);
+    void processUserSelectedImageFile(file);
   };
 
   const handleSelectSample = (sample: SampleLeaf) => {
@@ -424,6 +510,32 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
     runDiagnostic(sample.imageUrl, 'sample', suggestedDiseaseId, sample.id);
   };
 
+  const formatBilingualError = (err: unknown): { en: string; ur: string } => {
+    const raw =
+      err instanceof Error && err.message.trim()
+        ? err.message.trim()
+        : 'AI leaf analysis could not be completed. Please try again.';
+
+    if (/timed out|timeout|abort/i.test(raw)) {
+      return {
+        en: raw,
+        ur: 'تجزیہ کا وقت (45 سیکنڈ) مکمل ہو گیا۔ براہ کرم اپنا انٹرنیٹ چیک کر کے دوبارہ کوشش کریں۔'
+      };
+    }
+
+    if (/GEMINI_API_KEY|not configured|unavailable|busy|overloaded|503|429/i.test(raw)) {
+      return {
+        en: raw,
+        ur: 'اس وقت اے آئی تشخیصی سرور مصروف یا دستیاب نہیں ہے۔ براہ کرم چند لمحوں بعد دوبارہ کوشش کریں۔'
+      };
+    }
+
+    return {
+      en: raw,
+      ur: `تشخیص مکمل نہیں ہو سکی: ${raw}۔ براہ کرم دوبارہ کوشش کریں۔`
+    };
+  };
+
   const runDiagnostic = async (
     imageUri: string,
     source: 'upload' | 'camera' | 'sample',
@@ -431,44 +543,32 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
     sampleId?: string,
     recordToHistory: boolean = true
   ) => {
+    const requestId = ++scanRequestIdRef.current;
+    lastScanRef.current = {
+      imageUri,
+      source,
+      suggestedDiseaseId,
+      sampleId,
+      recordToHistory
+    };
+
     stopAudioPlayback();
-    setIsAnalyzing(true);
+    setScanError(null);
+    setDiagnosticResult(null);
+    setStage1Roast(null);
     setShowSuccessToast(false);
-    setAnalysisProgress(15);
+    setIsAnalyzing(true);
     setAnalysisStepText(
-      isUrdu
-        ? 'مرحلہ 1: نباتاتی تصدیق — ٹماٹر کا پتہ بمقابلہ دیگر پودے...'
-        : 'Stage 1: Plant identification & verifying tomato leaf morphology...'
+      source === 'sample'
+        ? isUrdu
+          ? 'نمونہ تصویر اور اسٹیج 1 نباتاتی تصدیق لوڈ ہو رہی ہے...'
+          : 'Loading specimen and running Stage 1 botanical verification...'
+        : isUrdu
+        ? 'جیمنائی وژن اے آئی پتے کی تصدیق اور بیماری کا تجزیہ کر رہا ہے...'
+        : 'Analyzing image with Gemini Vision AI (Stage 1 leaf verification → Stage 2 pathology)...'
     );
 
-    setTimeout(() => {
-      setAnalysisProgress(35);
-      setAnalysisStepText(
-        isUrdu
-          ? 'مرحلہ 1: پتے کے کٹاؤ، مومی چمک اور کلوروفل کی ہولوگرافک پیمائش...'
-          : 'Stage 1: Measuring margin serrations, cuticle reflectance & chlorophyll...'
-      );
-    }, 550);
-
-    setTimeout(() => {
-      setAnalysisProgress(68);
-      setAnalysisStepText(
-        isUrdu
-          ? 'مرحلہ 2: بیماری کے دھبوں اور علامات کا ملٹی اسپیکٹرل اسکین...'
-          : 'Stage 2: Multi-spectral sweep for lesion patterns & concentric rings...'
-      );
-    }, 1200);
-
-    setTimeout(() => {
-      setAnalysisProgress(92);
-      setAnalysisStepText(
-        isUrdu
-          ? 'مرحلہ 3: تشخیصی رپورٹ اور نامیاتی علاج کا لائحہ عمل تیار کیا جا رہا ہے...'
-          : 'Stage 3: Synthesizing verified recovery protocol & field guidance...'
-      );
-    }, 1750);
-
-    setTimeout(async () => {
+    try {
       const result = await analyzeLeafImage(
         imageUri,
         source,
@@ -476,16 +576,28 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
         sampleId,
         sensorContextRef.current
       );
+
+      if (scanRequestIdRef.current !== requestId) return;
+
       setDiagnosticResult(result);
-      setAnalysisProgress(100);
-      setIsAnalyzing(false);
 
       if (result.isTomatoLeaf) {
         wrongScanStreakRef.current = 0;
         setStage1Roast(null);
 
         if (recordToHistory) {
-          if (result.diseaseId === 'healthy') {
+          if (result.diseaseId === 'uncertain') {
+            emitMascotEvent({
+              mood: 'guide',
+              pointDirection: 'left',
+              priority: 'high',
+              isScanEvent: true,
+              jiggle: true,
+              en: 'Hmm, tomato leaf verified, par symptoms clear nahi hain! Ek bright close-up photo try karo. 📸🌿',
+              ur: 'ٹماٹر کا پتہ تو ہے، مگر بیماری کی علامات واضح نہیں۔ براہ کرم روشن قریبی تصویر اپلوڈ کریں۔ 📸🌿',
+              durationMs: 9000,
+            });
+          } else if (result.diseaseId === 'healthy') {
             roastCursorRef.current += 1;
             const healthyMemes = [
               {
@@ -557,6 +669,16 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
               durationMs: 10000,
             });
           }
+        }
+
+        if (result.diseaseId !== 'uncertain') {
+          setShowSuccessToast(true);
+          if (successToastTimeoutRef.current !== null) {
+            window.clearTimeout(successToastTimeoutRef.current);
+          }
+          successToastTimeoutRef.current = window.setTimeout(() => {
+            setShowSuccessToast(false);
+          }, 4500);
         }
       } else {
         wrongScanStreakRef.current += 1;
@@ -694,24 +816,54 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
           });
         }
       }
-
-      if (result.isTomatoLeaf) {
-        setShowSuccessToast(true);
-        setTimeout(() => setShowSuccessToast(false), 4500);
+    } catch (err: unknown) {
+      if (scanRequestIdRef.current !== requestId) return;
+      console.error('Leaf scan failed:', err);
+      const bilingualErr = formatBilingualError(err);
+      setDiagnosticResult(null);
+      setScanError(bilingualErr);
+      emitMascotEvent({
+        mood: 'guide',
+        pointDirection: 'left',
+        priority: 'high',
+        en: bilingualErr.en,
+        ur: bilingualErr.ur,
+        durationMs: 8000,
+      });
+    } finally {
+      if (scanRequestIdRef.current === requestId) {
+        setIsAnalyzing(false);
       }
-    }, 2200);
+    }
+  };
+
+  const handleRetryScan = () => {
+    const last = lastScanRef.current;
+    if (last) {
+      void runDiagnostic(
+        last.imageUri,
+        last.source,
+        last.suggestedDiseaseId,
+        last.sampleId,
+        last.recordToHistory
+      );
+      return;
+    }
+    if (selectedImageUri) {
+      void runDiagnostic(selectedImageUri, sourceType, undefined, selectedSampleId);
+    }
   };
 
   useEffect(() => {
     if (selectedImageUri && !diagnosticResult) {
-      runDiagnostic(selectedImageUri, 'sample', 'early_blight', 'sample_early_blight', false);
+      void runDiagnostic(selectedImageUri, 'sample', 'early_blight', 'sample_early_blight', false);
     }
   }, []);
 
   // Keep sensorInsights synchronized immediately if user adjusts virtual sensors after a scan
   useEffect(() => {
     setDiagnosticResult((prev) => {
-      if (!prev || !prev.isTomatoLeaf) return prev;
+      if (!prev || !prev.isTomatoLeaf || prev.diseaseId === 'uncertain') return prev;
       const updatedInsights = computeSensorInsights(prev.diseaseId, sensorContext);
       const prevDelta = prev.sensorInsights?.confidenceDelta ?? 0;
       const nextDelta = updatedInsights?.confidenceDelta ?? 0;
@@ -735,16 +887,7 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
       handleStartCamera();
     } else if (externalAction.type === 'upload' && externalAction.file) {
       setActiveInputTab('upload');
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        const dataUri = event.target?.result as string;
-        if (dataUri) {
-          setSelectedImageUri(dataUri);
-          setSourceType('upload');
-          runDiagnostic(dataUri, 'upload');
-        }
-      };
-      reader.readAsDataURL(externalAction.file);
+      void processUserSelectedImageFile(externalAction.file);
     }
     onExternalActionHandled?.();
   }, [externalAction?.nonce]);
@@ -826,7 +969,13 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
     if (id === 'late_blight') return 'لیٹ بلائیٹ (پتوں کا شدید جھلساؤ)';
     if (id === 'bacterial_spot') return 'بیکٹیریل اسپاٹ (پتوں کے سیاہ دھبے)';
     if (id === 'yellow_leaf_curl') return 'پیلا پتہ مروڑ وائرس';
+    if (id === 'septoria_leaf_spot') return 'سیپٹوریا لیف اسپاٹ (سفید مرکز والے دھبے)';
+    if (id === 'leaf_mold') return 'پتوں کی پھپھوندی (لیف مولڈ)';
+    if (id === 'mosaic_virus') return 'ٹماٹر موزیک وائرس';
+    if (id === 'spider_mites') return 'مکڑی کیڑا (اسپائیڈر مائٹس)';
+    if (id === 'target_spot') return 'ٹارگٹ اسپاٹ';
     if (id === 'healthy') return 'صحت مند ٹماٹر کا پودا';
+    if (id === 'uncertain') return 'غیر یقینی تشخیص (مزید واضح تصویر درکار ہے)';
     return def;
   };
 
@@ -1297,11 +1446,71 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
               }
             >
               <DiagnosticSkeletonLoader
-                progress={analysisProgress}
                 stepText={analysisStepText}
                 imageUri={selectedImageUri}
               />
             </Suspense>
+          )}
+
+          {/* ================================================================= */}
+          {/* SCAN ERROR & RETRY STATE (PREVENTS SILENT INFINITE LOADING)      */}
+          {/* ================================================================= */}
+          {scanError && !isAnalyzing && (
+            <div
+              dir={isUrdu ? 'rtl' : 'ltr'}
+              role="alert"
+              className="mt-6 pt-6 border-t border-[#cbdcd0]/60"
+            >
+              <div className="max-w-2xl mx-auto p-6 sm:p-8 rounded-3xl border-2 border-rose-300 bg-[#faf8f2] shadow-sm text-center space-y-4">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-100 border border-rose-300 text-xs font-mono font-bold text-rose-900">
+                  <FileWarning className="w-4 h-4 text-rose-700" />
+                  <span>
+                    {isUrdu ? 'اسکین میں رکاوٹ — دوبارہ کوشش دستیاب ہے' : 'DIAGNOSTIC SCAN INTERRUPTED'}
+                  </span>
+                </div>
+
+                <h3 className="font-display text-xl sm:text-2xl font-bold text-[#13281c]">
+                  {isUrdu
+                    ? 'تصویر کا تجزیہ مکمل نہیں ہو سکا'
+                    : 'Unable to Complete Leaf Analysis'}
+                </h3>
+
+                <div className="p-4 rounded-2xl bg-white border border-rose-200 text-rose-950 text-sm font-medium leading-relaxed">
+                  {isUrdu ? scanError.ur : scanError.en}
+                </div>
+
+                <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+                  <button
+                    type="button"
+                    onClick={handleRetryScan}
+                    className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl shadow-sm transition-all flex items-center gap-2 cursor-pointer"
+                  >
+                    <RotateCcw className="w-4 h-4" />
+                    <span>{isUrdu ? 'دوبارہ کوشش کریں' : 'Retry Scan'}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setScanError(null);
+                      setActiveInputTab('samples');
+                      handleSelectSample(STEAM_EXHIBITION_SAMPLES[0]);
+                    }}
+                    className="px-5 py-2.5 bg-white hover:bg-[#edf5ef] border border-[#cbdcd0] text-[#13281c] text-xs font-semibold rounded-xl transition-all cursor-pointer"
+                  >
+                    {isUrdu ? 'نمونہ پتے آزمائیں' : 'Try Sample Specimens'}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setScanError(null)}
+                    className="px-4 py-2.5 text-xs font-medium text-[#3d5947] hover:text-[#13281c] cursor-pointer"
+                  >
+                    {isUrdu ? 'بند کریں' : 'Dismiss'}
+                  </button>
+                </div>
+              </div>
+            </div>
           )}
 
           {/* ================================================================= */}
@@ -1617,7 +1826,15 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
                   <div className="flex flex-wrap items-center justify-between gap-4">
                     <div>
                       <div className="flex items-center gap-2 text-xs font-mono font-medium text-emerald-800 mb-1">
-                        <span>{isUrdu ? 'مرحلہ 2: تشخیص' : 'STAGE 2: PATHOLOGY FOUND'}</span>
+                        <span>
+                          {diagnosticResult.diseaseId === 'uncertain'
+                            ? isUrdu
+                              ? 'مرحلہ 2: غیر یقینی نتیجہ'
+                              : 'STAGE 2: INCONCLUSIVE'
+                            : isUrdu
+                            ? 'مرحلہ 2: تشخیص'
+                            : 'STAGE 2: PATHOLOGY FOUND'}
+                        </span>
                         <span aria-hidden="true">·</span>
                         <span className="uppercase">{diagnosticResult.pathogenType}</span>
                       </div>
@@ -1639,7 +1856,7 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
                           {isUrdu ? 'شرحِ یقین' : 'CERTAINTY'}
                         </div>
                         <div className="font-mono text-xl font-bold text-emerald-700">
-                          {diagnosticResult.confidence}%
+                          {diagnosticResult.confidence > 0 ? `${diagnosticResult.confidence}%` : '--'}
                         </div>
                       </div>
 
@@ -1798,101 +2015,144 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
                     </div>
                   </div>
 
-                  {/* Treatment Plan Grid */}
-                  <div className="space-y-2">
-                    <div className="font-display text-xs font-bold uppercase tracking-wider text-[#3d5947]">
-                      {isUrdu ? 'آسان قدرتی علاج اور حفاظتی اقدامات' : 'EASY RECOVERY & CARE PLAN'}
+                  {diagnosticResult.diseaseId === 'uncertain' ? (
+                    <div
+                      dir={isUrdu ? 'rtl' : 'ltr'}
+                      className="p-5 rounded-2xl bg-[#faf8f2] border border-amber-300 space-y-3"
+                    >
+                      <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-900">
+                        <HelpCircle className="w-4 h-4 text-amber-700 shrink-0" />
+                        <span>
+                          {isUrdu
+                            ? 'حتمی بیماری کی تصدیق نہیں ہو سکی'
+                            : 'INCONCLUSIVE VISUAL EVIDENCE'}
+                        </span>
+                      </div>
+                      <p className="text-xs sm:text-sm text-[#3d5947] leading-relaxed">
+                        {isUrdu
+                          ? 'ایگرو وژن اے آئی غلط بیماری کا اندازہ نہیں لگاتا۔ براہ کرم دن کی روشنی میں پتے کے متاثرہ حصے کی صاف، قریبی تصویر دوبارہ اپلوڈ کریں۔'
+                          : 'AgroVision AI never forces or guesses a disease when visual symptoms are unclear. Please capture or upload a bright, close-up photo of the affected leaf surface.'}
+                      </p>
+                      <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                        <button
+                          type="button"
+                          onClick={handleRetryScan}
+                          className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl shadow-xs transition-all flex items-center gap-2 cursor-pointer"
+                        >
+                          <RotateCcw className="w-3.5 h-3.5" />
+                          <span>{isUrdu ? 'دوبارہ اسکین کریں' : 'Retry Scan'}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setActiveInputTab('upload');
+                            fileInputRef.current?.click();
+                          }}
+                          className="px-4 py-2 bg-white hover:bg-[#edf5ef] border border-[#cbdcd0] text-[#13281c] text-xs font-semibold rounded-xl transition-all cursor-pointer"
+                        >
+                          {isUrdu ? 'واضح تصویر اپلوڈ کریں' : 'Upload Clearer Photo'}
+                        </button>
+                      </div>
                     </div>
+                  ) : (
+                    <>
+                      {/* Treatment Plan Grid */}
+                      <div className="space-y-2">
+                        <div className="font-display text-xs font-bold uppercase tracking-wider text-[#3d5947]">
+                          {isUrdu ? 'آسان قدرتی علاج اور حفاظتی اقدامات' : 'EASY RECOVERY & CARE PLAN'}
+                        </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      {/* Organic Remedy */}
-                      <div className="p-3.5 rounded-2xl bg-[#faf8f2] border border-[#cbdcd0] flex flex-col justify-between">
-                        <div>
-                          <div className="flex items-center gap-2 text-xs font-bold text-[#13281c] mb-1">
-                            <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                            <span>{isUrdu ? '1. قدرتی علاج (Organic)' : '1. Organic Treatment'}</span>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          {/* Organic Remedy */}
+                          <div className="p-3.5 rounded-2xl bg-[#faf8f2] border border-[#cbdcd0] flex flex-col justify-between">
+                            <div>
+                              <div className="flex items-center gap-2 text-xs font-bold text-[#13281c] mb-1">
+                                <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                                <span>{isUrdu ? '1. قدرتی علاج (Organic)' : '1. Organic Treatment'}</span>
+                              </div>
+                              <ul className="text-xs text-[#3d5947] space-y-1 mt-2 list-disc list-inside">
+                                {diagnosticResult.treatment.organic.slice(0, 2).map((item, i) => (
+                                  <li key={i}>{item}</li>
+                                ))}
+                              </ul>
+                            </div>
                           </div>
-                          <ul className="text-xs text-[#3d5947] space-y-1 mt-2 list-disc list-inside">
-                            {diagnosticResult.treatment.organic.slice(0, 2).map((item, i) => (
-                              <li key={i}>{item}</li>
-                            ))}
-                          </ul>
-                        </div>
-                      </div>
 
-                      {/* Cultural & Preventive Care */}
-                      <div className="p-3.5 rounded-2xl bg-[#faf8f2] border border-[#cbdcd0] flex flex-col justify-between">
-                        <div>
-                          <div className="flex items-center gap-2 text-xs font-bold text-[#13281c] mb-1">
-                            <span className="w-2 h-2 rounded-full bg-teal-500" />
-                            <span>{isUrdu ? '2. پانی اور ہوا کی دیکھ بھال' : '2. Water & Sunlight Care'}</span>
+                          {/* Cultural & Preventive Care */}
+                          <div className="p-3.5 rounded-2xl bg-[#faf8f2] border border-[#cbdcd0] flex flex-col justify-between">
+                            <div>
+                              <div className="flex items-center gap-2 text-xs font-bold text-[#13281c] mb-1">
+                                <span className="w-2 h-2 rounded-full bg-teal-500" />
+                                <span>{isUrdu ? '2. پانی اور ہوا کی دیکھ بھال' : '2. Water & Sunlight Care'}</span>
+                              </div>
+                              <ul className="text-xs text-[#3d5947] space-y-1 mt-2 list-disc list-inside">
+                                {diagnosticResult.treatment.cultural.slice(0, 2).map((item, i) => (
+                                  <li key={i}>{item}</li>
+                                ))}
+                              </ul>
+                            </div>
                           </div>
-                          <ul className="text-xs text-[#3d5947] space-y-1 mt-2 list-disc list-inside">
-                            {diagnosticResult.treatment.cultural.slice(0, 2).map((item, i) => (
-                              <li key={i}>{item}</li>
-                            ))}
-                          </ul>
                         </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* 7-Day Field Recovery Roadmap */}
-                  <div className="p-4 sm:p-5 rounded-2xl bg-white border border-[#cbdcd0] shadow-xs space-y-3">
-                    <div className="flex items-center justify-between">
-                      <div className="font-display text-xs font-bold uppercase tracking-wider text-[#13281c] flex items-center gap-2">
-                        <Calendar className="w-4 h-4 text-emerald-700" />
-                        <span>{isUrdu ? '7 روزہ کسان بحالی شیڈول' : '7-DAY FIELD RECOVERY ROADMAP'}</span>
-                      </div>
-                      <span className="text-[10px] font-mono text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 font-semibold">
-                        {isUrdu ? 'مرحلہ وار شیڈول' : 'Recovery Steps'}
-                      </span>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                      <div className="p-3 rounded-xl bg-[#faf8f2] border border-[#cbdcd0]/80">
-                        <div className="text-[10px] font-mono font-bold text-emerald-800 uppercase">
-                          {isUrdu ? 'پہلا دن' : 'Day 01'}
-                        </div>
-                        <div className="font-bold text-xs text-[#13281c] mt-0.5">
-                          {isUrdu ? 'نامیاتی اسپرے' : 'Targeted Spray'}
-                        </div>
-                        <p className="text-[11px] text-[#3d5947] mt-1 leading-snug">
-                          {isUrdu
-                            ? 'شام کے وقت نیم کا تیل یا تانبے کا مرکب اسپرے کریں۔'
-                            : 'Apply organic copper or neem extract in early evening to stop spores.'}
-                        </p>
                       </div>
 
-                      <div className="p-3 rounded-xl bg-[#faf8f2] border border-[#cbdcd0]/80">
-                        <div className="text-[10px] font-mono font-bold text-amber-800 uppercase">
-                          {isUrdu ? 'تیسرا دن' : 'Day 03'}
+                      {/* 7-Day Field Recovery Roadmap */}
+                      <div className="p-4 sm:p-5 rounded-2xl bg-white border border-[#cbdcd0] shadow-xs space-y-3">
+                        <div className="flex items-center justify-between">
+                          <div className="font-display text-xs font-bold uppercase tracking-wider text-[#13281c] flex items-center gap-2">
+                            <Calendar className="w-4 h-4 text-emerald-700" />
+                            <span>{isUrdu ? '7 روزہ کسان بحالی شیڈول' : '7-DAY FIELD RECOVERY ROADMAP'}</span>
+                          </div>
+                          <span className="text-[10px] font-mono text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 font-semibold">
+                            {isUrdu ? 'مرحلہ وار شیڈول' : 'Recovery Steps'}
+                          </span>
                         </div>
-                        <div className="font-bold text-xs text-[#13281c] mt-0.5">
-                          {isUrdu ? 'جھلسے ہوئے پتے تلف' : 'Sanitation Pruning'}
-                        </div>
-                        <p className="text-[11px] text-[#3d5947] mt-1 leading-snug">
-                          {isUrdu
-                            ? 'زیریں حصے کے شدید متاثرہ پتے کاٹ کر کھیت سے دور دفن کریں۔'
-                            : 'Prune severely infected lower leaves and bury far from field.'}
-                        </p>
-                      </div>
 
-                      <div className="p-3 rounded-xl bg-[#faf8f2] border border-[#cbdcd0]/80">
-                        <div className="text-[10px] font-mono font-bold text-emerald-800 uppercase">
-                          {isUrdu ? 'ساتواں دن' : 'Day 07'}
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                          <div className="p-3 rounded-xl bg-[#faf8f2] border border-[#cbdcd0]/80">
+                            <div className="text-[10px] font-mono font-bold text-emerald-800 uppercase">
+                              {isUrdu ? 'پہلا دن' : 'Day 01'}
+                            </div>
+                            <div className="font-bold text-xs text-[#13281c] mt-0.5">
+                              {isUrdu ? 'نامیاتی اسپرے' : 'Targeted Spray'}
+                            </div>
+                            <p className="text-[11px] text-[#3d5947] mt-1 leading-snug">
+                              {isUrdu
+                                ? 'شام کے وقت نیم کا تیل یا تانبے کا مرکب اسپرے کریں۔'
+                                : 'Apply organic copper or neem extract in early evening to stop spores.'}
+                            </p>
+                          </div>
+
+                          <div className="p-3 rounded-xl bg-[#faf8f2] border border-[#cbdcd0]/80">
+                            <div className="text-[10px] font-mono font-bold text-amber-800 uppercase">
+                              {isUrdu ? 'تیسرا دن' : 'Day 03'}
+                            </div>
+                            <div className="font-bold text-xs text-[#13281c] mt-0.5">
+                              {isUrdu ? 'جھلسے ہوئے پتے تلف' : 'Sanitation Pruning'}
+                            </div>
+                            <p className="text-[11px] text-[#3d5947] mt-1 leading-snug">
+                              {isUrdu
+                                ? 'زیریں حصے کے شدید متاثرہ پتے کاٹ کر کھیت سے دور دفن کریں۔'
+                                : 'Prune severely infected lower leaves and bury far from field.'}
+                            </p>
+                          </div>
+
+                          <div className="p-3 rounded-xl bg-[#faf8f2] border border-[#cbdcd0]/80">
+                            <div className="text-[10px] font-mono font-bold text-emerald-800 uppercase">
+                              {isUrdu ? 'ساتواں دن' : 'Day 07'}
+                            </div>
+                            <div className="font-bold text-xs text-[#13281c] mt-0.5">
+                              {isUrdu ? 'نئی شاخوں کی نگہداشت' : 'Shoot Regeneration'}
+                            </div>
+                            <p className="text-[11px] text-[#3d5947] mt-1 leading-snug">
+                              {isUrdu
+                                ? 'پودے کے اوپری سرے پر تازہ، سبز نئی کونپلوں کی تصدیق کریں۔'
+                                : 'Inspect apical foliage for clean, vigorous green growth.'}
+                            </p>
+                          </div>
                         </div>
-                        <div className="font-bold text-xs text-[#13281c] mt-0.5">
-                          {isUrdu ? 'نئی شاخوں کی نگہداشت' : 'Shoot Regeneration'}
-                        </div>
-                        <p className="text-[11px] text-[#3d5947] mt-1 leading-snug">
-                          {isUrdu
-                            ? 'پودے کے اوپری سرے پر تازہ، سبز نئی کونپلوں کی تصدیق کریں۔'
-                            : 'Inspect apical foliage for clean, vigorous green growth.'}
-                        </p>
                       </div>
-                    </div>
-                  </div>
+                    </>
+                  )}
 
                   {/* Bottom Action Buttons */}
                   <div className="space-y-3 pt-2">
