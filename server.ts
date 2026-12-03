@@ -240,63 +240,16 @@ app.get('/api/health', (_req, res) => {
   });
 });
 
-const ALLOWED_IMAGE_MIME_TYPES = new Set([
-  'image/jpeg',
-  'image/jpg',
-  'image/png',
-  'image/webp',
-  'image/gif'
-]);
-const GEMINI_TIMEOUT_MS = 35000;
-const MAX_BASE64_BYTES = 10 * 1024 * 1024;
-
-function mapGeminiError(error: unknown): { status: number; message: string } {
-  const err = error as { name?: string; message?: string; status?: number; code?: number };
-  const rawMessage = err?.message || 'Failed to process leaf with Gemini vision model';
-
-  if (err?.name === 'AbortError' || err?.name === 'TimeoutError' || /abort|timeout|timed out/i.test(rawMessage)) {
-    return { status: 504, message: 'AI vision analysis timed out after 35 seconds. Please try again.' };
-  }
-
-  let upstreamCode = err?.status || err?.code;
-  let cleanMessage = rawMessage;
-  if (rawMessage.trim().startsWith('{')) {
-    try {
-      const parsed = JSON.parse(rawMessage);
-      if (parsed?.error) {
-        upstreamCode = parsed.error.code || upstreamCode;
-        cleanMessage = parsed.error.message || cleanMessage;
-      }
-    } catch {
-      // Keep original
-    }
-  }
-
-  if (upstreamCode === 429 || /RESOURCE_EXHAUSTED|quota|rate limit/i.test(cleanMessage)) {
-    return { status: 429, message: 'AI diagnostic quota or rate limit reached temporarily. Please wait a moment and try again.' };
-  }
-  if (upstreamCode === 503 || /UNAVAILABLE|high demand|overloaded/i.test(cleanMessage)) {
-    return { status: 503, message: 'AI vision model is temporarily busy. Please try again in a few seconds.' };
-  }
-  if (upstreamCode === 400 || upstreamCode === 403) {
-    return { status: upstreamCode, message: cleanMessage };
-  }
-  return { status: 500, message: cleanMessage };
-}
-
 /**
- * Real Gemini 4 Flash Multimodal Vision AI Endpoint:
+ * Real Gemini 3.8 Flash Multimodal Vision AI Endpoint:
  * Performs strict, multi-stage leaf pathology inspection:
- * 1. Gatekeeper: Is this a plant leaf? (Strictly rejects humans, clothing, rooms, animals, yellow paper)
+ * 1. Gatekeeper: Is this a plant leaf? (Strictly rejects humans, clothing, rooms, animals)
  * 2. Species Verification: Is this a tomato leaf (Solanum lycopersicum) vs mango/neem/other?
- * 3. Pathology Analysis: Accurate tomato disease classification or "uncertain" if ambiguous.
+ * 3. Pathology Analysis: Accurate tomato disease classification with symptoms and organic treatments.
  */
 app.post('/api/analyze-leaf', async (req, res) => {
-  const controller = new AbortController();
-  const timeoutHandle = setTimeout(() => controller.abort(), GEMINI_TIMEOUT_MS);
-
   try {
-    const { imageBase64, sensorContext } = req.body || {};
+    const { imageBase64, sensorContext } = req.body;
 
     if (!imageBase64 || typeof imageBase64 !== 'string') {
       return res.status(400).json({ error: 'Image data is required in base64 format.' });
@@ -305,7 +258,8 @@ app.post('/api/analyze-leaf', async (req, res) => {
     const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey) {
       return res.status(503).json({
-        error: 'GEMINI_API_KEY is not configured on the server.'
+        error: 'GEMINI_API_KEY is not configured on the server.',
+        fallbackRequired: true
       });
     }
 
@@ -324,87 +278,51 @@ app.post('/api/analyze-leaf', async (req, res) => {
 
     const sensorContextPrompt =
       sensorLines.length > 0
-        ? `\n\n4. OPTIONAL ROOT-ZONE SENSOR TELEMETRY CONTEXT:\n${sensorLines.join('\n')}\nFactor these root-zone readings ONLY into Stage 2 (once confirmed as a tomato leaf). Never bypass Stage 1 rejection rules based on sensor values.`
+        ? `\n\n4. OPTIONAL ROOT-ZONE SENSOR TELEMETRY CONTEXT:\n${sensorLines.join('\n')}\nFactor these root-zone readings ONLY into Stage 2 (once confirmed as a tomato leaf): correlate high moisture (>75%) with elevated fungal/bacterial blight susceptibility, drought (<35%) with water stress, low pH (<5.8) with calcium deficiency/blight susceptibility, or high pH (>7.3) with iron chlorosis mimicking viral yellowing. Include a root-zone cultural tip in cultural_prevention. Never bypass Stage 1 rejection rules based on sensor values.`
         : '';
 
     // Extract raw base64 data and mime type
     let mimeType = 'image/jpeg';
-    let cleanBase64 = imageBase64.trim();
+    let cleanBase64 = imageBase64;
 
-    const matches = cleanBase64.match(/^data:([a-zA-Z0-9]+\/[a-zA-Z0-9-.+]+);base64,(.+)$/s);
+    const matches = imageBase64.match(/^data:([a-zA-Z0-9]+\/[a-zA-Z0-9-.+]+);base64,(.+)$/);
     if (matches) {
-      mimeType = matches[1].toLowerCase();
-      cleanBase64 = matches[2].replace(/\s+/g, '');
-    } else {
-      cleanBase64 = cleanBase64.replace(/\s+/g, '');
+      mimeType = matches[1];
+      cleanBase64 = matches[2];
     }
 
-    if (!ALLOWED_IMAGE_MIME_TYPES.has(mimeType)) {
-      return res.status(400).json({
-        error: `Unsupported image format (${mimeType}). Please upload a JPG, PNG, or WebP photo.`
-      });
-    }
-    if (mimeType === 'image/jpg') mimeType = 'image/jpeg';
-
-    if (!cleanBase64 || cleanBase64.length < 32) {
-      return res.status(400).json({ error: 'Uploaded image appears empty or corrupted.' });
-    }
-
-    const estimatedBytes = Math.ceil((cleanBase64.length * 3) / 4);
-    if (estimatedBytes > MAX_BASE64_BYTES) {
-      return res.status(413).json({
-        error: 'Image file is too large for fast mobile analysis. Please use an image under 10 MB.'
-      });
-    }
-
-    const ai = new GoogleGenAI({
-      apiKey,
-      httpOptions: {
-        timeout: GEMINI_TIMEOUT_MS,
-        retryOptions: {
-          attempts: 1
-        },
-        headers: {
-          'User-Agent': 'aistudio-build'
-        }
-      }
-    });
+    const ai = new GoogleGenAI();
 
     const prompt = `You are the lead botanical computer-vision pathologist for AgroVision AI.
 Analyze this image with extreme scientific precision. Follow these strict rules:
 
 1. FIRST GATEKEEPER - LEAF VERIFICATION:
 Determine if this image actually contains a botanical plant leaf.
-If the image shows a human person, clothing (e.g. white shirt, fabric), skin, facial features, a room, furniture, plain yellow paper, solid color/wall, an animal, or a non-plant object, you MUST immediately declare:
+If the image shows a human person, clothing (e.g. white shirt, fabric), skin, facial features, a room, furniture, an animal, or a non-plant object, you MUST immediately declare:
 - is_plant_leaf: false
-- non_plant_reason: Clearly describe what you see (e.g. "Human skin and white clothing", "Plain yellow paper", "Non-botanical object").
+- non_plant_reason: Clearly describe what you see (e.g. "Human skin and white clothing", "Indoor furniture", "Non-botanical object").
 - is_tomato_leaf: false
 - disease_id: "none"
 - disease_name: "Non-Plant Detected"
-NEVER diagnose a human, yellow paper, clothing, or non-plant object with plant diseases like Late Blight or Early Blight.
+NEVER diagnose a human, clothing, or non-plant object with plant diseases like Late Blight or Early Blight.
 
 2. SECOND GATEKEEPER - SPECIES IDENTIFICATION:
 If it IS a plant leaf, identify if it belongs to a tomato plant (Solanum lycopersicum).
-- If it is Mango (Mangifera indica): set is_tomato_leaf: false, plant_species: "Mango Leaf", species_scientific: "Mangifera indica", non_plant_reason: "Mango leaf detected (not a tomato leaf)".
-- If it is Neem (Azadirachta indica): set is_tomato_leaf: false, plant_species: "Neem Leaf", species_scientific: "Azadirachta indica", non_plant_reason: "Neem leaf detected (not a tomato leaf)".
-- If it is another non-tomato plant: set is_tomato_leaf: false, plant_species: name of plant, non_plant_reason: "Non-tomato plant leaf detected".
+- If it is Mango (Mangifera indica): set is_tomato_leaf: false, plant_species: "Mango Leaf", species_scientific: "Mangifera indica".
+- If it is Neem (Azadirachta indica): set is_tomato_leaf: false, plant_species: "Neem Leaf", species_scientific: "Azadirachta indica".
+- If it is another non-tomato plant: set is_tomato_leaf: false, plant_species: name of plant.
 - If it IS a Tomato leaf: set is_tomato_leaf: true, plant_species: "Tomato Leaf", species_scientific: "Solanum lycopersicum".
 
 3. THIRD STAGE - PATHOLOGY CLASSIFICATION (Only if is_tomato_leaf is true):
 Classify into one of these tomato conditions:
-- "healthy"
-- "early_blight"
-- "late_blight"
-- "bacterial_spot"
-- "septoria_leaf_spot"
-- "yellow_leaf_curl"
-- "leaf_mold"
-- "spider_mites"
-- "target_spot"
-- "mosaic_virus"
-- "uncertain" (use this whenever evidence is ambiguous or insufficient; NEVER default to early_blight)${sensorContextPrompt}
-
-Never fabricate confidence percentages or lesion coordinates. If lesions are not clearly localized, return lesion_boxes: [].
+- "healthy" (Vigorous, emerald green foliage, optimal cellular turgor)
+- "early_blight" (Alternaria solani - concentric dark brown target rings with yellow halo)
+- "late_blight" (Phytophthora infestans - large water-soaked dark greenish-gray to brown necrosis)
+- "bacterial_spot" (Xanthomonas - small angular dark brown scabs, shot-hole tears)
+- "septoria_leaf_spot" (Septoria lycopersici - small circular spots with ash-gray center & dark border)
+- "yellow_leaf_curl" (TYLCV virus - upward cup-shaped leaf curling, bright yellow interveinal chlorosis)
+- "leaf_mold" (Passalora fulva - yellow patches above, velvety olive-green mold below)
+- "mosaic_virus" (ToMV - mottled dark and light green mosaic distortion)${sensorContextPrompt}
 
 Return ONLY valid JSON matching this exact structure:
 {
@@ -413,10 +331,10 @@ Return ONLY valid JSON matching this exact structure:
   "is_tomato_leaf": boolean,
   "plant_species": string,
   "species_scientific": string,
-  "disease_id": "healthy" | "early_blight" | "late_blight" | "bacterial_spot" | "septoria_leaf_spot" | "yellow_leaf_curl" | "leaf_mold" | "spider_mites" | "target_spot" | "mosaic_virus" | "uncertain" | "none",
+  "disease_id": "healthy" | "early_blight" | "late_blight" | "bacterial_spot" | "septoria_leaf_spot" | "yellow_leaf_curl" | "leaf_mold" | "mosaic_virus" | "none",
   "disease_name": string,
-  "pathogen_type": "Fungal" | "Bacterial" | "Viral" | "Pest" | "Healthy" | "None",
-  "confidence": number,
+  "pathogen_type": "Fungal" | "Bacterial" | "Viral" | "Healthy" | "None",
+  "confidence": number between 75 and 99,
   "severity": "None" | "Mild" | "Moderate" | "Severe",
   "lesion_coverage_percent": number,
   "primary_symptoms": string[],
@@ -428,91 +346,48 @@ Return ONLY valid JSON matching this exact structure:
   ]
 }`;
 
-    const VISION_MODELS = ['gemini-4-hydrogen', 'gemini-3.1-flash-lite'] as const;
-    let response: Awaited<ReturnType<typeof ai.models.generateContent>> | null = null;
-    let usedModel: string = VISION_MODELS[0];
-    let lastModelError: unknown = null;
-
-    for (let i = 0; i < VISION_MODELS.length; i++) {
-      const candidateModel = VISION_MODELS[i];
-      if (controller.signal.aborted) break;
-      try {
-        response = await ai.models.generateContent({
-          model: candidateModel,
-          contents: [
+    const response = await ai.models.generateContent({
+      model: 'gemini-3.8-flash',
+      contents: [
+        {
+          role: 'user',
+          parts: [
+            { text: prompt },
             {
-              role: 'user',
-              parts: [
-                { text: prompt },
-                {
-                  inlineData: {
-                    mimeType,
-                    data: cleanBase64
-                  }
-                }
-              ]
+              inlineData: {
+                mimeType,
+                data: cleanBase64
+              }
             }
-          ],
-          config: {
-            responseMimeType: 'application/json',
-            abortSignal: controller.signal
-          }
-        });
-        usedModel = candidateModel;
-        break;
-      } catch (err) {
-        lastModelError = err;
-        const mapped = mapGeminiError(err);
-        const canTryBackup = i < VISION_MODELS.length - 1 && (mapped.status === 503 || mapped.status === 404);
-        if (!canTryBackup || controller.signal.aborted) {
-          throw err;
+          ]
         }
+      ],
+      config: {
+        responseMimeType: 'application/json'
       }
-    }
+    });
 
-    if (!response) {
-      throw lastModelError || new Error('AI vision model did not respond.');
-    }
-
-    const responseText = response.text || '';
-    if (!responseText.trim()) {
-      return res.status(502).json({ error: 'AI vision model returned an empty response. Please try again.' });
-    }
-
-    let parsedData: Record<string, unknown>;
+    const responseText = response.text || '{}';
+    let parsedData: any = {};
     try {
       parsedData = JSON.parse(responseText);
     } catch {
+      // Clean up markdown block wrapping if present
       const cleaned = responseText.replace(/```json/g, '').replace(/```/g, '').trim();
-      try {
-        parsedData = JSON.parse(cleaned);
-      } catch {
-        return res.status(502).json({ error: 'AI vision model returned malformed JSON. Please retry the scan.' });
-      }
-    }
-
-    if (
-      !parsedData ||
-      typeof parsedData !== 'object' ||
-      typeof parsedData.is_plant_leaf !== 'boolean' ||
-      typeof parsedData.is_tomato_leaf !== 'boolean'
-    ) {
-      return res.status(502).json({ error: 'AI diagnostic response failed structural validation. Please retry the scan.' });
+      parsedData = JSON.parse(cleaned);
     }
 
     return res.json({
       success: true,
       data: parsedData,
-      source: usedModel
+      source: 'gemini-3.8-flash'
     });
-  } catch (error: unknown) {
+  } catch (error: any) {
     console.error('Error during Gemini leaf analysis:', error);
-    const mapped = mapGeminiError(error);
-    return res.status(mapped.status).json({
-      error: mapped.message
+    return res.status(500).json({
+      error: error.message || 'Failed to process leaf with Gemini vision model',
+      fallbackRequired: true
     });
-  } finally {
-    clearTimeout(timeoutHandle);
   }
 });
 
@@ -526,7 +401,7 @@ const audioTtsCache = new Map<string, string>();
  */
 app.post('/api/tts-urdu', async (req, res) => {
   try {
-    const { text, diseaseId, isUrdu = true } = req.body || {};
+    const { text, diseaseId, isUrdu = true } = req.body;
 
     if (!text || typeof text !== 'string') {
       return res.status(400).json({ error: 'Text prompt is required for audio synthesis.' });
@@ -551,18 +426,7 @@ app.post('/api/tts-urdu', async (req, res) => {
       });
     }
 
-    const ai = new GoogleGenAI({
-      apiKey,
-      httpOptions: {
-        timeout: 25000,
-        retryOptions: {
-          attempts: 1
-        },
-        headers: {
-          'User-Agent': 'aistudio-build'
-        }
-      }
-    });
+    const ai = new GoogleGenAI();
 
     // Use gemini-3.8-flash-lite-tts as specified in gemini_api skill
     const response = await ai.models.generateContent({
@@ -572,9 +436,7 @@ app.post('/api/tts-urdu', async (req, res) => {
           role: 'user',
           parts: [
             {
-              text: isUrdu
-                ? `براہ کرم اس زرعی رپورٹ کو روانی اور واضح اردو میں پڑھیں: ${text.trim()}`
-                : text.trim(),
+              text: text.trim(),
               speechMetadata: {
                 style: isUrdu
                   ? 'Clear, caring agricultural extension officer speaking fluent native Urdu with proper pronunciation'
