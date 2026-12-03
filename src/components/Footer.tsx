@@ -570,9 +570,12 @@ export const Footer: React.FC = () => {
           <p className="text-center sm:text-left">
             {isUrdu ? '© 2026 ایگرو وژن اے آئی' : '© 2026 AgroVision AI'}
           </p>
-          <p className="whitespace-nowrap">
-            {isUrdu ? 'سکھر، سندھ، پاکستان' : 'Sukkur, Sindh, Pakistan'}
-          </p>
+          <div className="flex items-center gap-4">
+            <a href="/admin" className="opacity-40 hover:opacity-100 transition-opacity text-[11px]" title="Admin Command Center">🛡️ Admin</a>
+            <p className="whitespace-nowrap">
+              {isUrdu ? 'سکھر، سندھ، پاکستان' : 'Sukkur, Sindh, Pakistan'}
+            </p>
+          </div>
         </div>
       </div>
     </footer>
